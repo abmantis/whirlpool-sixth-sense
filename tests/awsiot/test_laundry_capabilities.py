@@ -53,3 +53,47 @@ def test_profile_reads_part_number(raw: dict, part_number: str) -> None:
 def test_parsing_the_wrong_cavity_raises() -> None:
     with pytest.raises(CapabilityDownloadError):
         parse_laundry_capability_profile(W11771387, "dryer")
+
+
+def test_profile_collects_cycles() -> None:
+    profile = parse_laundry_capability_profile(W11812024, "washer")
+    assert set(profile.cycles) == {"normal", "delicates"}
+
+
+@pytest.mark.parametrize(
+    ("cycle", "option", "phases"),
+    [
+        pytest.param(
+            "regularNormal",
+            "soilLevel",
+            ("sensing", "filling", "preWash"),
+            id="declared",
+        ),
+        pytest.param("drainAndSpin", "spinSpeed", (), id="never-changeable"),
+        pytest.param("drainAndSpin", "soilLevel", None, id="not-offered"),
+    ],
+)
+def test_option_phases(cycle: str, option: str, phases: tuple[str, ...] | None) -> None:
+    profile = parse_laundry_capability_profile(W11771387, "washer")
+    assert profile.option_phases(cycle, option) == phases
+
+
+@pytest.mark.parametrize(
+    ("cycle", "option", "phase", "changeable"),
+    [
+        pytest.param("regularNormal", "soilLevel", "sensing", True, id="declared"),
+        pytest.param("regularNormal", "soilLevel", "washing", False, id="other"),
+        pytest.param("regularNormal", "soilLevel", None, False, id="no-phase"),
+        pytest.param(None, "soilLevel", "sensing", False, id="no-cycle"),
+        pytest.param("noSuchCycle", "soilLevel", "sensing", False, id="unknown-cycle"),
+        pytest.param(
+            "regularNormal", "noSuchOption", "sensing", False, id="unknown-option"
+        ),
+        pytest.param("drainAndSpin", "spinSpeed", "spin", False, id="never"),
+    ],
+)
+def test_option_changeable(
+    cycle: str | None, option: str, phase: str | None, changeable: bool
+) -> None:
+    profile = parse_laundry_capability_profile(W11771387, "washer")
+    assert profile.option_changeable(cycle, option, phase) is changeable
