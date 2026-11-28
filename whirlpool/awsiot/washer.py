@@ -1,7 +1,8 @@
 """AWS IoT Washer."""
 
+import logging
 import time
-from typing import override
+from typing import Any, override
 
 from ..types import ApplianceInfo
 from ..washer import MachineState
@@ -10,11 +11,14 @@ from .appliance import Appliance
 from .capabilities import LaundryCapabilityProfile
 from .mqttclient import MqttClient
 
+LOGGER = logging.getLogger(__name__)
+
 _MACHINE_STATE_MAP: dict[str, MachineState] = {
     "standby": MachineState.Standby,
     "programming": MachineState.Setting,
     "running": MachineState.RunningMainCycle,
     "paused": MachineState.Pause,
+    "delaying": MachineState.DelayCountdownMode,
     "end": MachineState.Complete,
 }
 
@@ -121,3 +125,69 @@ class Washer(BaseWasher, Appliance):
         if self._get_path_str("washer", "cycleTime", "state") != "running":
             return None
         return self._get_path_int("washer", "cycleTime", "timeComplete")
+
+    @override
+    def supports_cycle_control(self) -> bool:
+        return bool(self._capability_profile.cycles)
+
+    @override
+    def get_supported_cycles(self) -> list[str]:
+        return list(self._capability_profile.cycles)
+
+    @override
+    def get_cycle_name(self) -> str | None:
+        return self._get_path_str("washer", "cycleName")
+
+    @override
+    def get_remote_start_enabled(self) -> bool | None:
+        return self._get_path_bool("remoteStartEnable")
+
+    @override
+    def get_delay_range(self) -> tuple[int, int, int] | None:
+        delay = self._capability_profile.delay_time
+        return None if delay is None else (delay.min, delay.max, delay.step)
+
+    @override
+    async def start_cycle(self, cycle: str, delay_seconds: int = 0) -> bool:
+        """Send the app's laundry `run` command.
+
+        The payload carries every required option of the cycle (the washer
+        rejects a run without them) at its capability-file default, plus the
+        current `sessionId`. `delay` is in seconds. The washer only accepts it
+        while Remote Start is enabled on the panel; otherwise it answers
+        `rejected` with errorCode L000, so this returns False up front.
+        """
+        options = self._capability_profile.cycles.get(cycle)
+        if options is None:
+            raise ValueError(f"cycle {cycle!r} is not supported by {self.said}")
+        if delay_seconds:
+            delay = self._capability_profile.delay_time
+            if delay is None or not delay.contains(delay_seconds):
+                raise ValueError(f"delay {delay_seconds}s is not allowed")
+        if not self.get_remote_start_enabled():
+            LOGGER.warning(
+                "Remote start not enabled on %s; enable it on the panel", self.said
+            )
+            return False
+        payload: dict[str, Any] = {
+            "addressee": "washer",
+            "sessionId": self._get_path_str("washer", "sessionId") or "",
+            "cycleName": cycle,
+            "cycleType": "standard",
+            **options,
+        }
+        if delay_seconds:
+            payload["delay"] = delay_seconds
+        await self._send_command("run", payload)
+        return True
+
+    @override
+    async def cancel_cycle(self) -> bool:
+        await self._send_command(
+            "cancel",
+            {
+                "addressee": "washer",
+                "sessionId": self._get_path_str("washer", "sessionId") or "",
+            },
+        )
+        return True

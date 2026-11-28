@@ -178,9 +178,13 @@ def parse_microwave_capability_profile(
 
 @dataclass(frozen=True)
 class LaundryCapabilityProfile:
-    """The parsed laundry capability file; only the part number for now."""
+    """The parsed laundry capability file."""
 
     part_number: str
+    # Cycle name -> {required option: default value}, in file order.
+    cycles: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Allowed `delay` values (seconds) for a run command, if the file has one.
+    delay_time: OptionRange | None = None
 
 
 def _has_cavity(raw: dict[str, Any], name: str) -> bool:
@@ -209,7 +213,46 @@ def parse_laundry_capability_profile(
             f"Capability file declares no '{cavity_name}' cavity"
         )
 
-    return LaundryCapabilityProfile(part_number=_read_part_number(raw))
+    return LaundryCapabilityProfile(
+        part_number=_read_part_number(raw),
+        cycles=_parse_laundry_cycles(cavity),
+        delay_time=_parse_laundry_delay(raw),
+    )
+
+
+def _parse_laundry_cycles(cavity: dict[str, Any]) -> dict[str, dict[str, str]]:
+    cycles = cavity.get("cycles")
+    if not isinstance(cycles, dict):
+        return {}
+    parsed: dict[str, dict[str, str]] = {}
+    for name, cycle in cycles.items():
+        if not isinstance(cycle, dict):
+            continue
+        required = (cycle.get("whrOptions") or {}).get("requiredOptions") or {}
+        parsed[name] = {
+            option: spec["default"]
+            for option, spec in required.items()
+            if isinstance(spec, dict) and isinstance(spec.get("default"), str)
+        }
+    return parsed
+
+
+def _parse_laundry_delay(raw: dict[str, Any]) -> OptionRange | None:
+    features = (raw.get("appliance") or {}).get("features") or {}
+    delay = features.get("delayTime")
+    if isinstance(delay, list) and delay:
+        delay = delay[0]
+    if not isinstance(delay, dict):
+        return None
+    try:
+        return OptionRange(
+            min=int(delay["min"]),
+            max=int(delay["max"]),
+            step=int(delay.get("step", 1)),
+            default=int(delay.get("default", delay["min"])),
+        )
+    except KeyError, TypeError, ValueError:
+        return None
 
 
 class CapabilityDownloader:

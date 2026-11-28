@@ -81,3 +81,31 @@ class Washer(Appliance, ABC):
         ``None`` when no cycle is running or the backend does not report it.
         """
         return None
+
+    def supports_cycle_control(self) -> bool:
+        """Return whether start_cycle() and cancel_cycle() are implemented."""
+        return False
+
+    def get_supported_cycles(self) -> list[str]:
+        """Cycle names start_cycle() accepts, in the appliance's order."""
+        return []
+
+    def get_cycle_name(self) -> str | None:
+        """The cycle currently selected on the appliance."""
+        return None
+
+    def get_remote_start_enabled(self) -> bool | None:
+        """Whether Remote Start is enabled on the appliance panel."""
+        return None
+
+    def get_delay_range(self) -> tuple[int, int, int] | None:
+        """(min, max, step) in seconds for start_cycle()'s delay, if any."""
+        return None
+
+    async def start_cycle(self, cycle: str, delay_seconds: int = 0) -> bool:
+        """Start `cycle` (after an optional delay) with its default options."""
+        raise NotImplementedError()
+
+    async def cancel_cycle(self) -> bool:
+        """Cancel the running or delayed cycle."""
+        raise NotImplementedError()

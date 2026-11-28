@@ -4,7 +4,7 @@ import json
 import time
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -402,3 +402,87 @@ def test_live_time_remaining_holds_at_the_pause(
 )
 def test_live_door_follows_the_lid(moment: str, door_open: bool) -> None:
     assert _mtw7205rf1(moment).get_door_open() is door_open
+
+
+# --- cycle control (format from the Android app's LaundryCycleCommand) ---
+
+
+def _wfw5720(remote_start: bool, session_id: str = "") -> tuple[Washer, AsyncMock]:
+    state = json.loads(json.dumps(_WFW5720RR0_STATE))
+    state["remoteStartEnable"] = remote_start
+    state["washer"]["sessionId"] = session_id
+    washer = _make_washer(state, _W11738987, "WFW5720RR0")
+    publish = AsyncMock()
+    washer._mqttclient.publish = publish
+    return washer, publish
+
+
+def _sent(publish: AsyncMock) -> dict[str, Any]:
+    assert publish.await_args is not None
+    return publish.await_args.args[1]["payload"]
+
+
+def test_wfw5720_cycles_and_delay_range() -> None:
+    washer, _ = _wfw5720(True)
+    assert washer.supports_cycle_control()
+    cycles = washer.get_supported_cycles()
+    assert len(cycles) == 17
+    assert "activeWear" in cycles and "heavyDuty" in cycles
+    assert washer.get_delay_range() == (0, 43200, 3600)
+    assert washer.get_cycle_name() == "bulky"
+
+
+async def test_start_cycle_sends_required_options_and_delay() -> None:
+    washer, publish = _wfw5720(True)
+    assert await washer.start_cycle("quick", 3600) is True
+    payload = _sent(publish)
+    assert payload["command"] == "run"
+    assert payload["addressee"] == "washer"
+    assert payload["cycleName"] == "quick"
+    assert payload["cycleType"] == "standard"
+    assert payload["delay"] == 3600
+    assert payload["sessionId"] == ""
+    for option in (
+        "soilLevel",
+        "washTemperature",
+        "spinSpeed",
+        "extraRinse",
+        "preSoak",
+        "postCare",
+        "steam",
+    ):
+        assert option in payload
+
+
+async def test_start_cycle_without_delay_omits_it() -> None:
+    washer, publish = _wfw5720(True)
+    await washer.start_cycle("activeWear")
+    assert "delay" not in _sent(publish)
+
+
+async def test_start_cycle_needs_remote_start() -> None:
+    washer, publish = _wfw5720(False)
+    assert await washer.start_cycle("quick") is False
+    publish.assert_not_awaited()
+
+
+async def test_start_cycle_rejects_bad_input() -> None:
+    washer, publish = _wfw5720(True)
+    with pytest.raises(ValueError):
+        await washer.start_cycle("notACycle")
+    with pytest.raises(ValueError):
+        await washer.start_cycle("quick", 1800)
+
+
+async def test_cancel_cycle_sends_session() -> None:
+    washer, publish = _wfw5720(True, "abc")
+    await washer.cancel_cycle()
+    payload = _sent(publish)
+    assert payload == {"addressee": "washer", "command": "cancel", "sessionId": "abc"}
+
+
+def test_delaying_maps_to_delay_countdown() -> None:
+    state = json.loads(json.dumps(_WFW5720RR0_STATE))
+    state["washer"]["applianceState"] = "delaying"
+    washer = _make_washer(state, _W11738987, "WFW5720RR0")
+    assert washer.get_machine_state() == MachineState.DelayCountdownMode
