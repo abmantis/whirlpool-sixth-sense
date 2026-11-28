@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from enum import Enum
 
 from .appliance import Appliance
@@ -102,8 +103,21 @@ class Washer(Appliance, ABC):
         """(min, max, step) in seconds for start_cycle()'s delay, if any."""
         return None
 
-    async def start_cycle(self, cycle: str, delay_seconds: int = 0) -> bool:
-        """Start `cycle` (after an optional delay) with its default options."""
+    def get_cycle_options(self, cycle: str) -> dict[str, tuple[str, ...]]:
+        """Options start_cycle() can override for `cycle`, with allowed values."""
+        return {}
+
+    async def start_cycle(
+        self,
+        cycle: str,
+        delay_seconds: int = 0,
+        options: Mapping[str, str] | None = None,
+    ) -> bool:
+        """Start `cycle` after an optional delay.
+
+        Options not given in `options` use the appliance's defaults. Returns
+        False when the command could not be sent.
+        """
         raise NotImplementedError()
 
     async def cancel_cycle(self) -> bool:

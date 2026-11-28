@@ -155,8 +155,10 @@ class Appliance(BaseAppliance):
             return None
         return float(value) if isinstance(value, (int, float)) else None
 
-    async def _send_command(self, command: str, payload_extra: dict | None = None):
-        """Send a command to the appliance."""
+    async def _send_command(
+        self, command: str, payload_extra: dict | None = None
+    ) -> bool:
+        """Send a command to the appliance; False if it could not be sent."""
         request_id = str(uuid.uuid4())
         timestamp = int(time.time() * 1000)  # Epoch milliseconds
 
@@ -173,9 +175,10 @@ class Appliance(BaseAppliance):
 
         if not self._mqttclient.client_id:
             LOGGER.error("MQTT client ID not set")
-            return
+            return False
 
         await self._mqttclient.publish(
             f"cmd/{self.appliance_info.model_number}/{self.appliance_info.said}/request/{self._mqttclient.client_id}",
             message,
         )
+        return True

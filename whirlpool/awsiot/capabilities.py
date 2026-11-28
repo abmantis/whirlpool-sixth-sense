@@ -177,12 +177,20 @@ def parse_microwave_capability_profile(
 
 
 @dataclass(frozen=True)
+class LaundryOption:
+    """A required cycle option: its default and the values it accepts."""
+
+    default: str
+    values: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class LaundryCapabilityProfile:
     """The parsed laundry capability file."""
 
     part_number: str
-    # Cycle name -> {required option: default value}, in file order.
-    cycles: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Cycle name -> {required option: LaundryOption}, in file order.
+    cycles: dict[str, dict[str, LaundryOption]] = field(default_factory=dict)
     # Allowed `delay` values (seconds) for a run command, if the file has one.
     delay_time: OptionRange | None = None
 
@@ -220,19 +228,39 @@ def parse_laundry_capability_profile(
     )
 
 
-def _parse_laundry_cycles(cavity: dict[str, Any]) -> dict[str, dict[str, str]]:
+def _parse_laundry_option(spec: Any) -> LaundryOption | None:
+    if not isinstance(spec, dict) or not isinstance(spec.get("default"), str):
+        return None
+    values = spec.get("enumeration")
+    if not isinstance(values, list):
+        values = [spec["default"]]
+    return LaundryOption(
+        default=spec["default"], values=tuple(v for v in values if isinstance(v, str))
+    )
+
+
+def _parse_laundry_cycles(
+    cavity: dict[str, Any],
+) -> dict[str, dict[str, LaundryOption]]:
     cycles = cavity.get("cycles")
     if not isinstance(cycles, dict):
         return {}
-    parsed: dict[str, dict[str, str]] = {}
+    parsed: dict[str, dict[str, LaundryOption]] = {}
     for name, cycle in cycles.items():
         if not isinstance(cycle, dict):
             continue
-        required = (cycle.get("whrOptions") or {}).get("requiredOptions") or {}
+        whr_options = cycle.get("whrOptions")
+        required = (
+            whr_options.get("requiredOptions")
+            if isinstance(whr_options, dict)
+            else None
+        )
+        if not isinstance(required, dict):
+            required = {}
         parsed[name] = {
-            option: spec["default"]
+            option: parsed_option
             for option, spec in required.items()
-            if isinstance(spec, dict) and isinstance(spec.get("default"), str)
+            if (parsed_option := _parse_laundry_option(spec)) is not None
         }
     return parsed
 

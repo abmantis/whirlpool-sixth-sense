@@ -2,6 +2,7 @@
 
 import logging
 import time
+from collections.abc import Mapping
 from typing import Any, override
 
 from ..types import ApplianceInfo
@@ -148,25 +149,49 @@ class Washer(BaseWasher, Appliance):
         return None if delay is None else (delay.min, delay.max, delay.step)
 
     @override
-    async def start_cycle(self, cycle: str, delay_seconds: int = 0) -> bool:
+    def get_cycle_options(self, cycle: str) -> dict[str, tuple[str, ...]]:
+        return {
+            option: spec.values
+            for option, spec in self._capability_profile.cycles.get(cycle, {}).items()
+        }
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: str,
+        delay_seconds: int = 0,
+        options: Mapping[str, str] | None = None,
+    ) -> bool:
         """Send the app's laundry `run` command.
 
         The payload carries every required option of the cycle (the washer
-        rejects a run without them) at its capability-file default, plus the
-        current `sessionId`. `delay` is in seconds. The washer only accepts it
-        while Remote Start is enabled on the panel; otherwise it answers
-        `rejected` with errorCode L000, so this returns False up front.
+        rejects a run without them): the capability-file default unless
+        `options` overrides it, plus the current `sessionId`. `delay` is in
+        seconds. The washer only accepts it while Remote Start is enabled on
+        the panel; otherwise it answers `rejected` with errorCode L000, so this
+        returns False up front. A rejection the washer sends back is logged by
+        the appliances manager; this returns True once the command is sent.
         """
-        options = self._capability_profile.cycles.get(cycle)
-        if options is None:
+        specs = self._capability_profile.cycles.get(cycle)
+        if specs is None:
             raise ValueError(f"cycle {cycle!r} is not supported by {self.said}")
+        for option, value in (options or {}).items():
+            spec = specs.get(option)
+            if spec is None:
+                raise ValueError(f"{option!r} is not an option of cycle {cycle!r}")
+            if value not in spec.values:
+                raise ValueError(
+                    f"{option!r} must be one of {spec.values} for cycle {cycle!r}"
+                )
         if delay_seconds:
             delay = self._capability_profile.delay_time
             if delay is None or not delay.contains(delay_seconds):
                 raise ValueError(f"delay {delay_seconds}s is not allowed")
+        if not self._can_command():
+            return False
         if not self.get_remote_start_enabled():
             LOGGER.warning(
-                "Remote start not enabled on %s; enable it on the panel", self.said
+                f"Remote start not enabled on {self.said}; enable it on the panel"
             )
             return False
         payload: dict[str, Any] = {
@@ -174,20 +199,27 @@ class Washer(BaseWasher, Appliance):
             "sessionId": self._get_path_str("washer", "sessionId") or "",
             "cycleName": cycle,
             "cycleType": "standard",
-            **options,
+            **{option: spec.default for option, spec in specs.items()},
+            **(options or {}),
         }
         if delay_seconds:
             payload["delay"] = delay_seconds
-        await self._send_command("run", payload)
-        return True
+        return await self._send_command("run", payload)
 
     @override
     async def cancel_cycle(self) -> bool:
-        await self._send_command(
+        if not self._can_command():
+            return False
+        return await self._send_command(
             "cancel",
             {
                 "addressee": "washer",
                 "sessionId": self._get_path_str("washer", "sessionId") or "",
             },
         )
+
+    def _can_command(self) -> bool:
+        if self.get_online() is False:
+            LOGGER.warning(f"Washer {self.said} is offline; command not sent")
+            return False
         return True

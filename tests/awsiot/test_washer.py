@@ -3,7 +3,7 @@
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -407,11 +407,15 @@ def test_live_door_follows_the_lid(moment: str, door_open: bool) -> None:
 # --- cycle control (format from the Android app's LaundryCycleCommand) ---
 
 
-def _wfw5720(remote_start: bool, session_id: str = "") -> tuple[Washer, AsyncMock]:
+def _wfw5720(
+    remote_start: bool, session_id: str = "", online: bool | None = True
+) -> tuple[Washer, AsyncMock]:
     state = json.loads(json.dumps(_WFW5720RR0_STATE))
     state["remoteStartEnable"] = remote_start
     state["washer"]["sessionId"] = session_id
     washer = _make_washer(state, _W11738987, "WFW5720RR0")
+    if online is not None:
+        washer.update_online(online)
     publish = AsyncMock()
     washer._mqttclient.publish = publish
     return washer, publish
@@ -486,3 +490,45 @@ def test_delaying_maps_to_delay_countdown() -> None:
     state["washer"]["applianceState"] = "delaying"
     washer = _make_washer(state, _W11738987, "WFW5720RR0")
     assert washer.get_machine_state() == MachineState.DelayCountdownMode
+
+
+async def test_start_cycle_applies_option_overrides() -> None:
+    washer, publish = _wfw5720(True)
+    assert "hot" in washer.get_cycle_options("activeWear")["washTemperature"]
+    await washer.start_cycle("activeWear", options={"washTemperature": "cold"})
+    payload = _sent(publish)
+    assert payload["washTemperature"] == "cold"
+    assert payload["soilLevel"] == "heavy"  # untouched default
+
+
+async def test_start_cycle_rejects_unknown_option_or_value() -> None:
+    washer, publish = _wfw5720(True)
+    with pytest.raises(ValueError):
+        await washer.start_cycle("quick", options={"notAnOption": "x"})
+    with pytest.raises(ValueError):
+        await washer.start_cycle("quick", options={"washTemperature": "lukewarm"})
+    publish.assert_not_awaited()
+
+
+async def test_commands_not_sent_while_offline() -> None:
+    washer, publish = _wfw5720(True, "abc", online=False)
+    assert await washer.start_cycle("quick") is False
+    assert await washer.cancel_cycle() is False
+    publish.assert_not_awaited()
+
+
+async def test_commands_report_failure_without_client_id() -> None:
+    washer, publish = _wfw5720(True)
+    cast(MagicMock, washer._mqttclient).client_id = None
+    assert await washer.start_cycle("quick") is False
+    assert await washer.cancel_cycle() is False
+    publish.assert_not_awaited()
+
+
+async def test_cancel_uses_session_from_state_after_start() -> None:
+    washer, publish = _wfw5720(True)
+    await washer.start_cycle("quick", 3600)
+    assert _sent(publish)["sessionId"] == ""
+    washer.update_state({"washer": {"sessionId": "new-session"}})
+    await washer.cancel_cycle()
+    assert _sent(publish)["sessionId"] == "new-session"
