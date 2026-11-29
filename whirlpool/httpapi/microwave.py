@@ -169,6 +169,7 @@ class Microwave(BaseMicrowave, Appliance):
         # The HTTP API reports the power in watts, not as a percentage
         return None
 
+    # TODO: add to parent
     def get_cook_power_watts(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_POWER_WATTS)
 
@@ -190,15 +191,19 @@ class Microwave(BaseMicrowave, Appliance):
     def get_cook_timer_time_complete(self) -> int | None:
         return None
 
+    # TODO: add to parent
     def get_cook_time_remaining(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_TIME_REMAINING)
 
+    # TODO: add to parent
     def get_cook_time_elapsed(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_TIME_ELAPSED)
 
+    # TODO: add to parent
     def get_cycle_count(self) -> int | None:
         return self._get_int_attribute(ATTR_ODOMETER)
 
+    # TODO: add to parent
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
         return KitchenTimer(appliance=self, timer_id=timer_id)
 
