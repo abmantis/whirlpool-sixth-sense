@@ -269,12 +269,14 @@ async def test_real_appliance_snapshots(
     light: bool,
     cycles: int,
 ):
-    """W9 MWO snapshots (identifiers redacted), see microwave_data.json.
+    """W9 MWO snapshots (identifiers redacted).
 
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(DATA_DIR / "microwave_data.json") as f:
+    with open(
+        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2.json"
+    ) as f:
         payload = json.load(f)[snapshot]
 
     aiointercept_mock.get(
@@ -356,7 +358,9 @@ async def test_w11i_mw161_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(DATA_DIR / "microwave_w11i_data.json") as f:
+    with open(
+        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_indigo_v2.json"
+    ) as f:
         payload = json.load(f)[snapshot]
 
     aiointercept_mock.get(
