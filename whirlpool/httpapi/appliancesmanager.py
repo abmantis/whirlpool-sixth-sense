@@ -200,6 +200,34 @@ class AppliancesManager:
 
             return True
 
+    async def _fetch_ddm_data(self) -> None:
+        if not self._ovens:
+            return
+        url = f"{self._backend_selector.base_url}/api/v2/DeviceDataModel"
+        try:
+            async with self._session.post(
+                url,
+                json={"saIdList": list(self._ovens.keys())},
+                headers=self._auth.create_headers(),
+            ) as r:
+                if r.status != 200:
+                    LOGGER.debug("Failed to fetch DDM data: %s", r.status)
+                    return
+                data = await r.json()
+        except (TimeoutError, aiohttp.ClientError, ValueError) as err:
+            LOGGER.debug("Error fetching DDM data: %s", err)
+            return
+
+        if not isinstance(data, dict):
+            return
+        for said, oven in self._ovens.items():
+            ddm_entry = data.get(said)
+            if not isinstance(ddm_entry, dict):
+                continue
+            attrs = ddm_entry.get("dataModel", {}).get("attributes")
+            if isinstance(attrs, list):
+                oven.set_ddm_attributes(attrs)
+
     async def _fetch_appliances(self) -> bool:
         account_id = await self._auth.get_account_id()
         if not account_id:
@@ -208,7 +236,10 @@ class AppliancesManager:
         success_owned = await self._get_owned_appliances(account_id)
         success_shared = await self._get_shared_appliances()
 
-        return success_owned or success_shared
+        if success_owned or success_shared:
+            await self._fetch_ddm_data()
+            return True
+        return False
 
     async def _fetch_all_data(self):
         for appliance in self.all_appliances.values():

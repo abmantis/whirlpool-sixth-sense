@@ -1,5 +1,5 @@
 import logging
-from typing import override
+from typing import Any, override
 
 from ..oven import (
     Cavity,
@@ -60,16 +60,18 @@ ATTRVAL_COOK_MODE_AIR_FRY = "41"
 
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
-COOK_MODE_MAP = {
-    CookMode.Standby: ATTRVAL_COOK_MODE_STANDBY,
-    CookMode.Bake: ATTRVAL_COOK_MODE_BAKE,
-    CookMode.ConvectBake: ATTRVAL_COOK_MODE_CONVECT_BAKE,
-    CookMode.Broil: ATTRVAL_COOK_MODE_BROIL,
-    CookMode.ConvectBroil: ATTRVAL_COOK_MODE_CONVECT_BROIL,
-    CookMode.ConvectRoast: ATTRVAL_COOK_MODE_CONVECT_ROAST,
-    CookMode.KeepWarm: ATTRVAL_COOK_MODE_KEEP_WARM,
-    CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
-}
+COOK_MODE_MAP = {mode: str(mode.value) for mode in CookMode}
+
+DEFAULT_COOK_MODES = [
+    CookMode.Standby,
+    CookMode.Bake,
+    CookMode.ConvectBake,
+    CookMode.Broil,
+    CookMode.ConvectBroil,
+    CookMode.ConvectRoast,
+    CookMode.KeepWarm,
+    CookMode.AirFry,
+]
 
 COOK_OPERATION_MAP = {
     CookOperation.Cancel: ATTRVAL_CAVITY_OPERATION_CANCEL,
@@ -164,6 +166,16 @@ class KitchenTimer(BaseKitchenTimer):
 
 
 class Oven(BaseOven, Appliance):
+    _ddm_attributes: dict[str, dict[str, Any]] | None = None
+
+    def set_ddm_attributes(self, attributes: list[dict[str, Any]]) -> None:
+        """Store DDM attribute definitions keyed by attribute name."""
+        self._ddm_attributes = {
+            name: attr
+            for attr in attributes
+            if (name := attr.get("MappedAttributeName") or attr.get("M2MAttributeName"))
+        }
+
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
         return self.attr_value_to_bool(
@@ -317,6 +329,29 @@ class Oven(BaseOven, Appliance):
                 return k
         LOGGER.error("Unknown cook mode: " + str(cook_mode_raw))
         return None
+
+    @override
+    def get_supported_cook_modes(self, cavity: Cavity = Cavity.Upper) -> list[CookMode]:
+        if not self._ddm_attributes:
+            return list(DEFAULT_COOK_MODES)
+
+        attr_name = CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_MODE
+        attr_def = self._ddm_attributes.get(attr_name)
+        if not attr_def or not isinstance(attr_def.get("EnumValues"), dict):
+            return list(DEFAULT_COOK_MODES)
+
+        modes: list[CookMode] = []
+        for raw_val in attr_def["EnumValues"]:
+            try:
+                modes.append(CookMode(int(raw_val)))
+            except ValueError:
+                LOGGER.debug("Unknown DDM cook mode value: %s", raw_val)
+
+        if not modes:
+            return list(DEFAULT_COOK_MODES)
+
+        modes.sort(key=lambda m: m.value)
+        return modes
 
     @override
     async def set_cook(
