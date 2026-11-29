@@ -1,14 +1,4 @@
-"""Microwave on the HTTP (legacy) API.
-
-Built-in microwaves such as the W9 MWO (``ddm_cooking_bi_mwo_*`` data models)
-report the same attribute layout as the HTTP ovens, but with the ``Mwo_``
-prefix instead of ``OvenUpperCavity_``. The status codes below were captured
-on a real W9 MWO (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_TOURMALINE_V2) while
-starting, pausing (door opened), resuming and finishing a cycle; codes 1 and 8
-come from the W11I MW161 (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_INDIGO_V2, #191). Recipes,
-hood and quiet mode are not exposed by this API, so those parts of the
-contract report unsupported.
-"""
+"""Microwave on the HTTP (legacy) API."""
 
 import logging
 from typing import override
@@ -49,12 +39,12 @@ ATTR_ODOMETER = ATTR_PREFIX + "CycleStatusOdometer"
 ATTR_SET_OPERATIONS = ATTR_PREFIX + "OperationSetOperations"
 
 ATTRVAL_STATE_IDLE = "0"
-ATTRVAL_STATE_STARTING = "1"  # starting / preheating (W11I MW161)
+ATTRVAL_STATE_STARTING = "1"  # starting / preheating
 ATTRVAL_STATE_PROGRAMMING = "2"  # cycle being set up, a few seconds before start
 ATTRVAL_STATE_COOKING = "4"
 # Door open, with or without a cycle in progress: see get_cavity_state()
 ATTRVAL_STATE_DOOR_OPEN = "7"
-# Waiting for the user, e.g. preheat target reached (W11I MW161)
+# Waiting for the user, e.g. preheat target reached
 ATTRVAL_STATE_WAITING = "8"
 ATTRVAL_STATE_COMPLETED = "13"  # shown for a few seconds at the end of a cycle
 ATTRVAL_OPERATION_CANCEL = "1"  # same code as the HTTP oven cavity
@@ -69,8 +59,8 @@ CAVITY_STATE_MAP = {
 }
 
 # Cook timer states that mean a cycle is in progress. With the door open (state 7)
-# the cook timer tells a paused cycle from an idle microwave. The W9 keeps the
-# timer at "1" (running) for one poll after the door opens, before "2" (paused).
+# the cook timer tells a paused cycle from an idle microwave. "1" (running) is
+# included because the timer can lag behind the door opening.
 COOK_TIMER_IN_CYCLE = {"1", "2"}
 
 COOK_TIMER_STATE_MAP = {
@@ -80,9 +70,7 @@ COOK_TIMER_STATE_MAP = {
     "3": "completed",
 }
 
-# Only "0" (Celsius) has been seen on microwaves. The HTTP oven fixture with "1"
-# still reports tenths of a degree Celsius (target 1766 = 176.6 °C = 350 °F), so
-# "1" looks like a panel preference, not the unit of the reported values.
+# "1" is not mapped: it looks like a panel preference, values stay in Celsius
 TEMP_UNITS_MAP = {"0": "C"}
 
 

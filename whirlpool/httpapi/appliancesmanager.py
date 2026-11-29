@@ -130,8 +130,6 @@ class AppliancesManager:
                 self._backend_selector, self._auth, self._session, appliance_data
             )
         elif "_mwo_" in data_model:
-            # e.g. ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2 (W9 MWOs):
-            # same layout as the ovens but with Mwo_ attributes
             self._microwaves[appliance_data.said] = Microwave(
                 self._backend_selector, self._auth, self._session, appliance_data
             )
