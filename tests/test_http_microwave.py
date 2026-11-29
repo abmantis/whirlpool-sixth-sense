@@ -269,7 +269,10 @@ async def test_real_appliance_snapshots(
     light: bool,
     cycles: int,
 ):
-    """Snapshots of a real W9 MWO (identifiers redacted), see microwave_data.json."""
+    """W9 MWO snapshots (identifiers redacted), see microwave_data.json.
+
+    Based on a real appliance, but some snapshots might be generated.
+    """
     mwo = _microwave(appliances_manager)
     with open(DATA_DIR / "microwave_data.json") as f:
         payload = json.load(f)[snapshot]
@@ -348,7 +351,10 @@ async def test_w11i_mw161_snapshots(
     timer: str,
     display_temp: float | None,
 ):
-    """W11I MW161 snapshots from #191 (data model ..._MWO_..._INDIGO_V2)."""
+    """W11I MW161 snapshots from #191 (data model ..._MWO_..._INDIGO_V2).
+
+    Based on a real appliance, but some snapshots might be generated.
+    """
     mwo = _microwave(appliances_manager)
     with open(DATA_DIR / "microwave_w11i_data.json") as f:
         payload = json.load(f)[snapshot]
