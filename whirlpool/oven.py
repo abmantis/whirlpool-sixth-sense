@@ -85,6 +85,18 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        pass
+
+    @abstractmethod
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        pass
+
+    @abstractmethod
+    def get_clean_oven_mode(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        pass
+
+    @abstractmethod
     def get_display_brightness_percent(self) -> int | None:
         pass
 
@@ -94,6 +106,14 @@ class Oven(Appliance, ABC):
 
     @abstractmethod
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        pass
+
+    @abstractmethod
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        pass
+
+    @abstractmethod
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
         pass
 
     @abstractmethod
