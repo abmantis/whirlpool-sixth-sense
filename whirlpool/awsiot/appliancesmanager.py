@@ -16,7 +16,10 @@ from .auth import Auth, AuthException
 from .capabilities import (
     CapabilityDownloader,
     CapabilityDownloadError,
+    has_dryer_cavity,
     has_microwave_cavity,
+    has_washer_cavity,
+    parse_laundry_capability_profile,
     parse_microwave_capability_profile,
 )
 from .dryer import Dryer
@@ -46,6 +49,7 @@ class AppliancesManager:
         self._ovens: dict[str, Any] = {}
         self._microwaves: dict[str, Any] = {}
         self._refrigerators: dict[str, Any] = {}
+        self._unsupported_appliances: dict[str, Any] = {}
 
         self._aws_auth = Auth(self._whirlpool_auth, self._session)
         self._mqtt = MqttClient(self._aws_auth, self._handle_mqtt_message)
@@ -60,6 +64,7 @@ class AppliancesManager:
             **self._ovens,
             **self._microwaves,
             **self._refrigerators,
+            **self._unsupported_appliances,
         }
 
     @property
@@ -85,6 +90,10 @@ class AppliancesManager:
     @property
     def refrigerators(self) -> list[Refrigerator]:
         return list(self._refrigerators.values())
+
+    @property
+    def unsupported_appliances(self) -> list[Appliance]:
+        return list(self._unsupported_appliances.values())
 
     async def connect(self) -> bool:
         """Connect to MQTT"""
@@ -129,6 +138,7 @@ class AppliancesManager:
             category=thing_attrs.get("Category", "").lower(),
             model_number=thing["thingTypeName"],
             serial_number=thing_attrs.get("Serial", ""),
+            raw_info=thing,
         )
 
         cap_part = thing_attrs.get("CapabilityPartNumber")
@@ -159,13 +169,27 @@ class AppliancesManager:
                     parse_microwave_capability_profile(raw_capabilities),
                 )
                 self._microwaves[appliance_data.said] = appliance
+        elif appliance_data.category == "laundry":
+            # Washers and dryers both report category "laundry"; the capability
+            # file's cavity tells them apart. Anything else falls through to an
+            # unsupported appliance.
+            if has_washer_cavity(raw_capabilities) and not has_dryer_cavity(
+                raw_capabilities
+            ):
+                appliance = Washer(
+                    self._mqtt,
+                    appliance_data,
+                    parse_laundry_capability_profile(raw_capabilities, "washer"),
+                )
+                self._washers[appliance_data.said] = appliance
         if appliance is None:
             LOGGER.warning(
                 "Unsupported appliance category %s for %s",
                 appliance_data.category,
                 thing["thingName"],
             )
-            return
+            appliance = Appliance(self._mqtt, appliance_data)
+            self._unsupported_appliances[appliance_data.said] = appliance
 
         await appliance.subscribe_topics()
 
