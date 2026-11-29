@@ -134,7 +134,6 @@ async def test_unsupported_setters_send_nothing(
         ("4", MicrowaveCavityState.Cooking),
         ("8", MicrowaveCavityState.Paused),
         ("13", MicrowaveCavityState.Completed),
-        ("3", MicrowaveCavityState.Completed),
         ("9", None),
     ],
 )

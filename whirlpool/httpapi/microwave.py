@@ -57,8 +57,6 @@ ATTRVAL_STATE_DOOR_OPEN = "7"
 # Waiting for the user, e.g. preheat target reached (W11I MW161)
 ATTRVAL_STATE_WAITING = "8"
 ATTRVAL_STATE_COMPLETED = "13"  # shown for a few seconds at the end of a cycle
-# Reported as "complete" by an over-the-range MHC76 in #121
-ATTRVAL_STATE_COMPLETED_ALT = "3"
 ATTRVAL_OPERATION_CANCEL = "1"  # same code as the HTTP oven cavity
 
 CAVITY_STATE_MAP = {
@@ -68,7 +66,6 @@ CAVITY_STATE_MAP = {
     ATTRVAL_STATE_COOKING: MicrowaveCavityState.Cooking,
     ATTRVAL_STATE_WAITING: MicrowaveCavityState.Paused,
     ATTRVAL_STATE_COMPLETED: MicrowaveCavityState.Completed,
-    ATTRVAL_STATE_COMPLETED_ALT: MicrowaveCavityState.Completed,
 }
 
 # Cook timer states that mean a cycle is in progress. With the door open (state 7)
