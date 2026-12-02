@@ -33,6 +33,7 @@ ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
 ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP = "CycleSetMeatProbeTargetTemp"
 ATTR_POSTFIX_SET_OPERATION = "OpSetOperations"
+ATTR_POSTFIX_ODOMETER = "CycleStatusOdometer"
 
 ATTRVAL_CAVITY_STATE_STANDBY = "0"
 ATTRVAL_CAVITY_STATE_PREHEATING = "1"
@@ -261,7 +262,18 @@ class Oven(BaseOven, Appliance):
     @override
     def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
         cavity_state = self.get_cavity_state(cavity=cavity)
-        return cavity_state is not None and cavity_state != CavityState.NotPresent
+        if cavity_state is None or cavity_state == CavityState.NotPresent:
+            return False
+        if cavity == Cavity.Upper:
+            return True
+        # Single-cavity ranges report their missing lower cavity as idle
+        # rather than not present, so only trust it once it has been used.
+        if cavity_state != CavityState.Standby:
+            return True
+        odometer = self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_ODOMETER
+        )
+        return bool(odometer)
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
