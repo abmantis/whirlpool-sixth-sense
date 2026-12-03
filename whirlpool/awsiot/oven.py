@@ -82,6 +82,12 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        raise NotImplementedError()
+
+    @override
     async def set_cook(
         self,
         target_temp: float,
