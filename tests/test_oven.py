@@ -73,6 +73,18 @@ async def test_attributes(appliances_manager: AppliancesManager):
 
 
 @pytest.mark.parametrize(
+    ["raw_mode", "expected_mode"],
+    [(str(mode.value), mode) for mode in CookMode],
+)
+async def test_cook_mode_values(
+    appliances_manager: AppliancesManager, raw_mode: str, expected_mode: CookMode
+):
+    oven = appliances_manager._http_appliances_manager.ovens[0]
+    oven.update_attributes({"OvenUpperCavity_CycleSetCommonMode": raw_mode}, 0)
+    assert oven.get_cook_mode(Cavity.Upper) == expected_mode
+
+
+@pytest.mark.parametrize(
     ["method", "arguments", "expected_json"],
     [
         (Oven.set_control_locked, {"on": True}, {"Sys_OperationSetControlLock": "1"}),
@@ -138,6 +150,64 @@ async def test_attributes(appliances_manager: AppliancesManager):
             {
                 "OvenUpperCavity_CycleSetCommonMode": "16",
                 "OvenUpperCavity_CycleSetTargetTemp": "2600",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.FastPreheat, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "1",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.TrueConvect, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "14",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {
+                "mode": CookMode.ConvenienceFood,
+                "cavity": Cavity.Upper,
+                "target_temp": 180,
+            },
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "20",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.BreadProof, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "23",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.EcoForcedAir, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "25",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.Defrost, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "26",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
                 "OvenUpperCavity_OpSetOperations": "2",
             },
         ),
