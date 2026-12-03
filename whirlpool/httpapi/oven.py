@@ -1,5 +1,5 @@
 import logging
-from typing import override
+from typing import Any, override
 
 from ..oven import (
     Cavity,
@@ -24,10 +24,15 @@ ATTR_CONTROL_LOCK = "Sys_OperationSetControlLock"
 ATTR_SABBATH_MODE = "Sys_OperationSetSabbathModeEnabled"
 
 ATTR_POSTFIX_DOOR_OPEN_STATUS = "OpStatusDoorOpen"
+ATTR_POSTFIX_DOOR_LOCKED_STATUS = "OpStatusDoorLocked"
+ATTR_POSTFIX_CLEAN_OVEN_STATUS = "OpStatusCleanOven"
+ATTR_POSTFIX_CLEAN_OVEN_MODE = "CycleSetCleanOvenMode"
 ATTR_POSTFIX_LIGHT_STATUS = "DisplaySetLightOn"
 ATTR_POSTFIX_TARGET_TEMP = "CycleSetTargetTemp"
 ATTR_POSTFIX_TEMP = "DisplStatusDisplayTemp"
 ATTR_POSTFIX_COOK_TIME = "TimeStatusCycleTimeElapsed"
+ATTR_POSTFIX_COOK_TIME_REMAINING = "TimeStatusCookTimeRemaining"
+ATTR_POSTFIX_PREHEAT_TIME_REMAINING = "TimeStatusPreheatTimeRemaining"
 ATTR_POSTFIX_STATUS_STATE = "OpStatusState"
 ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
@@ -44,27 +49,20 @@ ATTRVAL_CAVITY_OPERATION_START = "2"
 ATTRVAL_CAVITY_OPERATION_MODIFY = "4"
 ATTRVAL_CAVITY_OPERATION_PAUSE = "5"
 
-ATTRVAL_COOK_MODE_STANDBY = "0"
-ATTRVAL_COOK_MODE_BAKE = "2"
-ATTRVAL_COOK_MODE_CONVECT_BAKE = "6"
-ATTRVAL_COOK_MODE_BROIL = "8"
-ATTRVAL_COOK_MODE_CONVECT_BROIL = "9"
-ATTRVAL_COOK_MODE_CONVECT_ROAST = "16"
-ATTRVAL_COOK_MODE_KEEP_WARM = "24"
-ATTRVAL_COOK_MODE_AIR_FRY = "41"
-
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
-COOK_MODE_MAP = {
-    CookMode.Standby: ATTRVAL_COOK_MODE_STANDBY,
-    CookMode.Bake: ATTRVAL_COOK_MODE_BAKE,
-    CookMode.ConvectBake: ATTRVAL_COOK_MODE_CONVECT_BAKE,
-    CookMode.Broil: ATTRVAL_COOK_MODE_BROIL,
-    CookMode.ConvectBroil: ATTRVAL_COOK_MODE_CONVECT_BROIL,
-    CookMode.ConvectRoast: ATTRVAL_COOK_MODE_CONVECT_ROAST,
-    CookMode.KeepWarm: ATTRVAL_COOK_MODE_KEEP_WARM,
-    CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
-}
+COOK_MODE_MAP = {mode: str(mode.value) for mode in CookMode}
+
+DEFAULT_COOK_MODES = [
+    CookMode.Standby,
+    CookMode.Bake,
+    CookMode.ConvectBake,
+    CookMode.Broil,
+    CookMode.ConvectBroil,
+    CookMode.ConvectRoast,
+    CookMode.KeepWarm,
+    CookMode.AirFry,
+]
 
 COOK_OPERATION_MAP = {
     CookOperation.Cancel: ATTRVAL_CAVITY_OPERATION_CANCEL,
@@ -159,6 +157,16 @@ class KitchenTimer(BaseKitchenTimer):
 
 
 class Oven(BaseOven, Appliance):
+    _ddm_attributes: dict[str, dict[str, Any]] | None = None
+
+    def set_ddm_attributes(self, attributes: list[dict[str, Any]]) -> None:
+        """Store DDM attribute definitions keyed by attribute name."""
+        self._ddm_attributes = {
+            name: attr
+            for attr in attributes
+            if (name := attr.get("MappedAttributeName") or attr.get("M2MAttributeName"))
+        }
+
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
         return self.attr_value_to_bool(
@@ -176,6 +184,28 @@ class Oven(BaseOven, Appliance):
         )
 
     @override
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(
+                CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_DOOR_LOCKED_STATUS
+            )
+        )
+
+    @override
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(
+                CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_CLEAN_OVEN_STATUS
+            )
+        )
+
+    @override
+    def get_clean_oven_mode(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_CLEAN_OVEN_MODE
+        )
+
+    @override
     def get_display_brightness_percent(self) -> int | None:
         brightness = self._get_attribute(ATTR_DISPLAY_BRIGHTNESS)
         return int(brightness) if brightness is not None else None
@@ -190,6 +220,18 @@ class Oven(BaseOven, Appliance):
             CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_TIME
         )
         return int(time) if time is not None else None
+
+    @override
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_TIME_REMAINING
+        )
+
+    @override
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_PREHEAT_TIME_REMAINING
+        )
 
     @override
     def get_control_locked(self) -> bool | None:
@@ -278,6 +320,29 @@ class Oven(BaseOven, Appliance):
                 return k
         LOGGER.error("Unknown cook mode: " + str(cook_mode_raw))
         return None
+
+    @override
+    def get_supported_cook_modes(self, cavity: Cavity = Cavity.Upper) -> list[CookMode]:
+        if not self._ddm_attributes:
+            return list(DEFAULT_COOK_MODES)
+
+        attr_name = CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_MODE
+        attr_def = self._ddm_attributes.get(attr_name)
+        if not attr_def or not isinstance(attr_def.get("EnumValues"), dict):
+            return list(DEFAULT_COOK_MODES)
+
+        modes: list[CookMode] = []
+        for raw_val in attr_def["EnumValues"]:
+            try:
+                modes.append(CookMode(int(raw_val)))
+            except ValueError:
+                LOGGER.debug("Unknown DDM cook mode value: %s", raw_val)
+
+        if not modes:
+            return list(DEFAULT_COOK_MODES)
+
+        modes.sort(key=lambda m: m.value)
+        return modes
 
     @override
     async def set_cook(
