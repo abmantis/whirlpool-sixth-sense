@@ -177,10 +177,24 @@ def parse_microwave_capability_profile(
 
 
 @dataclass(frozen=True)
+class LaundryOption:
+    """A required cycle option: its default and the values it accepts."""
+
+    default: str
+    values: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class LaundryCapabilityProfile:
-    """The parsed laundry capability file; only the part number for now."""
+    """The parsed laundry capability file."""
 
     part_number: str
+    # appliance.features.remoteStart: the washer accepts remote run commands.
+    supports_remote_start: bool = False
+    # Cycle name -> {required option: LaundryOption}, in file order.
+    cycles: dict[str, dict[str, LaundryOption]] = field(default_factory=dict)
+    # Allowed `delay` values (seconds) for a run command, if the file has one.
+    delay_time: OptionRange | None = None
 
 
 def _has_cavity(raw: dict[str, Any], name: str) -> bool:
@@ -209,7 +223,71 @@ def parse_laundry_capability_profile(
             f"Capability file declares no '{cavity_name}' cavity"
         )
 
-    return LaundryCapabilityProfile(part_number=_read_part_number(raw))
+    return LaundryCapabilityProfile(
+        part_number=_read_part_number(raw),
+        supports_remote_start=_laundry_features(raw).get("remoteStart") is True,
+        cycles=_parse_laundry_cycles(cavity),
+        delay_time=_parse_laundry_delay(raw),
+    )
+
+
+def _parse_laundry_option(spec: Any) -> LaundryOption | None:
+    if not isinstance(spec, dict) or not isinstance(spec.get("default"), str):
+        return None
+    values = spec.get("enumeration")
+    if not isinstance(values, list):
+        values = [spec["default"]]
+    return LaundryOption(
+        default=spec["default"], values=tuple(v for v in values if isinstance(v, str))
+    )
+
+
+def _parse_laundry_cycles(
+    cavity: dict[str, Any],
+) -> dict[str, dict[str, LaundryOption]]:
+    cycles = cavity.get("cycles")
+    if not isinstance(cycles, dict):
+        return {}
+    parsed: dict[str, dict[str, LaundryOption]] = {}
+    for name, cycle in cycles.items():
+        if not isinstance(cycle, dict):
+            continue
+        whr_options = cycle.get("whrOptions")
+        required = (
+            whr_options.get("requiredOptions")
+            if isinstance(whr_options, dict)
+            else None
+        )
+        if not isinstance(required, dict):
+            required = {}
+        parsed[name] = {
+            option: parsed_option
+            for option, spec in required.items()
+            if (parsed_option := _parse_laundry_option(spec)) is not None
+        }
+    return parsed
+
+
+def _laundry_features(raw: dict[str, Any]) -> dict[str, Any]:
+    features = (raw.get("appliance") or {}).get("features")
+    return features if isinstance(features, dict) else {}
+
+
+def _parse_laundry_delay(raw: dict[str, Any]) -> OptionRange | None:
+    delay = _laundry_features(raw).get("delayTime")
+    if isinstance(delay, list) and delay:
+        delay = delay[0]
+    if not isinstance(delay, dict):
+        return None
+    try:
+        return OptionRange(
+            min=int(delay["min"]),
+            max=int(delay["max"]),
+            step=int(delay.get("step", 1)),
+            default=int(delay.get("default", delay["min"])),
+        )
+    except KeyError, TypeError, ValueError:
+        return None
 
 
 class CapabilityDownloader:
