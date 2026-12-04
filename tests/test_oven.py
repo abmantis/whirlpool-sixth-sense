@@ -268,3 +268,39 @@ async def test_cavity_state_missing_attribute_no_error(
     caplog.clear()
     assert oven.get_cavity_state(Cavity.Upper) is None
     assert not caplog.records
+
+
+@pytest.mark.parametrize(
+    ("lower_state", "lower_odometer", "lower_exists"),
+    [
+        # Single-cavity ranges (e.g. WFE975H0HZ) report an idle, never-used
+        # lower cavity instead of "not present".
+        ("0", "0", False),
+        ("0", "12", True),
+        ("1", "0", True),
+        ("2", "0", True),
+        ("4", "54", False),
+    ],
+)
+async def test_lower_cavity_exists_only_when_reported_or_used(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    lower_state: str,
+    lower_odometer: str,
+    lower_exists: bool,
+):
+    oven = appliances_manager.ovens[0]
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[oven.said]
+    attributes = payload["attributes"]
+    attributes["OvenLowerCavity_OpStatusState"]["value"] = lower_state
+    attributes["OvenLowerCavity_CycleStatusOdometer"]["value"] = lower_odometer
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(oven.said), payload=payload
+    )
+    assert await oven.fetch_data()
+
+    assert oven.get_oven_cavity_exists(Cavity.Upper) is True
+    assert oven.get_oven_cavity_exists(Cavity.Lower) is lower_exists
