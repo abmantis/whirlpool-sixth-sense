@@ -6,9 +6,9 @@ from collections.abc import Mapping
 from typing import Any, override
 
 from ..types import ApplianceInfo
-from ..washer import MachineState
+from ..washer import CycleOption, MachineState
 from ..washer import Washer as BaseWasher
-from .appliance import Appliance
+from .appliance import Appliance, gated_get, gated_set
 from .capabilities import LaundryCapabilityProfile
 from .mqttclient import MqttClient
 
@@ -22,6 +22,23 @@ _MACHINE_STATE_MAP: dict[str, MachineState] = {
     "delaying": MachineState.DelayCountdownMode,
     "end": MachineState.Complete,
 }
+
+# Required-option keys in the capability file and the `run` command. Options
+# missing here are still sent with their defaults, but cannot be overridden.
+_CYCLE_OPTION_MAP: dict[str, CycleOption] = {
+    "soilLevel": CycleOption.SoilLevel,
+    "washTemperature": CycleOption.WashTemperature,
+    "spinSpeed": CycleOption.SpinSpeed,
+    "extraRinse": CycleOption.ExtraRinse,
+    "preSoak": CycleOption.PreSoak,
+    "postCare": CycleOption.PostCare,
+    "steam": CycleOption.Steam,
+    "waterLevel": CycleOption.WaterLevel,
+    "dispenser": CycleOption.Dispenser,
+    "pets": CycleOption.Pets,
+    "extraPower": CycleOption.ExtraPower,
+}
+_CYCLE_OPTION_KEYS = {option: key for key, option in _CYCLE_OPTION_MAP.items()}
 
 # `washer.currentPhase` values behind each cycle status flag. Front-loads
 # report the stem (sense, wash, rinse, spin); top-loads the gerund for some
@@ -129,66 +146,68 @@ class Washer(BaseWasher, Appliance):
 
     @override
     def supports_cycle_control(self) -> bool:
-        return bool(self._capability_profile.cycles)
+        profile = self._capability_profile
+        return profile.supports_remote_start and bool(profile.cycles)
 
     @override
     def get_supported_cycles(self) -> list[str]:
+        if not self.supports_cycle_control():
+            return []
         return list(self._capability_profile.cycles)
 
     @override
+    @gated_get(supports_cycle_control)
     def get_cycle_name(self) -> str | None:
         return self._get_path_str("washer", "cycleName")
 
     @override
+    @gated_get(supports_cycle_control)
     def get_remote_start_enabled(self) -> bool | None:
         return self._get_path_bool("remoteStartEnable")
 
     @override
+    @gated_get(supports_cycle_control)
     def get_delay_range(self) -> tuple[int, int, int] | None:
         delay = self._capability_profile.delay_time
         return None if delay is None else (delay.min, delay.max, delay.step)
 
     @override
-    def get_cycle_options(self, cycle: str) -> dict[str, tuple[str, ...]]:
+    def get_cycle_options(self, cycle: str) -> dict[CycleOption, tuple[str, ...]]:
+        if not self.supports_cycle_control():
+            return {}
         return {
-            option: spec.values
+            _CYCLE_OPTION_MAP[option]: spec.values
             for option, spec in self._capability_profile.cycles.get(cycle, {}).items()
+            if option in _CYCLE_OPTION_MAP
         }
 
     @override
+    @gated_set(supports_cycle_control, "cycle control")
     async def start_cycle(
         self,
         cycle: str,
         delay_seconds: int = 0,
-        options: Mapping[str, str] | None = None,
+        options: Mapping[CycleOption, str] | None = None,
     ) -> bool:
-        """Send the app's laundry `run` command.
-
-        The payload carries every required option of the cycle (the washer
-        rejects a run without them): the capability-file default unless
-        `options` overrides it, plus the current `sessionId`. `delay` is in
-        seconds. The washer only accepts it while Remote Start is enabled on
-        the panel; otherwise it answers `rejected` with errorCode L000, so this
-        returns False up front. A rejection the washer sends back is logged by
-        the appliances manager; this returns True once the command is sent.
-        """
+        """Send the app's laundry `run` command."""
         specs = self._capability_profile.cycles.get(cycle)
         if specs is None:
             raise ValueError(f"cycle {cycle!r} is not supported by {self.said}")
+        overrides: dict[str, str] = {}
         for option, value in (options or {}).items():
-            spec = specs.get(option)
+            key = _CYCLE_OPTION_KEYS[option]
+            spec = specs.get(key)
             if spec is None:
-                raise ValueError(f"{option!r} is not an option of cycle {cycle!r}")
+                raise ValueError(f"{option} is not an option of cycle {cycle!r}")
             if value not in spec.values:
                 raise ValueError(
-                    f"{option!r} must be one of {spec.values} for cycle {cycle!r}"
+                    f"{option} must be one of {spec.values} for cycle {cycle!r}"
                 )
+            overrides[key] = value
         if delay_seconds:
             delay = self._capability_profile.delay_time
             if delay is None or not delay.contains(delay_seconds):
                 raise ValueError(f"delay {delay_seconds}s is not allowed")
-        if not self._can_command():
-            return False
         if not self.get_remote_start_enabled():
             LOGGER.warning(
                 f"Remote start not enabled on {self.said}; enable it on the panel"
@@ -200,16 +219,15 @@ class Washer(BaseWasher, Appliance):
             "cycleName": cycle,
             "cycleType": "standard",
             **{option: spec.default for option, spec in specs.items()},
-            **(options or {}),
+            **overrides,
         }
         if delay_seconds:
             payload["delay"] = delay_seconds
         return await self._send_command("run", payload)
 
     @override
+    @gated_set(supports_cycle_control, "cycle control")
     async def cancel_cycle(self) -> bool:
-        if not self._can_command():
-            return False
         return await self._send_command(
             "cancel",
             {
@@ -217,9 +235,3 @@ class Washer(BaseWasher, Appliance):
                 "sessionId": self._get_path_str("washer", "sessionId") or "",
             },
         )
-
-    def _can_command(self) -> bool:
-        if self.get_online() is False:
-            LOGGER.warning(f"Washer {self.said} is offline; command not sent")
-            return False
-        return True

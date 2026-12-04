@@ -27,6 +27,20 @@ class MachineState(Enum):
     SystemInit = 18
 
 
+class CycleOption(Enum):
+    SoilLevel = 0
+    WashTemperature = 1
+    SpinSpeed = 2
+    ExtraRinse = 3
+    PreSoak = 4
+    PostCare = 5
+    Steam = 6
+    WaterLevel = 7
+    Dispenser = 8
+    Pets = 9
+    ExtraPower = 10
+
+
 class Washer(Appliance, ABC):
     @abstractmethod
     def get_machine_state(self) -> MachineState | None:
@@ -103,7 +117,7 @@ class Washer(Appliance, ABC):
         """(min, max, step) in seconds for start_cycle()'s delay, if any."""
         return None
 
-    def get_cycle_options(self, cycle: str) -> dict[str, tuple[str, ...]]:
+    def get_cycle_options(self, cycle: str) -> dict[CycleOption, tuple[str, ...]]:
         """Options start_cycle() can override for `cycle`, with allowed values."""
         return {}
 
@@ -111,7 +125,7 @@ class Washer(Appliance, ABC):
         self,
         cycle: str,
         delay_seconds: int = 0,
-        options: Mapping[str, str] | None = None,
+        options: Mapping[CycleOption, str] | None = None,
     ) -> bool:
         """Start `cycle` after an optional delay.
 

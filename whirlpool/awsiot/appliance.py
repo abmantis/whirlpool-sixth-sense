@@ -28,6 +28,21 @@ def gated_set(support_check, label):
     return decorator
 
 
+def gated_get(support_check):
+    """Return None from a getter when the capability check fails."""
+
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(self, *args, **kwargs):
+            if not support_check(self):
+                return None
+            return func(self, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
 def _deep_merge(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
     """Return a copy of `base` with `update` merged in, recursing into dicts."""
     merged = dict(base)

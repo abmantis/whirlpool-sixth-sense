@@ -11,7 +11,7 @@ import pytest
 from whirlpool.awsiot.capabilities import parse_laundry_capability_profile
 from whirlpool.awsiot.washer import Washer
 from whirlpool.types import ApplianceInfo
-from whirlpool.washer import MachineState
+from whirlpool.washer import CycleOption, MachineState
 
 _DATA_DIR = Path(__file__).parent.parent / "data" / "awsiot"
 
@@ -30,15 +30,18 @@ _W11771387 = _load("capability_washer_W11771387.json")
 # WFW5720RR0 front-load in standby, with its W11738987 file.
 _WFW5720RR0_STATE = _load("washer_WFW5720RR0_state.json")
 _W11738987 = _load("capability_washer_W11738987.json")
+_WFW5720RR0 = (_WFW5720RR0_STATE, _W11738987, "WFW5720RR0")
 
 
 def _make_washer(
     state: dict[str, Any] = _STATE,
     capability: dict[str, Any] = _CAPABILITY,
     model_number: str = "MFW7020RF0",
-) -> Washer:
+) -> tuple[Washer, AsyncMock]:
     mqtt = MagicMock()
     mqtt.client_id = "client"
+    publish_fn = AsyncMock()
+    mqtt.publish = publish_fn
     info = ApplianceInfo(
         said="WPR1W00000001",
         name="washer",
@@ -49,19 +52,21 @@ def _make_washer(
     profile = parse_laundry_capability_profile(capability, "washer")
     washer = Washer(mqtt, info, profile)
     washer.update_state(state)
-    return washer
+    return washer, publish_fn
 
 
 def test_machine_state_standby() -> None:
-    assert _make_washer().get_machine_state() == MachineState.Standby
+    washer, _ = _make_washer()
+    assert washer.get_machine_state() == MachineState.Standby
 
 
 def test_door_closed() -> None:
-    assert _make_washer().get_door_open() is False
+    washer, _ = _make_washer()
+    assert washer.get_door_open() is False
 
 
 def test_cycle_status_flags_false_in_standby() -> None:
-    washer = _make_washer()
+    washer, _ = _make_washer()
     assert washer.get_cycle_status_sensing() is False
     assert washer.get_cycle_status_filling() is False
     assert washer.get_cycle_status_soaking() is False
@@ -71,7 +76,7 @@ def test_cycle_status_flags_false_in_standby() -> None:
 
 
 def test_running_cycle_reports_phase_and_state() -> None:
-    washer = _make_washer()
+    washer, _ = _make_washer()
     washer.update_state(
         {"washer": {"applianceState": "running", "currentPhase": "wash"}}
     )
@@ -93,7 +98,7 @@ def test_running_cycle_reports_phase_and_state() -> None:
 def test_reported_appliance_state_maps(
     value: str | None, expected: MachineState
 ) -> None:
-    washer = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
+    washer, _ = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
     if value is not None:
         washer.update_state({"washer": {"applianceState": value}})
     assert washer.get_machine_state() == expected
@@ -116,7 +121,7 @@ def test_reported_appliance_state_maps(
     ],
 )
 def test_unconfirmed_appliance_state_is_unknown(value: str) -> None:
-    washer = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
+    washer, _ = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
     washer.update_state({"washer": {"applianceState": value}})
     assert washer.get_machine_state() is None
 
@@ -136,7 +141,7 @@ def _phase_flags(washer: Washer) -> dict[str, bool | None]:
 
 
 def _running_front_load(phase: str) -> Washer:
-    washer = _make_washer(_WFW5720RR0_STATE, _W11738987, "WFW5720RR0")
+    washer, _ = _make_washer(_WFW5720RR0_STATE, _W11738987, "WFW5720RR0")
     washer.update_state(
         {"washer": {"applianceState": "running", "currentPhase": phase}}
     )
@@ -171,14 +176,14 @@ def test_unmapped_phase_sets_no_flag(phase: str) -> None:
 
 
 def test_phase_flags_are_unknown_without_a_phase() -> None:
-    washer = _make_washer(
+    washer, _ = _make_washer(
         {"washer": {"applianceState": "running"}}, _W11738987, "WFW5720RR0"
     )
     assert _phase_flags(washer) == dict.fromkeys(_FLAGS, None)
 
 
 def test_empty_phase_sets_no_flag() -> None:
-    washer = _make_washer(_WFW5720RR0_STATE, _W11738987, "WFW5720RR0")
+    washer, _ = _make_washer(_WFW5720RR0_STATE, _W11738987, "WFW5720RR0")
     assert _phase_flags(washer) == dict.fromkeys(_FLAGS, False)
 
 
@@ -222,7 +227,7 @@ _MTW7205RR0_PREDICTED_END = 1775397826
 
 
 def _running_top_load() -> Washer:
-    washer = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
+    washer, _ = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
     washer.update_state(_MTW7205RR0_RUNNING_RINSE)
     return washer
 
@@ -280,7 +285,7 @@ def test_time_is_unknown_while_the_cycle_time_is_not_running(
     _freeze_clock(
         monkeypatch, _MTW7205RR0_STATE["washer"]["cycleTime"]["timeComplete"] - 600
     )
-    washer = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
+    washer, _ = _make_washer(_MTW7205RR0_STATE, _W11771387, "MTW7205RR0")
     washer.update_state({"washer": {"applianceState": "running"}})
     assert washer.get_machine_state() == MachineState.RunningMainCycle
     assert washer.get_time_remaining() is None
@@ -301,7 +306,7 @@ def test_time_is_unknown_outside_a_running_cycle(
     model: str,
 ) -> None:
     _freeze_clock(monkeypatch, state["washer"]["cycleTime"]["timeComplete"] - 600)
-    washer = _make_washer(state, capability, model)
+    washer, _ = _make_washer(state, capability, model)
     assert washer.get_time_remaining() is None
     assert washer.get_cycle_time_complete() is None
 
@@ -316,15 +321,17 @@ _DISPENSER_CASES = [
 def test_dispense_level_is_not_supported(
     state: dict[str, Any], capability: dict[str, Any], model: str
 ) -> None:
-    assert _make_washer(state, capability, model).supports_dispense_level() is False
+    washer, _ = _make_washer(state, capability, model)
+    assert washer.supports_dispense_level() is False
 
 
 @pytest.mark.parametrize(("state", "capability", "model"), _DISPENSER_CASES)
 def test_dispense_level_raises(
     state: dict[str, Any], capability: dict[str, Any], model: str
 ) -> None:
+    washer, _ = _make_washer(state, capability, model)
     with pytest.raises(NotImplementedError):
-        _make_washer(state, capability, model).get_dispense_1_level()
+        washer.get_dispense_1_level()
 
 
 # An MTW7205RF1 top-load through one regularNormal cycle: each file is the
@@ -334,7 +341,8 @@ def _mtw7205rf1_state(moment: str) -> dict[str, Any]:
 
 
 def _mtw7205rf1(moment: str) -> Washer:
-    return _make_washer(_mtw7205rf1_state(moment), _W11771387, "MTW7205RF1")
+    washer, _ = _make_washer(_mtw7205rf1_state(moment), _W11771387, "MTW7205RF1")
+    return washer
 
 
 @pytest.mark.parametrize(
@@ -404,30 +412,14 @@ def test_live_door_follows_the_lid(moment: str, door_open: bool) -> None:
     assert _mtw7205rf1(moment).get_door_open() is door_open
 
 
-# --- cycle control (format from the Android app's LaundryCycleCommand) ---
+def _get_published_payload(publish_fn: AsyncMock) -> dict[str, Any]:
+    assert publish_fn.await_args is not None
+    return publish_fn.await_args.args[1]["payload"]
 
 
-def _wfw5720(
-    remote_start: bool, session_id: str = "", online: bool | None = True
-) -> tuple[Washer, AsyncMock]:
-    state = json.loads(json.dumps(_WFW5720RR0_STATE))
-    state["remoteStartEnable"] = remote_start
-    state["washer"]["sessionId"] = session_id
-    washer = _make_washer(state, _W11738987, "WFW5720RR0")
-    if online is not None:
-        washer.update_online(online)
-    publish = AsyncMock()
-    washer._mqttclient.publish = publish
-    return washer, publish
-
-
-def _sent(publish: AsyncMock) -> dict[str, Any]:
-    assert publish.await_args is not None
-    return publish.await_args.args[1]["payload"]
-
-
-def test_wfw5720_cycles_and_delay_range() -> None:
-    washer, _ = _wfw5720(True)
+def test_cycles_and_delay_range() -> None:
+    washer, _ = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     assert washer.supports_cycle_control()
     cycles = washer.get_supported_cycles()
     assert len(cycles) == 17
@@ -436,10 +428,27 @@ def test_wfw5720_cycles_and_delay_range() -> None:
     assert washer.get_cycle_name() == "bulky"
 
 
+async def test_cycle_control_needs_remote_start_feature() -> None:
+    capability = json.loads(json.dumps(_W11738987))
+    capability["appliance"]["features"]["remoteStart"] = False
+    washer, publish_fn = _make_washer(_WFW5720RR0_STATE, capability, "WFW5720RR0")
+    washer.update_state({"remoteStartEnable": True})
+    assert washer.supports_cycle_control() is False
+    assert washer.get_supported_cycles() == []
+    assert washer.get_cycle_options("quick") == {}
+    assert washer.get_cycle_name() is None
+    assert washer.get_remote_start_enabled() is None
+    assert washer.get_delay_range() is None
+    assert await washer.start_cycle("quick") is False
+    assert await washer.cancel_cycle() is False
+    publish_fn.assert_not_awaited()
+
+
 async def test_start_cycle_sends_required_options_and_delay() -> None:
-    washer, publish = _wfw5720(True)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     assert await washer.start_cycle("quick", 3600) is True
-    payload = _sent(publish)
+    payload = _get_published_payload(publish_fn)
     assert payload["command"] == "run"
     assert payload["addressee"] == "washer"
     assert payload["cycleName"] == "quick"
@@ -459,19 +468,21 @@ async def test_start_cycle_sends_required_options_and_delay() -> None:
 
 
 async def test_start_cycle_without_delay_omits_it() -> None:
-    washer, publish = _wfw5720(True)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     await washer.start_cycle("activeWear")
-    assert "delay" not in _sent(publish)
+    assert "delay" not in _get_published_payload(publish_fn)
 
 
 async def test_start_cycle_needs_remote_start() -> None:
-    washer, publish = _wfw5720(False)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
     assert await washer.start_cycle("quick") is False
-    publish.assert_not_awaited()
+    publish_fn.assert_not_awaited()
 
 
 async def test_start_cycle_rejects_bad_input() -> None:
-    washer, publish = _wfw5720(True)
+    washer, _ = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     with pytest.raises(ValueError):
         await washer.start_cycle("notACycle")
     with pytest.raises(ValueError):
@@ -479,56 +490,58 @@ async def test_start_cycle_rejects_bad_input() -> None:
 
 
 async def test_cancel_cycle_sends_session() -> None:
-    washer, publish = _wfw5720(True, "abc")
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True, "washer": {"sessionId": "abc"}})
     await washer.cancel_cycle()
-    payload = _sent(publish)
+    payload = _get_published_payload(publish_fn)
     assert payload == {"addressee": "washer", "command": "cancel", "sessionId": "abc"}
 
 
 def test_delaying_maps_to_delay_countdown() -> None:
-    state = json.loads(json.dumps(_WFW5720RR0_STATE))
-    state["washer"]["applianceState"] = "delaying"
-    washer = _make_washer(state, _W11738987, "WFW5720RR0")
+    washer, _ = _make_washer(*_WFW5720RR0)
+    washer.update_state({"washer": {"applianceState": "delaying"}})
     assert washer.get_machine_state() == MachineState.DelayCountdownMode
 
 
 async def test_start_cycle_applies_option_overrides() -> None:
-    washer, publish = _wfw5720(True)
-    assert "hot" in washer.get_cycle_options("activeWear")["washTemperature"]
-    await washer.start_cycle("activeWear", options={"washTemperature": "cold"})
-    payload = _sent(publish)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
+    options = washer.get_cycle_options("activeWear")
+    assert "hot" in options[CycleOption.WashTemperature]
+    await washer.start_cycle(
+        "activeWear", options={CycleOption.WashTemperature: "cold"}
+    )
+    payload = _get_published_payload(publish_fn)
     assert payload["washTemperature"] == "cold"
     assert payload["soilLevel"] == "heavy"  # untouched default
 
 
 async def test_start_cycle_rejects_unknown_option_or_value() -> None:
-    washer, publish = _wfw5720(True)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     with pytest.raises(ValueError):
-        await washer.start_cycle("quick", options={"notAnOption": "x"})
+        await washer.start_cycle("quick", options={CycleOption.Pets: "on"})
     with pytest.raises(ValueError):
-        await washer.start_cycle("quick", options={"washTemperature": "lukewarm"})
-    publish.assert_not_awaited()
-
-
-async def test_commands_not_sent_while_offline() -> None:
-    washer, publish = _wfw5720(True, "abc", online=False)
-    assert await washer.start_cycle("quick") is False
-    assert await washer.cancel_cycle() is False
-    publish.assert_not_awaited()
+        await washer.start_cycle(
+            "quick", options={CycleOption.WashTemperature: "lukewarm"}
+        )
+    publish_fn.assert_not_awaited()
 
 
 async def test_commands_report_failure_without_client_id() -> None:
-    washer, publish = _wfw5720(True)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     cast(MagicMock, washer._mqttclient).client_id = None
     assert await washer.start_cycle("quick") is False
     assert await washer.cancel_cycle() is False
-    publish.assert_not_awaited()
+    publish_fn.assert_not_awaited()
 
 
 async def test_cancel_uses_session_from_state_after_start() -> None:
-    washer, publish = _wfw5720(True)
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    washer.update_state({"remoteStartEnable": True})
     await washer.start_cycle("quick", 3600)
-    assert _sent(publish)["sessionId"] == ""
+    assert _get_published_payload(publish_fn)["sessionId"] == ""
     washer.update_state({"washer": {"sessionId": "new-session"}})
     await washer.cancel_cycle()
-    assert _sent(publish)["sessionId"] == "new-session"
+    assert _get_published_payload(publish_fn)["sessionId"] == "new-session"

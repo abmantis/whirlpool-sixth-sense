@@ -189,6 +189,8 @@ class LaundryCapabilityProfile:
     """The parsed laundry capability file."""
 
     part_number: str
+    # appliance.features.remoteStart: the washer accepts remote run commands.
+    supports_remote_start: bool = False
     # Cycle name -> {required option: LaundryOption}, in file order.
     cycles: dict[str, dict[str, LaundryOption]] = field(default_factory=dict)
     # Allowed `delay` values (seconds) for a run command, if the file has one.
@@ -223,6 +225,7 @@ def parse_laundry_capability_profile(
 
     return LaundryCapabilityProfile(
         part_number=_read_part_number(raw),
+        supports_remote_start=_laundry_features(raw).get("remoteStart") is True,
         cycles=_parse_laundry_cycles(cavity),
         delay_time=_parse_laundry_delay(raw),
     )
@@ -265,9 +268,13 @@ def _parse_laundry_cycles(
     return parsed
 
 
+def _laundry_features(raw: dict[str, Any]) -> dict[str, Any]:
+    features = (raw.get("appliance") or {}).get("features")
+    return features if isinstance(features, dict) else {}
+
+
 def _parse_laundry_delay(raw: dict[str, Any]) -> OptionRange | None:
-    features = (raw.get("appliance") or {}).get("features") or {}
-    delay = features.get("delayTime")
+    delay = _laundry_features(raw).get("delayTime")
     if isinstance(delay, list) and delay:
         delay = delay[0]
     if not isinstance(delay, dict):
