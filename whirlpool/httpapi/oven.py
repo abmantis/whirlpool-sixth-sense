@@ -128,7 +128,7 @@ class KitchenTimer(BaseKitchenTimer):
         for k, v in KITCHEN_TIMER_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown kitchen timer state: " + str(state_raw))
+        LOGGER.error("Unknown kitchen timer state: %s", state_raw)
         return None
 
     async def set_timer(
@@ -262,7 +262,7 @@ class Oven(BaseOven, Appliance):
         for k, v in CAVITY_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown cavity state: " + str(state_raw))
+        LOGGER.error("Unknown cavity state: %s", state_raw)
         return None
 
     @override
@@ -283,7 +283,7 @@ class Oven(BaseOven, Appliance):
         for k, v in COOK_MODE_MAP.items():
             if v == cook_mode_raw:
                 return k
-        LOGGER.error("Unknown cook mode: " + str(cook_mode_raw))
+        LOGGER.error("Unknown cook mode: %s", cook_mode_raw)
         return None
 
     @override
