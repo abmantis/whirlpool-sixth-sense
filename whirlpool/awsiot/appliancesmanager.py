@@ -6,12 +6,11 @@ from typing import Any
 
 import aiohttp
 
-from whirlpool.awsiot.appliance import Appliance
-from whirlpool.eventsocket import EventSocket
-from whirlpool.types import ApplianceInfo
-
 from ..auth import Auth as WhirlpoolAuth
+from ..eventsocket import EventSocket
+from ..types import ApplianceInfo
 from .aircon import Aircon
+from .appliance import Appliance
 from .auth import Auth, AuthException
 from .capabilities import (
     CapabilityDownloader,
