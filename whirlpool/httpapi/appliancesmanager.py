@@ -14,6 +14,11 @@ from ..eventsocket import EventSocket
 from ..types import ApplianceInfo
 from .aircon import Aircon
 from .appliance import Appliance
+from .capabilities import (
+    OvenCapabilityProfile,
+    download_data_models,
+    parse_oven_capability_profile,
+)
 from .dryer import Dryer
 from .microwave import Microwave
 from .oven import Oven
@@ -208,8 +213,38 @@ class AppliancesManager:
 
         success_owned = await self._get_owned_appliances(account_id)
         success_shared = await self._get_shared_appliances()
+        if not (success_owned or success_shared):
+            return False
 
-        return success_owned or success_shared
+        await self._load_oven_capabilities()
+        return True
+
+    async def _load_oven_capabilities(self) -> None:
+        """Load the capabilities of all ovens with a single data model request.
+
+        An oven whose data model can't be loaded keeps working; its
+        capabilities are just unknown.
+        """
+        if not self._ovens:
+            return
+        data_models = await download_data_models(
+            self._session, self._backend_selector, self._auth, list(self._ovens)
+        )
+        # Ovens of the same model share a data model: parse each one once
+        profiles: dict[str, OvenCapabilityProfile] = {}
+        for said, oven in self._ovens.items():
+            data_model = data_models.get(said)
+            if data_model is None:
+                LOGGER.warning(
+                    "Could not load the data model of oven %s; its supported cook"
+                    " modes are unknown",
+                    said,
+                )
+                continue
+            key = str(data_model.get("_id", said))
+            if key not in profiles:
+                profiles[key] = parse_oven_capability_profile(data_model)
+            oven.capability_profile = profiles[key]
 
     async def _fetch_all_data(self):
         for appliance in self.all_appliances.values():

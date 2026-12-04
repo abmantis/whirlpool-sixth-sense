@@ -108,6 +108,10 @@ class BackendSelector:
         return f"{self.base_url}/api/v1/appliance/command"
 
     @property
+    def device_data_model_url(self) -> str:
+        return f"{self.base_url}/api/v2/DeviceDataModel"
+
+    @property
     def user_details_url(self) -> str:
         return f"{self.base_url}/api/v1/getUserDetails"
 
