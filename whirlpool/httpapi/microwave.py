@@ -87,7 +87,7 @@ class Microwave(BaseMicrowave, Appliance):
             )
         state = CAVITY_STATE_MAP.get(state_raw)
         if state is None:
-            LOGGER.debug(f"Unknown microwave state: {state_raw}")
+            LOGGER.debug("Unknown microwave state: %s", state_raw)
         return state
 
     @override
@@ -165,7 +165,7 @@ class Microwave(BaseMicrowave, Appliance):
             return None
         state = COOK_TIMER_STATE_MAP.get(state_raw)
         if state is None:
-            LOGGER.debug(f"Unknown microwave cook timer state: {state_raw}")
+            LOGGER.debug("Unknown microwave cook timer state: %s", state_raw)
         return state
 
     @override
