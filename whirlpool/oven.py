@@ -142,6 +142,17 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        """Return the cook modes the cavity offers, or None if unknown.
+
+        These are the modes the official app offers for the model. Standby is
+        not included, since it is not a cook mode that can be started.
+        """
+        pass
+
+    @abstractmethod
     async def set_cook(
         self,
         target_temp: float,

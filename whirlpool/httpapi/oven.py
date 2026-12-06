@@ -16,6 +16,7 @@ from ..oven import (
     Oven as BaseOven,
 )
 from .appliance import Appliance
+from .capabilities import OvenCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -160,6 +161,18 @@ class KitchenTimer(BaseKitchenTimer):
 
 
 class Oven(BaseOven, Appliance):
+    # Set by the appliances manager; None while the capabilities are unknown
+    capability_profile: OvenCapabilityProfile | None = None
+
+    @override
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        if self.capability_profile is None:
+            return None
+        modes = self.capability_profile.cook_modes.get(cavity)
+        return None if modes is None else set(modes)
+
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
         return self.attr_value_to_bool(

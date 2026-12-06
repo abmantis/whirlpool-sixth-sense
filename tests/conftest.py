@@ -4,7 +4,7 @@ from collections.abc import AsyncGenerator
 import aiohttp
 import pytest
 import pytest_asyncio
-from aiointercept import aiointercept
+from aiointercept import CallbackResult, aiointercept
 
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
@@ -19,6 +19,8 @@ from .awsiot.mocks import (
     FakePahoBroker,
     mock_aws_api,
 )
+
+OVEN_SAIDS_WITH_DATA_MODEL = {"SAIDOVEN1", "SAIDOVEN2", "SAIDOVEN3"}
 
 
 @pytest_asyncio.fixture
@@ -79,6 +81,27 @@ def http_api_mock(
     aiointercept_mock.get(
         backend_selector.websocket_url,
         payload={"url": "wss://something"},
+        repeat=True,
+    )
+
+    with open(DATA_DIR / "oven_ddm_cooking_bio_std_meat_probe_indigo_v2.json") as f:
+        oven_data_model = json.load(f)["SAIDOVEN1"]
+
+    def data_model_callback(url, **kwargs) -> CallbackResult:
+        # Serve the same real oven data model for every test oven (their data
+        # model key differs, which doesn't matter here); leave out other SAIDs
+        saids = kwargs["json"]["saIdList"]
+        return CallbackResult(
+            payload={
+                said: oven_data_model
+                for said in saids
+                if said in OVEN_SAIDS_WITH_DATA_MODEL
+            }
+        )
+
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url,
+        callback=data_model_callback,
         repeat=True,
     )
 

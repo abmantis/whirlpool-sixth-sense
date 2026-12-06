@@ -1,0 +1,400 @@
+{
+  "SAIDOVEN1": {
+    "_id": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+    "_rev": null,
+    "ddm": {
+      "_id": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+      "ddmName": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+      "modelNo": "859991549450,859991549452,859991549454",
+      "createdAt": null,
+      "brandName": "Whirlpool",
+      "category": "Cooking",
+      "version": "1",
+      "ccuriVersion": "1",
+      "ccURI": "API144_COOKING_V55"
+    },
+    "dataModel": {
+      "id": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+      "attributes": [
+        {
+          "IsTemplate": false,
+          "M2MAttributeName": "OvenUpperCavity_CycleSetTargetTemp",
+          "Instance": "OvenUpperCavity_CycleSet",
+          "IsTimeSeries": false,
+          "DataType": "BEIntegerUnsigned16Bit",
+          "AttributeName": "TargetTemp",
+          "RangeValues": {
+            "Max": 65535,
+            "StepSize": 1,
+            "Min": 0
+          },
+          "DeviceIO": "RW",
+          "MappedAttributeName": "OvenUpperCavity_CycleSetTargetTemp",
+          "Default": 0,
+          "Key": "0x03100001"
+        },
+        {
+          "IsTemplate": false,
+          "M2MAttributeName": "OvenUpperCavity_CycleSetCommonMode",
+          "Instance": "OvenUpperCavity_CycleSet",
+          "IsTimeSeries": false,
+          "DataType": "enum",
+          "AttributeName": "CommonMode",
+          "DeviceIO": "RW",
+          "MappedAttributeName": "OvenUpperCavity_CycleSetCommonMode",
+          "Default": "0",
+          "EnumValues": {
+            "22": "CommonModeSlowCook",
+            "23": "CommonModeBreadProof",
+            "24": "CommonModeKeepWarm",
+            "14": "CommonModeTrueConvect",
+            "25": "CommonModeEcoForcedAir",
+            "26": "CommonModeDefrost",
+            "16": "CommonModeConvectRoast",
+            "27": "CommonModeExtraBrowning",
+            "18": "CommonModeFrozenBake",
+            "19": "CommonModeFrozenCustom",
+            "0": "CommonModeIdle",
+            "1": "CommonModeFastPreheat",
+            "2": "CommonModeBake",
+            "5": "CommonModeSabbathBake",
+            "6": "CommonModeConvectBake",
+            "8": "CommonModeBroil",
+            "9": "CommonModeConvectBroil",
+            "30": "CommonModeCleanOven",
+            "20": "CommonModeConvenienceFood",
+            "21": "CommonModeMultiRack"
+          },
+          "Key": "0x0310000C"
+        }
+      ]
+    },
+    "personality": {
+      "id": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+      "rev": null,
+      "capability": [
+        {
+          "Capability": {
+            "OvenUpperCavity": {
+              "SetCycle": {
+                "eMEAManualFunctions": {
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeBake": {
+                    "Name": "modeEMEABIOConventional",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeBake"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBake": {
+                    "Name": "modeEMEABIOConvectionBake",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeConvectBake"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeTrueConvect": {
+                    "Name": "modeEMEABIOForcedAir",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeTrueConvect"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeBroil": {
+                    "Name": "modeEMEABIOGrill",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeBroil"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBroil": {
+                    "Name": "modeEMEABIOTurboGrill",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeConvectBroil"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeCommonModeFastPreheat": {
+                    "Name": "modeEMEABIOFastPreheating",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonMode": [
+                        "CommonModeFastPreheat"
+                      ]
+                    }
+                  },
+                  "modeCatEMEABIOCOOK4": {
+                    "OvenUpperCavity_CycleSetMultiRackFoodMultiRackFoodBiscuits": {
+                      "Name": "modeEMEABIOCook4Biscuits",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetMultiRackFood": [
+                          "MultiRackFoodBiscuits"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetMultiRackFoodMultiRackFoodTarts": {
+                      "Name": "modeEMEABIOCook4Tarts",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetMultiRackFood": [
+                          "MultiRackFoodTarts"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetMultiRackFoodMultiRackFoodPizza": {
+                      "Name": "modeEMEABIOCook4RoundPizza",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetMultiRackFood": [
+                          "MultiRackFoodPizza"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetMultiRackFoodMultiRackFoodManual": {
+                      "Name": "modeEMEABIOCook4Cook4menu",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetMultiRackFood": [
+                          "MultiRackFoodManual"
+                        ]
+                      }
+                    }
+                  },
+                  "modeCatEMEABIOSPECIALFUNCTIONS": {
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeDefrost": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSDefrost",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeDefrost"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeKeepWarm": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSKeepWarm",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeKeepWarm"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeBreadProof": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSRising",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeBreadProof"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeConvenienceFood": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSConvenience",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeConvenienceFood"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeConvectRoast": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSMaxiCooking",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeConvectRoast"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetCommonModeCommonModeEcoForcedAir": {
+                      "Name": "modeEMEABIOSPECIALFUNCTIONSECOForcedAir",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetCommonMode": [
+                          "CommonModeEcoForcedAir"
+                        ]
+                      }
+                    }
+                  },
+                  "modeCatEMEABIOFROZENBAKE": {
+                    "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodLasagna": {
+                      "Name": "modeEMEABIOFROZENBAKELasagnefrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                          "FrozenBakeFoodLasagna"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPizza": {
+                      "Name": "modeEMEABIOFROZENBAKEPizzafrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                          "FrozenBakeFoodPizza"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetFrozenCustomFoodFrozenCustomFoodStrudel": {
+                      "Name": "modeEMEABIOFROZENBAKEStrudelfrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenCustomFood": [
+                          "FrozenCustomFoodStrudel"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetFrozenCustomFoodFrozenCustomFoodFrenchFries": {
+                      "Name": "modeEMEABIOFROZENBAKEFrenchFriesfrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenCustomFood": [
+                          "FrozenCustomFoodFrenchFries"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetFrozenCustomFoodFrozenCustomFoodBread": {
+                      "Name": "modeEMEABIOFROZENBAKEBreadfrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenCustomFood": [
+                          "FrozenCustomFoodBread"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetFrozenCustomFoodFrozenCustomFoodManual": {
+                      "Name": "modeEMEABIOFROZENBAKECustomfrozen",
+                      "Attributes": {
+                        "OvenUpperCavity_CycleSetFrozenCustomFood": [
+                          "FrozenCustomFoodManual"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "eMEA6thSenseFunctions": {
+                  "foodCatEMEABIOCASSEROLEBAKEDPASTA": {
+                    "OvenUpperCavity_CulinaryCtrSetProbeId5": {
+                      "Name": "foodEMEABIOCASSEROLEBAKEDPASTALasagnampp",
+                      "Attributes": {
+                        "OvenUpperCavity_CulinaryCtrSetProbeId": [
+                          "5"
+                        ]
+                      }
+                    },
+                    "OvenUpperCavity_CulinaryCtrSetProbeId4": {
+                      "Name": "foodEMEABIOCASSEROLEBAKEDPASTACannellonimpp",
+                      "Attributes": {
+                        "OvenUpperCavity_CulinaryCtrSetProbeId": [
+                          "4"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "eMEAProbeManualFunctions": {
+                  "OvenUpperCavity_CycleSetCommonModeProbeCommonModeProbeBake": {
+                    "Name": "modeEMEABIOConventionalmpp",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonModeProbe": [
+                        "CommonModeProbeBake"
+                      ]
+                    }
+                  },
+                  "OvenUpperCavity_CycleSetCommonModeProbeCommonModeProbeConvectBake": {
+                    "Name": "modeEMEABIOConvectionBakempp",
+                    "Attributes": {
+                      "OvenUpperCavity_CycleSetCommonModeProbe": [
+                        "CommonModeProbeConvectBake"
+                      ]
+                    }
+                  }
+                }
+              },
+              "CapabilityData": {
+                "OvenUpperCavity_CycleSetCommonModeCommonModeBake": {
+                  "Accessories": [],
+                  "Required": {
+                    "OvenUpperCavity_CycleSetTargetTemp": {
+                      "TempRange": {
+                        "Min": 300,
+                        "Max": 2500,
+                        "StepC": 5,
+                        "StepF": 25,
+                        "Default": 2000
+                      }
+                    }
+                  },
+                  "Optional": {
+                    "OvenUpperCavity_TimeSetCookTimeSet": {
+                      "Range": {
+                        "Min": 60,
+                        "Max": 43200,
+                        "Step": 60,
+                        "Default": 0
+                      }
+                    },
+                    "OvenUpperCavity_CycleSetPreheatOn": {
+                      "Bool": [
+                        false,
+                        true
+                      ],
+                      "Default": true
+                    },
+                    "OvenUpperCavity_TimeSetDelayTime": {
+                      "Range": {
+                        "Min": 0,
+                        "Max": 43200,
+                        "Step": 1,
+                        "Default": 0
+                      }
+                    }
+                  },
+                  "Notification": {
+                    "OvenUpperCavity_CycleSetExtraCookingTime": {
+                      "Range": {
+                        "Min": 0,
+                        "Max": 1800,
+                        "Step": 60,
+                        "Default": 0
+                      }
+                    }
+                  },
+                  "Precondition": {}
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeKeepWarm": {
+                  "Accessories": [],
+                  "Required": {},
+                  "Optional": {
+                    "OvenUpperCavity_TimeSetCookTimeSet": {
+                      "Range": {
+                        "Min": 0,
+                        "Max": 43200,
+                        "Step": 60,
+                        "Default": 0
+                      }
+                    },
+                    "OvenUpperCavity_TimeSetDelayTime": {
+                      "Range": {
+                        "Min": 0,
+                        "Max": 43200,
+                        "Step": 1,
+                        "Default": 0
+                      }
+                    }
+                  },
+                  "Notification": {
+                    "OvenUpperCavity_CycleSetExtraCookingTime": {
+                      "Range": {
+                        "Min": 0,
+                        "Max": 1800,
+                        "Step": 60,
+                        "Default": 0
+                      }
+                    }
+                  },
+                  "Precondition": {}
+                }
+              }
+            }
+          },
+          "CavityOrder": [
+            "OvenUpperCavity"
+          ],
+          "CycleOrder": {
+            "OvenUpperCavity": []
+          }
+        }
+      ]
+    }
+  }
+}
