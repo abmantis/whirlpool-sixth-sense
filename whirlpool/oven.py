@@ -12,12 +12,25 @@ class Cavity(Enum):
 # todo: figure out/plug in the other enums
 class CookMode(Enum):
     Standby = 0
+    FastPreheat = 1
     Bake = 2
+    SabbathBake = 5
     ConvectBake = 6
     Broil = 8
     ConvectBroil = 9
+    TrueConvect = 14
     ConvectRoast = 16
+    FrozenBake = 18
+    FrozenCustom = 19
+    ConvenienceFood = 20
+    MultiRack = 21
+    SlowCook = 22
+    BreadProof = 23
     KeepWarm = 24
+    EcoForcedAir = 25
+    Defrost = 26
+    ExtraBrowning = 27
+    CleanOven = 30
     AirFry = 41
 
 
