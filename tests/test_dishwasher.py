@@ -137,6 +137,19 @@ async def test_delay_time_and_attributes_from_capture(
     assert dishwasher.get_door_open() is True
 
 
+async def test_unmapped_machine_state_is_logged(
+    appliances_manager: AppliancesManager,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Unknown state codes are logged to make new samples discoverable."""
+    dishwasher = http_dishwasher(appliances_manager)
+    caplog.set_level("DEBUG", logger="whirlpool.httpapi.dishwasher")
+    dishwasher._set_attribute("Cavity_OperationStatusMachineState", "99", 0)
+
+    assert dishwasher.get_machine_state() is None
+    assert f"Unmapped dishwasher machine state 99 for {dishwasher.said}" in caplog.text
+
+
 async def test_unmapped_cycle_state_is_logged(
     appliances_manager: AppliancesManager,
     caplog: pytest.LogCaptureFixture,
@@ -153,17 +166,20 @@ async def test_unmapped_cycle_state_is_logged(
     assert f"Unmapped dishwasher cycle state 99 for {dishwasher.said}" in caplog.text
 
 
-async def test_unmapped_machine_state_is_logged(
+async def test_unmapped_cycle_state_is_logged(
     appliances_manager: AppliancesManager,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Unknown state codes are logged to make new samples discoverable."""
+    """Unknown cycle state codes are logged for future evidence gathering."""
     dishwasher = http_dishwasher(appliances_manager)
     caplog.set_level("DEBUG", logger="whirlpool.httpapi.dishwasher")
-    dishwasher._set_attribute("Cavity_OperationStatusMachineState", "99", 0)
+    dishwasher._data_dict["attributes"]["Cavity_CycleStatusCycleState"] = {
+        "value": "99",
+        "updateTime": 0,
+    }
 
-    assert dishwasher.get_machine_state() is None
-    assert f"Unmapped dishwasher machine state 99 for {dishwasher.said}" in caplog.text
+    assert dishwasher.get_cycle_state() is None
+    assert f"Unmapped dishwasher cycle state 99 for {dishwasher.said}" in caplog.text
 
 
 async def test_dishwasher_model_is_not_classified_as_washer(

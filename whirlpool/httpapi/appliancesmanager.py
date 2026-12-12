@@ -127,10 +127,7 @@ class AppliancesManager:
                 self._backend_selector, self._auth, self._session, appliance_data
             )
         # Match dishwashers before clothes washers: "dishwasher" contains "washer".
-        elif (
-            "dishwasher" in data_model
-            or appliance_data.category.lower() == "dishwasher"
-        ):
+        elif "dishwasher" in data_model:
             self._dishwashers[appliance_data.said] = Dishwasher(
                 self._backend_selector, self._auth, self._session, appliance_data
             )
