@@ -11,19 +11,18 @@ def test_cli_logs_when_said_has_no_interactive_menu() -> None:
         for node in cli.body
         if isinstance(node, ast.AsyncFunctionDef) and node.name == "start"
     )
-    logger_calls = [
-        node
-        for node in ast.walk(start)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "LOGGER"
-        and node.func.attr == "error"
-        and node.args
-        and isinstance(node.args[0], ast.Constant)
-    ]
+    messages: list[object] = []
+    for node in ast.walk(start):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "LOGGER"
+            and node.func.attr == "error"
+            and node.args
+        ):
+            arg = node.args[0]
+            if isinstance(arg, ast.Constant):
+                messages.append(arg.value)
 
-    assert any(
-        call.args[0].value == "No interactive menu for appliance %s"
-        for call in logger_calls
-    )
+    assert "No interactive menu for appliance %s" in messages

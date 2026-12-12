@@ -169,9 +169,6 @@ async def test_unmapped_machine_state_is_logged(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Unknown state codes are logged to make new samples discoverable."""
-    from whirlpool.httpapi import dishwasher as dishwasher_module
-
-    dishwasher_module._LOGGED_UNMAPPED_STATES.discard(("SAIDDISHWASHER1", "99"))
     dishwasher = http_dishwasher(appliances_manager)
     caplog.set_level("DEBUG", logger="whirlpool.httpapi.dishwasher")
     dishwasher._set_attribute("Cavity_OperationStatusMachineState", "99", 0)
@@ -199,9 +196,6 @@ async def test_unmapped_cycle_state_is_logged(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Unknown cycle state codes are logged for future evidence gathering."""
-    from whirlpool.httpapi import dishwasher as dishwasher_module
-
-    dishwasher_module._LOGGED_UNMAPPED_CYCLE_STATES.discard(("SAIDDISHWASHER1", "99"))
     dishwasher = http_dishwasher(appliances_manager)
     caplog.set_level("DEBUG", logger="whirlpool.httpapi.dishwasher")
     dishwasher._data_dict["attributes"]["Cavity_CycleStatusCycleState"] = {

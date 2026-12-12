@@ -9,6 +9,7 @@ from aiointercept import aiointercept
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
+from whirlpool.httpapi import dishwasher as http_dishwasher
 from whirlpool.types import Brand, Region
 
 from . import ACCOUNT_ID, DATA_DIR
@@ -19,6 +20,13 @@ from .awsiot.mocks import (
     FakePahoBroker,
     mock_aws_api,
 )
+
+
+@pytest.fixture(autouse=True)
+def clear_unmapped_dishwasher_log_state() -> None:
+    """Keep unmapped-state log deduplication tests independent."""
+    http_dishwasher._LOGGED_UNMAPPED_STATES.clear()
+    http_dishwasher._LOGGED_UNMAPPED_CYCLE_STATES.clear()
 
 
 @pytest_asyncio.fixture
