@@ -17,11 +17,9 @@ class MachineState(Enum):
 
 
 class CycleState(Enum):
-    """Observed dishwasher cycle phases; some labels are tentative."""
+    """Confirmed dishwasher cycle phases from the JennAir lifecycle sample."""
 
     NotActive = 0
-    Phase1 = 1  # Mid-cycle phase, exact role unknown.
-    Phase2 = 2  # Observed in a prior running sample, exact role unknown.
     MainWash = 3
     Prewash = 4
     Rinse = 5

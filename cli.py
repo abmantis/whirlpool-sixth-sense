@@ -138,5 +138,7 @@ async def start():
                     await show_microwave_menu(mw_data)
                     return
 
+            LOGGER.error("No interactive menu for appliance %s", args.said)
+
 
 asyncio.run(start())

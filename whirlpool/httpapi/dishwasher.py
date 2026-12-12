@@ -13,6 +13,23 @@ ATTR_CYCLE_CLEAN = "Cavity_CycleStatusCycleClean"
 ATTR_DELAY_TIME = "Cavity_TimeSetDelayTime"
 
 LOGGER = logging.getLogger(__name__)
+_LOGGED_UNMAPPED_STATES: set[tuple[str, str]] = set()
+_LOGGED_UNMAPPED_CYCLE_STATES: set[tuple[str, str]] = set()
+
+
+def _log_unmapped_once(
+    logged_states: set[tuple[str, str]],
+    state_raw: str,
+    said: str,
+    message: str,
+) -> None:
+    """Log an unrecognized raw state only once per appliance and code."""
+    key = (said, state_raw)
+    if key not in logged_states:
+        logged_states.add(key)
+        if LOGGER.isEnabledFor(logging.DEBUG):
+            LOGGER.debug(message, state_raw, said)
+
 
 MACHINE_STATE_MAP = {
     "1": MachineState.Standby,
@@ -26,8 +43,6 @@ MACHINE_STATE_MAP = {
 
 CYCLE_STATE_MAP = {
     "0": CycleState.NotActive,
-    "1": CycleState.Phase1,
-    "2": CycleState.Phase2,
     "3": CycleState.MainWash,
     "4": CycleState.Prewash,
     "5": CycleState.Rinse,
@@ -45,8 +60,11 @@ class Dishwasher(BaseDishwasher, Appliance):
         state = MACHINE_STATE_MAP.get(state_raw)
         if state is None:
             # Keep unobserved codes unmapped, but make new device samples discoverable.
-            LOGGER.debug(
-                "Unmapped dishwasher machine state %s for %s", state_raw, self.said
+            _log_unmapped_once(
+                _LOGGED_UNMAPPED_STATES,
+                state_raw,
+                self.said,
+                "Unmapped dishwasher machine state %s for %s",
             )
         return state
 
@@ -65,8 +83,11 @@ class Dishwasher(BaseDishwasher, Appliance):
             return None
         state = CYCLE_STATE_MAP.get(state_raw)
         if state is None:
-            LOGGER.debug(
-                "Unmapped dishwasher cycle state %s for %s", state_raw, self.said
+            _log_unmapped_once(
+                _LOGGED_UNMAPPED_CYCLE_STATES,
+                state_raw,
+                self.said,
+                "Unmapped dishwasher cycle state %s for %s",
             )
         return state
 

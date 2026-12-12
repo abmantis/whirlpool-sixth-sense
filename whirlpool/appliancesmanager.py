@@ -57,6 +57,7 @@ class AppliancesManager:
 
     @property
     def dishwashers(self) -> Sequence[Dishwasher]:
+        # TODO: AWS IoT dishwasher support is out of scope.
         return self._http_appliances_manager.dishwashers
 
     # TODO: use cached_property
