@@ -166,22 +166,20 @@ async def test_amain_returns_nonzero_when_any_capture_fails(
 
         def __init__(self, *_args):
             self.__class__.last_instance = self
-            self.all_appliances = {
-                "dishwasher": _make_appliance(said="dishwasher"),
-                "ok": _make_appliance(said="ok"),
-                "bad": _make_appliance(said="bad"),
-                "foobar": _make_appliance(said="foobar"),
-            }
+            dishwasher = _make_appliance(said="dishwasher")
+            ok = _make_appliance(said="ok")
+            bad = _make_appliance(said="bad")
+            self.all_appliances = {app.said: app for app in (dishwasher, ok, bad)}
             self.aircons = []
             self.dryers = []
-            self.dishwashers = [self.all_appliances["dishwasher"]]
+            self.dishwashers = [dishwasher]
             self.washers = []
             self.ovens = []
             self.microwaves = []
             self.refrigerators = []
             self.unsupported_appliances = [
-                self.all_appliances["ok"],
-                self.all_appliances["bad"],
+                ok,
+                bad,
             ]
             self.disconnected = False
 
@@ -192,8 +190,11 @@ async def test_amain_returns_nonzero_when_any_capture_fails(
             self.disconnected = True
 
     def fake_capture_one(appliance, *_args, **_kwargs):
+        captured_saids.append(appliance.said)
         if appliance.said == "bad":
             raise RuntimeError("boom")
+
+    captured_saids = []
 
     monkeypatch.setattr(capture_fixtures.aiohttp, "ClientSession", DummySession)
     monkeypatch.setattr(capture_fixtures, "Auth", DummyAuth)
@@ -219,7 +220,7 @@ async def test_amain_returns_nonzero_when_any_capture_fails(
     assert result == 5
     assert DummyManager.last_instance is not None
     assert DummyManager.last_instance.disconnected is True
-    assert "dishwasher" in DummyManager.last_instance.all_appliances
+    assert "dishwasher" in captured_saids
 
 
 def test_capture_uses_everything_from_canonical_appliance_collection(

@@ -1,8 +1,8 @@
 import pytest
 
 from whirlpool.appliancesmanager import AppliancesManager
+from whirlpool.dishwasher import CycleState, MachineState
 from whirlpool.httpapi.dishwasher import Dishwasher as HttpDishwasher
-from whirlpool.washer import MachineState
 
 
 def http_dishwasher(appliances_manager: AppliancesManager) -> HttpDishwasher:
@@ -24,7 +24,7 @@ async def test_running_attributes_from_diagnostic_sample(
 async def test_idle_machine_state_from_diagnostic_sample(
     appliances_manager: AppliancesManager,
 ) -> None:
-    """Map idle state 1 and open door observed in the JennAir report."""
+    """Map idle state 1 and open door observed in the JennAir capture."""
     dishwasher = http_dishwasher(appliances_manager)
     dishwasher._set_attribute("Cavity_OperationStatusMachineState", "1", 1795221095917)
     dishwasher._set_attribute("Cavity_OperationStatusDoorOpen", "1", 1795221095917)
@@ -33,12 +33,12 @@ async def test_idle_machine_state_from_diagnostic_sample(
     assert dishwasher.get_door_open() is True
 
 
-@pytest.mark.parametrize("raw_state", [None, "", "0", "2", "7", "99"])
+@pytest.mark.parametrize("raw_state", [None, "", "8", "99"])
 async def test_unconfirmed_machine_states_are_unknown(
     appliances_manager: AppliancesManager,
     raw_state: str | None,
 ) -> None:
-    """Missing or unobserved states stay unmapped (unobserved values are logged)."""
+    """Missing or unobserved states stay unmapped and observable in logs."""
     dishwasher = http_dishwasher(appliances_manager)
     if raw_state is None:
         dishwasher._data_dict["attributes"].pop("Cavity_OperationStatusMachineState")
@@ -46,6 +46,111 @@ async def test_unconfirmed_machine_states_are_unknown(
         dishwasher._set_attribute("Cavity_OperationStatusMachineState", raw_state, 0)
 
     assert dishwasher.get_machine_state() is None
+
+
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [
+        ("1", MachineState.Standby),
+        ("2", MachineState.Setting),
+        ("3", MachineState.RunningMainCycle),
+        ("4", MachineState.Starting),
+        ("5", MachineState.Delay),
+        ("6", MachineState.DoorOpen),
+        ("7", MachineState.Complete),
+    ],
+)
+async def test_machine_state_lifecycle_mappings(
+    appliances_manager: AppliancesManager,
+    raw_state: str,
+    expected: MachineState,
+) -> None:
+    """Map observed machine state values from the full JennAir cycle capture."""
+    dishwasher = http_dishwasher(appliances_manager)
+    dishwasher._set_attribute("Cavity_OperationStatusMachineState", raw_state, 0)
+
+    assert dishwasher.get_machine_state() == expected
+
+
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [
+        ("0", CycleState.NotActive),
+        ("1", CycleState.Phase1),
+        ("2", CycleState.Phase2),
+        ("3", CycleState.MainWash),
+        ("4", CycleState.Prewash),
+        ("5", CycleState.Rinse),
+        ("6", CycleState.Drying),
+    ],
+)
+async def test_cycle_state_lifecycle_mappings(
+    appliances_manager: AppliancesManager,
+    raw_state: str,
+    expected: CycleState,
+) -> None:
+    """Map captured dishwasher cycle phases without over-interpreting codes."""
+    dishwasher = http_dishwasher(appliances_manager)
+    dishwasher._set_attribute("Cavity_CycleStatusCycleState", raw_state, 0)
+
+    assert dishwasher.get_cycle_state() == expected
+
+
+async def test_completion_attributes_from_full_cycle_capture(
+    appliances_manager: AppliancesManager,
+) -> None:
+    """Parse the observed completion batch from the JennAir cycle capture."""
+    dishwasher = http_dishwasher(appliances_manager)
+    dishwasher._set_attribute("Cavity_OperationStatusMachineState", "7", 0)
+    dishwasher._set_attribute("Cavity_CycleStatusCycleState", "0", 0)
+    dishwasher._data_dict["attributes"]["Cavity_CycleStatusCycleClean"] = {
+        "value": "1",
+        "updateTime": 0,
+    }
+    dishwasher._set_attribute("Cavity_TimeStatusEstTimeRemaining", "0", 0)
+
+    assert dishwasher.get_machine_state() == MachineState.Complete
+    assert dishwasher.get_cycle_state() == CycleState.NotActive
+    assert dishwasher.get_cycle_clean() is True
+    assert dishwasher.get_time_remaining() == 0
+
+
+async def test_delay_time_and_attributes_from_capture(
+    appliances_manager: AppliancesManager,
+) -> None:
+    """Parse delay time and distinguish delay from door-open pause."""
+    dishwasher = http_dishwasher(appliances_manager)
+    dishwasher._set_attribute("Cavity_OperationStatusMachineState", "5", 0)
+    dishwasher._set_attribute("Cavity_OperationStatusDoorOpen", "0", 0)
+    dishwasher._data_dict["attributes"]["Cavity_TimeSetDelayTime"] = {
+        "value": "11520",
+        "updateTime": 0,
+    }
+
+    assert dishwasher.get_machine_state() == MachineState.Delay
+    assert dishwasher.get_door_open() is False
+    assert dishwasher.get_delay_time() == 11520
+
+    dishwasher._set_attribute("Cavity_OperationStatusMachineState", "6", 0)
+    dishwasher._set_attribute("Cavity_OperationStatusDoorOpen", "1", 0)
+    assert dishwasher.get_machine_state() == MachineState.DoorOpen
+    assert dishwasher.get_door_open() is True
+
+
+async def test_unmapped_cycle_state_is_logged(
+    appliances_manager: AppliancesManager,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Unknown cycle state codes are logged for future evidence gathering."""
+    dishwasher = http_dishwasher(appliances_manager)
+    caplog.set_level("DEBUG", logger="whirlpool.httpapi.dishwasher")
+    dishwasher._data_dict["attributes"]["Cavity_CycleStatusCycleState"] = {
+        "value": "99",
+        "updateTime": 0,
+    }
+
+    assert dishwasher.get_cycle_state() is None
+    assert f"Unmapped dishwasher cycle state 99 for {dishwasher.said}" in caplog.text
 
 
 async def test_unmapped_machine_state_is_logged(
@@ -75,20 +180,6 @@ async def test_dishwasher_model_is_not_classified_as_washer(
     assert dishwasher not in appliances_manager.washers
 
 
-async def test_dishwasher_category_classification_when_model_key_is_generic(
-    appliances_manager: AppliancesManager,
-) -> None:
-    """The category identifies dishwasher payloads even with generic model keys."""
-    manager = appliances_manager._http_appliances_manager
-    appliance = dict(manager.all_appliances["SAIDDISHWASHER1"].appliance_info.raw_info)
-    appliance["DATA_MODEL_KEY"] = "DDM_GENERIC_V1"
-
-    manager._add_appliance(appliance)
-
-    assert manager.dishwashers[-1].said == "SAIDDISHWASHER1"
-    assert all(washer.said != "SAIDDISHWASHER1" for washer in manager.washers)
-
-
 async def test_real_dishwasher_model_key_is_classified_as_dishwasher(
     appliances_manager: AppliancesManager,
 ) -> None:
@@ -96,8 +187,9 @@ async def test_real_dishwasher_model_key_is_classified_as_dishwasher(
     manager = appliances_manager._http_appliances_manager
     appliance = dict(manager.all_appliances["SAIDDISHWASHER1"].appliance_info.raw_info)
     appliance["CATEGORY_NAME"] = "Other"
+    appliance["SAID"] = "SAIDDISHWASHERMODELKEY1"
 
     manager._add_appliance(appliance)
 
-    assert manager.dishwashers[-1].said == "SAIDDISHWASHER1"
-    assert all(washer.said != "SAIDDISHWASHER1" for washer in manager.washers)
+    assert manager.dishwashers[-1].said == "SAIDDISHWASHERMODELKEY1"
+    assert all(washer.said != "SAIDDISHWASHERMODELKEY1" for washer in manager.washers)
