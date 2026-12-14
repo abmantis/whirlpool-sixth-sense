@@ -6,17 +6,19 @@ from typing import Any
 
 import aiohttp
 
-from whirlpool.awsiot.appliance import Appliance
-from whirlpool.eventsocket import EventSocket
-from whirlpool.types import ApplianceInfo
-
 from ..auth import Auth as WhirlpoolAuth
+from ..eventsocket import EventSocket
+from ..types import ApplianceInfo
 from .aircon import Aircon
+from .appliance import Appliance
 from .auth import Auth, AuthException
 from .capabilities import (
     CapabilityDownloader,
     CapabilityDownloadError,
+    has_dryer_cavity,
     has_microwave_cavity,
+    has_washer_cavity,
+    parse_laundry_capability_profile,
     parse_microwave_capability_profile,
 )
 from .dryer import Dryer
@@ -166,6 +168,19 @@ class AppliancesManager:
                     parse_microwave_capability_profile(raw_capabilities),
                 )
                 self._microwaves[appliance_data.said] = appliance
+        elif appliance_data.category == "laundry":
+            # Washers and dryers both report category "laundry"; the capability
+            # file's cavity tells them apart. Anything else falls through to an
+            # unsupported appliance.
+            if has_washer_cavity(raw_capabilities) and not has_dryer_cavity(
+                raw_capabilities
+            ):
+                appliance = Washer(
+                    self._mqtt,
+                    appliance_data,
+                    parse_laundry_capability_profile(raw_capabilities, "washer"),
+                )
+                self._washers[appliance_data.said] = appliance
         if appliance is None:
             LOGGER.warning(
                 "Unsupported appliance category %s for %s",
