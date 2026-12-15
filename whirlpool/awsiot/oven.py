@@ -180,6 +180,10 @@ class Oven(BaseOven, Appliance):
         return value if value not in {None, 0} else None
 
     @override
+    def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        raise NotImplementedError()
+
+    @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
         name = self._cavity_name(cavity)
         if name is None:
@@ -231,6 +235,7 @@ class Oven(BaseOven, Appliance):
         meat_probe_target_temp: float | None = None,
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
+        preheat: bool | None = None,
     ) -> bool:
         if rapid_preheat is not None:
             raise ValueError("rapid_preheat is not supported by the AWS oven backend")
