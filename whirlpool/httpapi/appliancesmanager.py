@@ -15,6 +15,7 @@ from ..types import ApplianceInfo
 from .aircon import Aircon
 from .appliance import Appliance
 from .dryer import Dryer
+from .microwave import Microwave
 from .oven import Oven
 from .refrigerator import Refrigerator
 from .washer import Washer
@@ -44,7 +45,9 @@ class AppliancesManager:
         self._dryers: dict[str, Any] = {}
         self._washers: dict[str, Any] = {}
         self._ovens: dict[str, Any] = {}
+        self._microwaves: dict[str, Any] = {}
         self._refrigerators: dict[str, Any] = {}
+        self._unsupported_appliances: dict[str, Any] = {}
 
     @cached_property
     def all_appliances(self) -> dict[str, Appliance]:
@@ -53,7 +56,9 @@ class AppliancesManager:
             **self._dryers,
             **self._washers,
             **self._ovens,
+            **self._microwaves,
             **self._refrigerators,
+            **self._unsupported_appliances,
         }
 
     @property
@@ -73,8 +78,16 @@ class AppliancesManager:
         return list(self._ovens.values())
 
     @property
+    def microwaves(self) -> list[Microwave]:
+        return list(self._microwaves.values())
+
+    @property
     def refrigerators(self) -> list[Refrigerator]:
         return list(self._refrigerators.values())
+
+    @property
+    def unsupported_appliances(self) -> list[Appliance]:
+        return list(self._unsupported_appliances.values())
 
     def _add_appliance(self, appliance: dict[str, Any]) -> None:
         appliance_data = ApplianceInfo(
@@ -83,6 +96,7 @@ class AppliancesManager:
             category=appliance["CATEGORY_NAME"],
             model_number=appliance.get("MODEL_NO", ""),
             serial_number=appliance.get("SERIAL", ""),
+            raw_info=appliance,
         )
 
         data_model = appliance["DATA_MODEL_KEY"].lower()
@@ -92,14 +106,18 @@ class AppliancesManager:
             "cooking_vsi",
             "cooking_u2",
             "ddm_cooking_bio_std_tourmaline_v2",
+            "ddm_cooking_bio_self_clean_tourmaline_v1",
             "ddm_cooking_bio_self_clean_tourmaline_v2",
             "ddm_cooking_bio_g3evo_pyro_bk_v1",
+            "ddm_cooking_bio_self_clean_meat_probe_tourmaline_v1",
             "ddm_cooking_bio_self_clean_meat_probe_tourmaline_bk_v1",
             "ddm_cooking_bio_self_clean_steam_tourmaline_v2",  # <-- W9 Ovens
-            "ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2",  # <-- W9 MWOs
             "ddm_cooking_bio_std_meat_probe_indigo_v2",
             "ddm_cooking_bio_std_meat_probe_indigo_bk_v2",
+            "ddm_cooking_bio_self_clean_meat_probe_indigo_v2",
             "ddm_cooking_ka_trs_bio_single_v1",
+            "ddm_cooking_whr_trs_bio_single_v1",
+            "ddm_cooking_vesta_v1",  # <-- US freestanding ranges (WFE975H0HZ)
         ]
 
         LOGGER.debug("Adding appliance %s", appliance_data)
@@ -115,6 +133,10 @@ class AppliancesManager:
             self._washers[appliance_data.said] = Washer(
                 self._backend_selector, self._auth, self._session, appliance_data
             )
+        elif "_mwo_" in data_model:
+            self._microwaves[appliance_data.said] = Microwave(
+                self._backend_selector, self._auth, self._session, appliance_data
+            )
         elif any(model in data_model for model in oven_models):
             self._ovens[appliance_data.said] = Oven(
                 self._backend_selector, self._auth, self._session, appliance_data
@@ -125,7 +147,9 @@ class AppliancesManager:
             )
         else:
             LOGGER.warning("Unsupported appliance data model %s", data_model)
-            return
+            self._unsupported_appliances[appliance_data.said] = Appliance(
+                self._backend_selector, self._auth, self._session, appliance_data
+            )
 
         # Invalidate cached property
         self.__dict__.pop("all_appliances", None)

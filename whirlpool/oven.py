@@ -121,6 +121,11 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
+    def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        """Return whether the cook's preheat setting is on."""
+        pass
+
+    @abstractmethod
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
         pass
 
@@ -146,7 +151,14 @@ class Oven(Appliance, ABC):
         meat_probe_target_temp: float | None = None,
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
+        preheat: bool | None = None,
     ) -> bool:
+        """Start or modify a cook.
+
+        `preheat` sets the cook's preheat setting; None leaves it out of the
+        command. Some ovens turn preheat off when a modify leaves it out, so to
+        keep it when modifying a running cook, pass get_preheat().
+        """
         pass
 
     @abstractmethod

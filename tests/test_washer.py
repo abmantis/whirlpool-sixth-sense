@@ -75,3 +75,7 @@ async def test_specialty_cycle_unknown_option(appliances_manager: AppliancesMana
 
     with pytest.raises(ValueError):
         await washer.set_specialty_cycle("not_a_cycle")
+
+
+async def test_supports_dispense_level(appliances_manager: AppliancesManager):
+    assert appliances_manager.washers[0].supports_dispense_level() is True

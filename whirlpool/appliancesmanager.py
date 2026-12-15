@@ -4,6 +4,7 @@ from collections.abc import Sequence
 import aiohttp
 
 from .aircon import Aircon
+from .appliance import Appliance
 from .auth import Auth
 from .awsiot.appliancesmanager import AppliancesManager as AwsAppliancesManager
 from .backendselector import BackendSelector
@@ -60,7 +61,10 @@ class AppliancesManager:
     # TODO: use cached_property
     @property
     def microwaves(self) -> Sequence[Microwave]:
-        return self._aws_appliances_manager.microwaves
+        return (
+            self._http_appliances_manager.microwaves
+            + self._aws_appliances_manager.microwaves
+        )
 
     # TODO: use cached_property
     @property
@@ -68,6 +72,14 @@ class AppliancesManager:
         return (
             self._http_appliances_manager.refrigerators
             + self._aws_appliances_manager.refrigerators
+        )
+
+    # TODO: use cached_property
+    @property
+    def unsupported_appliances(self) -> Sequence[Appliance]:
+        return (
+            self._http_appliances_manager.unsupported_appliances
+            + self._aws_appliances_manager.unsupported_appliances
         )
 
     def _update_appliances(self) -> None:

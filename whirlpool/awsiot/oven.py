@@ -66,6 +66,10 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
+    def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        raise NotImplementedError()
+
+    @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
         raise NotImplementedError()
 
@@ -91,6 +95,7 @@ class Oven(BaseOven, Appliance):
         meat_probe_target_temp: float | None = None,
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
+        preheat: bool | None = None,
     ) -> bool:
         raise NotImplementedError()
 

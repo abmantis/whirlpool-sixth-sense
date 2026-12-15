@@ -32,6 +32,7 @@ ATTR_POSTFIX_STATUS_STATE = "OpStatusState"
 ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
 ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP = "CycleSetMeatProbeTargetTemp"
+ATTR_POSTFIX_PREHEAT = "CycleSetPreheatOn"
 ATTR_POSTFIX_SET_OPERATION = "OpSetOperations"
 
 ATTRVAL_CAVITY_STATE_STANDBY = "0"
@@ -127,7 +128,7 @@ class KitchenTimer(BaseKitchenTimer):
         for k, v in KITCHEN_TIMER_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown kitchen timer state: " + str(state_raw))
+        LOGGER.error("Unknown kitchen timer state: %s", state_raw)
         return None
 
     async def set_timer(
@@ -244,14 +245,24 @@ class Oven(BaseOven, Appliance):
         return reported_temp / 10
 
     @override
+    def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_PREHEAT)
+        )
+
+    @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
         state_raw = self._get_attribute(
             CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_STATUS_STATE
         )
+        if state_raw is None:
+            # The attribute can be asbsent when the oven is offline
+            LOGGER.debug("Cavity state attribute missing for cavity %s", cavity)
+            return None
         for k, v in CAVITY_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown cavity state: " + str(state_raw))
+        LOGGER.error("Unknown cavity state: %s", state_raw)
         return None
 
     @override
@@ -272,7 +283,7 @@ class Oven(BaseOven, Appliance):
         for k, v in COOK_MODE_MAP.items():
             if v == cook_mode_raw:
                 return k
-        LOGGER.error("Unknown cook mode: " + str(cook_mode_raw))
+        LOGGER.error("Unknown cook mode: %s", cook_mode_raw)
         return None
 
     @override
@@ -285,15 +296,21 @@ class Oven(BaseOven, Appliance):
         meat_probe_target_temp: float | None = None,
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
+        preheat: bool | None = None,
     ) -> bool:
         cavity_prefix = CAVITY_PREFIX_MAP[cavity] + "_"
         attrs: dict[str, str] = {
             cavity_prefix + ATTR_POSTFIX_COOK_MODE: COOK_MODE_MAP[mode],
             cavity_prefix + ATTR_POSTFIX_TARGET_TEMP: str(round(target_temp * 10)),
-            cavity_prefix + ATTR_POSTFIX_SET_OPERATION: COOK_OPERATION_MAP[
-                operation_type
-            ],
         }
+        if preheat is not None:
+            # Must come before the operation: the oven ignores it otherwise
+            attrs[cavity_prefix + ATTR_POSTFIX_PREHEAT] = self.bool_to_attr_value(
+                preheat
+            )
+        attrs[cavity_prefix + ATTR_POSTFIX_SET_OPERATION] = COOK_OPERATION_MAP[
+            operation_type
+        ]
         if meat_probe_target_temp is not None:
             attrs[cavity_prefix + ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP] = str(
                 round(meat_probe_target_temp * 10)

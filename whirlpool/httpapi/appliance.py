@@ -1,9 +1,9 @@
+import asyncio
 import json
 import logging
 from typing import Any, override
 
 import aiohttp
-import async_timeout
 
 from ..appliance import Appliance as BaseAppliance
 from ..auth import Auth
@@ -48,7 +48,7 @@ class Appliance(BaseAppliance):
             return False
         uri = self._backend_selector.get_appliance_data_url(self.said)
         for _ in range(REQUEST_RETRY_COUNT):
-            async with async_timeout.timeout(30):
+            async with asyncio.timeout(30):
                 async with self._session.get(
                     uri, headers=self._auth.create_headers()
                 ) as r:
@@ -72,26 +72,26 @@ class Appliance(BaseAppliance):
             LOGGER.error("Session not started")
             return False
 
-        LOGGER.info(f"Sending attributes: {attributes}")
+        LOGGER.info("Sending attributes: %s", attributes)
 
         cmd_data = {
             "body": attributes,
             "header": {"said": self.said, "command": "setAttributes"},
         }
         for _ in range(REQUEST_RETRY_COUNT):
-            async with async_timeout.timeout(30):
+            async with asyncio.timeout(30):
                 async with self._session.post(
                     self._backend_selector.appliance_command_url,
                     json=cmd_data,
                     headers=self._auth.create_headers(),
                 ) as r:
-                    LOGGER.debug(f"Reply: {await r.text()}")
+                    LOGGER.debug("Reply: %s", await r.text())
                     if r.status == 200:
                         return True
                     elif r.status == 401:
                         await self._auth.do_auth()
                         continue
-                    LOGGER.error(f"Sending attributes failed ({r.status})")
+                    LOGGER.error("Sending attributes failed (%s)", r.status)
         return False
 
     @override
@@ -113,7 +113,7 @@ class Appliance(BaseAppliance):
             callback()
 
     def _set_attribute(self, attribute: str, value: str, timestamp: int):
-        LOGGER.debug(f"Updating attribute {attribute} with {value} ({timestamp})")
+        LOGGER.debug("Updating attribute %s with %s (%s)", attribute, value, timestamp)
         self._data_dict["attributes"][attribute]["value"] = value
         self._data_dict["attributes"][attribute]["updateTime"] = timestamp
 

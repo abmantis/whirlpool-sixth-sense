@@ -1,10 +1,10 @@
+import asyncio
 import json
 import logging
 from datetime import datetime
 from typing import Any
 
 import aiohttp
-import async_timeout
 
 from .backendselector import BackendConfig, BackendSelector
 
@@ -68,11 +68,11 @@ class Auth:
 
         for client_creds in self._backend_selector.client_credentials:
             auth_data: dict[str, str] = self._get_auth_body(refresh_token, client_creds)
-            async with async_timeout.timeout(30):
+            async with asyncio.timeout(30):
                 async with self._session.post(
                     auth_url, data=auth_data, headers=auth_header
                 ) as r:
-                    LOGGER.debug("Auth status: " + str(r.status))
+                    LOGGER.debug("Auth status: %s", r.status)
                     if r.status == 200:
                         return await r.json()
                     if r.status == 423:
@@ -144,7 +144,7 @@ class Auth:
             self._backend_selector.user_details_url, headers=headers
         ) as r:
             if r.status != 200:
-                LOGGER.error(f"Failed to get account id: {r.status}")
+                LOGGER.error("Failed to get account id: %s", r.status)
                 return None
             data = await r.json()
             self._auth_dict["accountId"] = data["accountId"]
