@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import Sequence
+from contextlib import suppress
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -56,11 +57,19 @@ async def wait_all_fetched_again(
     mocks: dict[str, Any], counts_before: dict[str, int]
 ) -> None:
     """Wait until the keepalive has fetched every mocked appliance again."""
-    async with asyncio.timeout(2):
-        while any(
-            mock.call_count <= counts_before[said] for said, mock in mocks.items()
-        ):
-            await asyncio.sleep(0.01)
+
+    def not_fetched() -> list[str]:
+        return [
+            said
+            for said, mock in mocks.items()
+            if mock.call_count <= counts_before[said]
+        ]
+
+    with suppress(TimeoutError):
+        async with asyncio.timeout(2):
+            while not_fetched():
+                await asyncio.sleep(0.01)
+    assert not not_fetched()
 
 
 async def test_keepalive_periodically_fetches_every_appliance(
