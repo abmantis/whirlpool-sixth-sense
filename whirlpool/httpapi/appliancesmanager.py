@@ -48,6 +48,7 @@ class AppliancesManager:
         self._microwaves: dict[str, Any] = {}
         self._refrigerators: dict[str, Any] = {}
         self._unsupported_appliances: dict[str, Any] = {}
+        self._message_callbacks: list[Callable[[dict[str, Any]], None]] = []
 
     @cached_property
     def all_appliances(self) -> dict[str, Appliance]:
@@ -293,8 +294,30 @@ class AppliancesManager:
                         "Keepalive fetch failed for %s: %s", appliance.said, ex
                     )
 
+    def register_message_callback(
+        self, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
+        """Receive every event socket message, decoded but otherwise unchanged.
+
+        Besides the raw attributeMap the library applies, a message carries
+        what the backend adds, e.g. processedValueMap with the decoded value
+        names and the previous values.
+        """
+        self._message_callbacks.append(callback)
+
+    def unregister_message_callback(
+        self, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
+        if callback in self._message_callbacks:
+            self._message_callbacks.remove(callback)
+
     def _event_socket_callback(self, msg: str):
         json_msg = json.loads(msg)
+        for callback in list(self._message_callbacks):
+            try:
+                callback(json_msg)
+            except Exception:
+                LOGGER.exception("Error in message callback")
         said = json_msg["said"]
         app = self.all_appliances.get(said)
         if app is None:

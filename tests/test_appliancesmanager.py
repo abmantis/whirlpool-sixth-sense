@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import Sequence
 from typing import Any
 from unittest.mock import AsyncMock
@@ -158,3 +159,41 @@ async def test_vesta_range_is_added_as_oven(appliances_manager: AppliancesManage
     )
 
     assert "SAIDVESTA1" in [oven.said for oven in http_manager.ovens]
+
+
+async def test_message_callbacks_receive_whole_event_socket_messages(
+    appliances_manager: AppliancesManager,
+):
+    http_manager = appliances_manager._http_appliances_manager
+    oven = next(o for o in http_manager.ovens if o.said == "SAIDOVEN1")
+    received: list[dict[str, Any]] = []
+
+    def failing_callback(msg: dict[str, Any]) -> None:
+        raise RuntimeError("boom")
+
+    appliances_manager.register_message_callback(failing_callback)
+    appliances_manager.register_message_callback(received.append)
+    message = {
+        "said": "SAIDOVEN1",
+        "timestamp": 1,
+        "attributeMap": {"Sys_AlertStatusNotification": 2},
+        "processedValueMap": {
+            "Sys_AlertStatusNotification": "PreheatComplete",
+            "previousValueMap": {"Sys_AlertStatusNotification": "1"},
+        },
+    }
+    http_manager._event_socket_callback(json.dumps(message))
+    http_manager._event_socket_callback(
+        json.dumps({"said": "UNKNOWN", "timestamp": 2, "attributeMap": {}})
+    )
+
+    # A failing callback neither stops the others nor the attribute update.
+    assert received == [
+        message,
+        {"said": "UNKNOWN", "timestamp": 2, "attributeMap": {}},
+    ]
+    assert oven._get_attribute("Sys_AlertStatusNotification") == "2"
+
+    appliances_manager.unregister_message_callback(received.append)
+    http_manager._event_socket_callback(json.dumps(message))
+    assert len(received) == 2

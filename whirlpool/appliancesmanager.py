@@ -1,5 +1,6 @@
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import aiohttp
 
@@ -81,6 +82,17 @@ class AppliancesManager:
             self._http_appliances_manager.unsupported_appliances
             + self._aws_appliances_manager.unsupported_appliances
         )
+
+    def register_message_callback(
+        self, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
+        """Receive every message from the HTTP appliances' event socket."""
+        self._http_appliances_manager.register_message_callback(callback)
+
+    def unregister_message_callback(
+        self, callback: Callable[[dict[str, Any]], None]
+    ) -> None:
+        self._http_appliances_manager.unregister_message_callback(callback)
 
     def _update_appliances(self) -> None:
         # TODO: invalidate cached properties
