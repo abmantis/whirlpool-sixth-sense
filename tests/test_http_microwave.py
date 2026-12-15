@@ -373,3 +373,69 @@ async def test_w11i_mw161_snapshots(
     assert mwo.get_cook_timer_state() == timer
     assert mwo.get_display_temperature() == display_temp
     assert mwo.get_display_temperature_unit() == "C"
+
+
+def _add_midi_microwave(
+    appliances_manager: AppliancesManager, data_model: str
+) -> Microwave:
+    http_manager = appliances_manager._http_appliances_manager
+    http_manager._add_appliance(
+        {
+            "SAID": "SAIDMIDI1",
+            "APPLIANCE_NAME": "Microwave",
+            "CATEGORY_NAME": "Cooking",
+            "MODEL_NO": "859991569230",
+            "SERIAL": "000000000000",
+            "DATA_MODEL_KEY": data_model,
+        }
+    )
+    mwo = next(m for m in http_manager.microwaves if m.said == "SAIDMIDI1")
+    assert isinstance(mwo, Microwave)
+    return mwo
+
+
+@pytest.mark.parametrize(
+    "data_model",
+    [
+        "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V1",
+        "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+    ],
+)
+async def test_midi_steam_data_model_is_a_microwave(
+    appliances_manager: AppliancesManager, data_model: str
+):
+    # These built-in microwaves report Mwo_* attributes even though their data
+    # model has no "_mwo_" in it.
+    _add_midi_microwave(appliances_manager, data_model)
+    http_manager = appliances_manager._http_appliances_manager
+
+    assert "SAIDMIDI1" not in [o.said for o in http_manager.ovens]
+    assert "SAIDMIDI1" not in [a.said for a in http_manager.unsupported_appliances]
+
+
+async def test_midi_steam_tourmaline_v2_snapshot(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    """Real W9 built-in microwave snapshot (identifiers redacted)."""
+    mwo = _add_midi_microwave(
+        appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
+    )
+    with open(DATA_DIR / "microwave_ddm_cooking_bi_midi_steam_tourmaline_v2.json") as f:
+        payload = json.load(f)["IDLE"]
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_online() is True
+    assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
+    assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
+    assert mwo.get_cook_timer_state() == "idle"
+    assert mwo.get_cook_time_remaining() == 0
+    assert mwo.get_cavity_light() is False
+    assert mwo.get_turntable_enabled() is True
+    assert mwo.get_display_temperature_unit() == "C"
+    assert mwo.get_cycle_count() == 1
