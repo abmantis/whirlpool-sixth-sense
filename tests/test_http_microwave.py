@@ -530,7 +530,9 @@ async def test_start_program(
     )
     request_kwargs = aiointercept_mock.requests[("POST", URL(url))][0].kwargs
     assert request_kwargs is not None
-    sent = request_kwargs["json"]["body"]
+    sent_json = request_kwargs["json"]
+    assert sent_json is not None
+    sent = sent_json["body"]
     # The start operation must come after the values it applies
     assert list(sent)[-1] == "Mwo_OperationSetOperations"
 
