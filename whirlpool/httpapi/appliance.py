@@ -14,6 +14,11 @@ LOGGER = logging.getLogger(__name__)
 
 REQUEST_RETRY_COUNT = 3
 
+# Status of a command reply from the backend: "00" when the appliance ran
+# it, "02" ("Negative acknowlegment received") when it refused it, e.g.
+# because Remote Control is off.
+COMMAND_STATUS_OK = "00"
+
 ATTR_ONLINE = "Online"
 
 SETVAL_VALUE_OFF = "0"
@@ -36,6 +41,7 @@ class Appliance(BaseAppliance):
         self._session = session
 
         self._data_dict: dict = {}
+        self.last_command_reply: dict[str, Any] | None = None
 
     def __repr__(self):
         return f"<{self.__class__.__name__}> {self.said} | {self.name}"
@@ -74,6 +80,7 @@ class Appliance(BaseAppliance):
 
         LOGGER.info("Sending attributes: %s", attributes)
 
+        self.last_command_reply = None
         cmd_data = {
             "body": attributes,
             "header": {"said": self.said, "command": "setAttributes"},
@@ -85,13 +92,39 @@ class Appliance(BaseAppliance):
                     json=cmd_data,
                     headers=self._auth.create_headers(),
                 ) as r:
-                    LOGGER.debug("Reply: %s", await r.text())
+                    reply = await r.text()
+                    LOGGER.debug("Reply: %s", reply)
                     if r.status == 200:
-                        return True
+                        return self._command_accepted(attributes, reply)
                     elif r.status == 401:
                         await self._auth.do_auth()
                         continue
                     LOGGER.error("Sending attributes failed (%s)", r.status)
+        return False
+
+    def _command_accepted(self, attributes: dict[str, str], reply: str) -> bool:
+        """Whether the appliance ran the command, from the backend's reply.
+
+        The backend answers 200 also when the appliance refuses a command;
+        the reply's status tells them apart. The reply is kept in
+        last_command_reply so callers can tell the user why.
+        """
+        try:
+            parsed = json.loads(reply) if reply else None
+        except ValueError:
+            parsed = None
+        self.last_command_reply = parsed if isinstance(parsed, dict) else None
+        if self.last_command_reply is None or "status" not in self.last_command_reply:
+            return True
+        if str(self.last_command_reply["status"]) == COMMAND_STATUS_OK:
+            return True
+        LOGGER.warning(
+            "%s refused attributes %s: %s (status %s)",
+            self.said,
+            attributes,
+            self.last_command_reply.get("message"),
+            self.last_command_reply["status"],
+        )
         return False
 
     @override

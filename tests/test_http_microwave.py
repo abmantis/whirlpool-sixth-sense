@@ -696,3 +696,38 @@ async def test_program_state_getters(
     assert mwo.get_preheat_reached() is preheat_reached
     assert mwo.get_delayed_start() is delayed_start
     assert mwo.get_delay_time_remaining() == 54
+
+
+@pytest.mark.parametrize(
+    ["reply", "accepted"],
+    [
+        (
+            {
+                "transaction_id": "1",
+                "message": "Command executed successfully",
+                "status": "00",
+            },
+            True,
+        ),
+        (
+            {
+                "transaction_id": "2",
+                "message": "Negative acknowlegment received",
+                "status": "02",
+            },
+            False,
+        ),
+        ({}, True),
+    ],
+)
+async def test_send_attributes_reports_refused_commands(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    reply: dict,
+    accepted: bool,
+):
+    mwo = _microwave(appliances_manager)
+    aiointercept_mock.post(backend_selector.appliance_command_url, payload=reply)
+    assert await mwo.send_attributes({"Mwo_OperationSetOperations": "1"}) is accepted
+    assert mwo.last_command_reply == reply
