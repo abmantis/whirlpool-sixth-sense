@@ -22,10 +22,10 @@ from .washer import Washer
 
 LOGGER = logging.getLogger(__name__)
 
-# The backend stops sending events over the websocket after a while unless
-# there is some REST activity on the account, so periodically fetch data for
-# one appliance to keep the event subscription alive.
-KEEPALIVE_INTERVAL_SECONDS = 5 * 60
+# The backend stops sending an appliance's events over the websocket about 30
+# minutes after the last REST data fetch for that appliance, so periodically
+# fetch data for every appliance to keep their events flowing.
+KEEPALIVE_INTERVAL_SECONDS = 10 * 60
 
 
 class AppliancesManager:
@@ -269,16 +269,21 @@ class AppliancesManager:
         self._event_socket = None
 
     async def _keepalive(self):
-        """Periodically fetch data for one appliance to keep events flowing."""
+        """Periodically fetch data for every appliance to keep events flowing.
+
+        The server stops forwarding an appliance's events about 30 minutes
+        after the last data fetch for that same appliance; fetching another
+        appliance on the account does not keep it alive.
+        """
         while True:
             await asyncio.sleep(KEEPALIVE_INTERVAL_SECONDS)
-            appliance = next(iter(self.all_appliances.values()), None)
-            if appliance is None:
-                continue
-            try:
-                await appliance.fetch_data()
-            except Exception as ex:
-                LOGGER.warning("Keepalive fetch failed: %s", ex)
+            for appliance in list(self.all_appliances.values()):
+                try:
+                    await appliance.fetch_data()
+                except Exception as ex:
+                    LOGGER.warning(
+                        "Keepalive fetch failed for %s: %s", appliance.said, ex
+                    )
 
     def _event_socket_callback(self, msg: str):
         json_msg = json.loads(msg)
