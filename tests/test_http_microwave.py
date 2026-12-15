@@ -9,7 +9,7 @@ from yarl import URL
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
-from whirlpool.httpapi.microwave import Microwave
+from whirlpool.httpapi.microwave import Microwave, MicrowaveProgram
 from whirlpool.microwave import (
     HoodFanSpeed,
     MicrowaveCavityState,
@@ -373,3 +373,260 @@ async def test_w11i_mw161_snapshots(
     assert mwo.get_cook_timer_state() == timer
     assert mwo.get_display_temperature() == display_temp
     assert mwo.get_display_temperature_unit() == "C"
+
+
+def _command_payload(said: str, body: dict) -> dict:
+    return {"body": body, "header": {"said": said, "command": "setAttributes"}}
+
+
+# Payloads match what the official app makes the appliance report for each
+# manual program (DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2)
+@pytest.mark.parametrize(
+    ["arguments", "expected_json"],
+    [
+        (
+            {
+                "program": MicrowaveProgram.Microwave,
+                "duration_seconds": 60,
+                "power_watts": 1000,
+            },
+            {
+                "Mwo_ModeSetCook": "1",
+                "Mwo_CycleSetCookPowerWatts": "1000",
+                "Mwo_TimeSetCookTimeSet": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.Crisp, "duration_seconds": 60},
+            {
+                "Mwo_ModeSetBrowningPan": "1",
+                "Mwo_TimeSetCookTimeSet": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {
+                "program": MicrowaveProgram.ConvectBake,
+                "target_temp": 160,
+                "preheat": True,
+            },
+            {
+                "Mwo_ModeSetRegularConvectBake": "1",
+                "Mwo_CycleSetTargetTemp": "1600",
+                "Mwo_CycleSetPreheatOn": "1",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {
+                "program": MicrowaveProgram.ConvectBakeMicrowave,
+                "duration_seconds": 60,
+                "power_watts": 160,
+                "target_temp": 160,
+            },
+            {
+                "Mwo_ModeSetRegularConvectBakeAndMw": "1",
+                "Mwo_CycleSetCookPowerWatts": "160",
+                "Mwo_CycleSetTargetTemp": "1600",
+                "Mwo_TimeSetCookTimeSet": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.Grill, "delay_seconds": 60},
+            {
+                "Mwo_ModeSetBroilAndGrill": "1",
+                "Mwo_CycleSetBroilLevel": "5",
+                "Mwo_TimeSetDelayTime": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {
+                "program": MicrowaveProgram.GrillMicrowave,
+                "duration_seconds": 60,
+                "power_watts": 350,
+            },
+            {
+                "Mwo_ModeSetBroilAndGrill": "4",
+                "Mwo_CycleSetCookPowerWatts": "350",
+                "Mwo_CycleSetBroilLevel": "5",
+                "Mwo_TimeSetCookTimeSet": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.TurboGrill},
+            {
+                "Mwo_ModeSetBroilAndGrill": "5",
+                "Mwo_CycleSetBroilLevel": "5",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {
+                "program": MicrowaveProgram.TurboGrillMicrowave,
+                "duration_seconds": 60,
+                "power_watts": 650,
+            },
+            {
+                "Mwo_ModeSetBroilAndGrill": "6",
+                "Mwo_CycleSetCookPowerWatts": "650",
+                "Mwo_CycleSetBroilLevel": "5",
+                "Mwo_TimeSetCookTimeSet": "60",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.RapidPreheat, "target_temp": 160},
+            {
+                "Mwo_ModeSetConvectBake": "20",
+                "Mwo_CycleSetTargetTemp": "1600",
+                "Mwo_CycleSetPreheatOn": "1",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.KeepWarm, "duration_seconds": 600},
+            {
+                "Mwo_ModeSetKeepWarm": "1",
+                "Mwo_CycleSetTargetTemp": "650",
+                "Mwo_TimeSetCookTimeSet": "600",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            {"program": MicrowaveProgram.BreadProof},
+            {
+                "Mwo_CycleSetBreadProof": "1",
+                "Mwo_CycleSetTargetTemp": "400",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+    ],
+)
+async def test_start_program(
+    appliances_manager: AppliancesManager,
+    auth: Auth,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    arguments: dict,
+    expected_json: dict,
+):
+    mwo = _microwave(appliances_manager)
+    url = backend_selector.appliance_command_url
+    payload = _command_payload(mwo.said, expected_json)
+
+    aiointercept_mock.post(url, payload={"json": payload})
+    assert await mwo.start_program(**arguments)
+
+    aiointercept_mock.assert_called_with(
+        url=url,
+        method="POST",
+        data=None,
+        json=payload,
+        headers=auth.create_headers(),
+    )
+    request_kwargs = aiointercept_mock.requests[("POST", URL(url))][0].kwargs
+    assert request_kwargs is not None
+    sent_json = request_kwargs["json"]
+    assert sent_json is not None
+    sent = sent_json["body"]
+    # The start operation must come after the values it applies
+    assert list(sent)[-1] == "Mwo_OperationSetOperations"
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        # power missing, not in the program's list, or for a program without it
+        {"program": MicrowaveProgram.Microwave, "duration_seconds": 60},
+        {
+            "program": MicrowaveProgram.Microwave,
+            "duration_seconds": 60,
+            "power_watts": 700,
+        },
+        {
+            "program": MicrowaveProgram.ConvectBakeMicrowave,
+            "duration_seconds": 60,
+            "power_watts": 500,
+            "target_temp": 160,
+        },
+        {"program": MicrowaveProgram.Grill, "power_watts": 350},
+        # temperature missing, out of range, not a multiple of 5 or not taken
+        {"program": MicrowaveProgram.ConvectBake},
+        {"program": MicrowaveProgram.ConvectBake, "target_temp": 230},
+        {"program": MicrowaveProgram.ConvectBake, "target_temp": 162},
+        {"program": MicrowaveProgram.KeepWarm, "target_temp": 70},
+        # preheat on a program that does not offer it
+        {"program": MicrowaveProgram.Grill, "preheat": True},
+        # microwave programs need a cook time, rapid preheat takes none
+        {"program": MicrowaveProgram.Microwave, "power_watts": 1000},
+        {"program": MicrowaveProgram.Crisp},
+        {
+            "program": MicrowaveProgram.RapidPreheat,
+            "target_temp": 160,
+            "duration_seconds": 60,
+        },
+        {"program": MicrowaveProgram.Grill, "duration_seconds": -1},
+        # delay only on the grill programs that offer it
+        {
+            "program": MicrowaveProgram.Microwave,
+            "duration_seconds": 60,
+            "power_watts": 1000,
+            "delay_seconds": 60,
+        },
+        {"program": MicrowaveProgram.Grill, "delay_seconds": -1},
+    ],
+)
+async def test_start_program_rejects_invalid_parameters(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    arguments: dict,
+):
+    mwo = _microwave(appliances_manager)
+    with pytest.raises(ValueError):
+        await mwo.start_program(**arguments)
+    url = backend_selector.appliance_command_url
+    assert ("POST", URL(url)) not in aiointercept_mock.requests
+
+
+@pytest.mark.parametrize(
+    ["state_raw", "preheating", "preheat_reached", "delayed_start"],
+    [
+        ("0", False, False, False),
+        ("1", True, False, False),
+        ("4", False, False, False),
+        ("8", False, True, False),
+        ("12", False, False, True),
+    ],
+)
+async def test_program_state_getters(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    state_raw: str,
+    preheating: bool,
+    preheat_reached: bool,
+    delayed_start: bool,
+):
+    mwo = _microwave(appliances_manager)
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[mwo.said]
+    payload["attributes"]["Mwo_OperationStatusState"]["value"] = state_raw
+    payload["attributes"]["Mwo_TimeStatusDelayTimeRemaining"] = {
+        "value": "54",
+        "updateTime": 1,
+    }
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_preheating() is preheating
+    assert mwo.get_preheat_reached() is preheat_reached
+    assert mwo.get_delayed_start() is delayed_start
+    assert mwo.get_delay_time_remaining() == 54
