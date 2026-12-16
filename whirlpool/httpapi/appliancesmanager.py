@@ -119,6 +119,12 @@ class AppliancesManager:
             "ddm_cooking_whr_trs_bio_single_v1",
             "ddm_cooking_vesta_v1",  # <-- US freestanding ranges (WFE975H0HZ)
         ]
+        # Built-in microwaves whose data model lacks "_mwo_" but which report
+        # the same Mwo_* attributes
+        microwave_models = [
+            "ddm_cooking_bi_midi_steam_tourmaline_v1",
+            "ddm_cooking_bi_midi_steam_tourmaline_v2",
+        ]
 
         LOGGER.debug("Adding appliance %s", appliance_data)
         if "airconditioner" in data_model:
@@ -133,7 +139,9 @@ class AppliancesManager:
             self._washers[appliance_data.said] = Washer(
                 self._backend_selector, self._auth, self._session, appliance_data
             )
-        elif "_mwo_" in data_model:
+        elif "_mwo_" in data_model or any(
+            model in data_model for model in microwave_models
+        ):
             self._microwaves[appliance_data.said] = Microwave(
                 self._backend_selector, self._auth, self._session, appliance_data
             )
