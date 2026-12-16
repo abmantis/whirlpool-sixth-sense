@@ -265,8 +265,16 @@ class Oven(BaseOven, Appliance):
         LOGGER.error("Unknown cavity state: %s", state_raw)
         return None
 
+    def _is_single_cavity_model(self) -> bool:
+        data_model = self.appliance_info.raw_info.get("DATA_MODEL_KEY") or ""
+        return "single" in data_model.lower()
+
     @override
     def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
+        # Single-cavity models can share a data model with double ovens and still
+        # report a standby state for the lower cavity they don't have.
+        if cavity == Cavity.Lower and self._is_single_cavity_model():
+            return False
         cavity_state = self.get_cavity_state(cavity=cavity)
         return cavity_state is not None and cavity_state != CavityState.NotPresent
 

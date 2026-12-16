@@ -268,3 +268,37 @@ async def test_cavity_state_missing_attribute_no_error(
     caplog.clear()
     assert oven.get_cavity_state(Cavity.Upper) is None
     assert not caplog.records
+
+
+@pytest.mark.parametrize(
+    ("data_model", "lower_exists"),
+    [
+        ("DDM_COOKING_U2_KASingleGas_V2", False),
+        ("DDM_COOKING_U2_KADoubleGas_V2", True),
+    ],
+)
+async def test_single_cavity_model_has_no_lower_cavity(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    data_model: str,
+    lower_exists: bool,
+):
+    """Single-cavity models can report a standby state for a lower cavity they
+    don't have (e.g. KitchenAid KFGC506JSS); the data model decides instead."""
+    oven = appliances_manager.ovens[0]
+    oven.appliance_info.raw_info["DATA_MODEL_KEY"] = data_model
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[oven.said]
+    payload["attributes"]["OvenLowerCavity_OpStatusState"] = {
+        "value": "0",
+        "updateTime": 1614745152496,
+    }
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(oven.said), payload=payload
+    )
+    assert await oven.fetch_data()
+
+    assert oven.get_oven_cavity_exists(Cavity.Upper) is True
+    assert oven.get_oven_cavity_exists(Cavity.Lower) is lower_exists
