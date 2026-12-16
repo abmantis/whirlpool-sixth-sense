@@ -300,7 +300,11 @@ class AppliancesManager:
         if app is None:
             LOGGER.warning("Received message for unknown appliance %s", said)
             return
-        app.update_attributes(json_msg["attributeMap"], json_msg["timestamp"])
+        app.update_attributes(
+            json_msg["attributeMap"],
+            json_msg["timestamp"],
+            json_msg.get("processedValueMap"),
+        )
 
     async def _getWebsocketUrl(self) -> str:
         DEFAULT_WS_URL = "wss://ws.emeaprod.aws.whrcloud.com/appliance/websocket"
