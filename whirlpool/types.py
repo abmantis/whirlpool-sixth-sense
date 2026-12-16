@@ -64,3 +64,18 @@ class CommandResult:
 
     def __hash__(self) -> int:
         return hash(bool(self))
+
+
+@dataclass(frozen=True)
+class ApplianceAlert:
+    """An alert or display message from the appliance that just changed.
+
+    ``value`` is the raw attribute value; ``decoded`` the name the backend
+    gives it (e.g. "PreheatComplete"), when it sends one; ``previous`` the
+    value before this change, when the backend sends it.
+    """
+
+    attribute: str
+    value: str
+    decoded: str | None = None
+    previous: str | None = None
