@@ -81,7 +81,9 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_power_on(self, on: bool) -> bool:
-        return await self.send_attributes({SETTING_POWER: self.bool_to_attr_value(on)})
+        return bool(
+            await self.send_attributes({SETTING_POWER: self.bool_to_attr_value(on)})
+        )
 
     @override
     def get_temp(self) -> float | None:
@@ -91,7 +93,7 @@ class Aircon(BaseAircon, Appliance):
     @override
     async def set_temp(self, temp: float) -> bool:
         tempint = int(temp * 10)
-        return await self.send_attributes({SETTING_TEMP: str(tempint)})
+        return bool(await self.send_attributes({SETTING_TEMP: str(tempint)}))
 
     @override
     def get_humidity(self) -> int | None:
@@ -99,7 +101,7 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_humidity(self, temp: int) -> bool:
-        return await self.send_attributes({SETTING_HUMIDITY: str(temp)})
+        return bool(await self.send_attributes({SETTING_HUMIDITY: str(temp)}))
 
     @override
     def get_mode(self) -> Mode | None:
@@ -120,7 +122,7 @@ class Aircon(BaseAircon, Appliance):
     async def set_mode(self, mode: Mode) -> bool:
         if mode not in MODES_MAP:
             raise ValueError("Invalid mode")
-        return await self.send_attributes({SETTING_MODE: MODES_MAP[mode]})
+        return bool(await self.send_attributes({SETTING_MODE: MODES_MAP[mode]}))
 
     @override
     def get_fanspeed(self) -> FanSpeed | None:
@@ -134,7 +136,9 @@ class Aircon(BaseAircon, Appliance):
     async def set_fanspeed(self, speed: FanSpeed) -> bool:
         if speed not in FANSPEED_MAP:
             raise ValueError("Invalid fan speed")
-        return await self.send_attributes({SETTING_FAN_SPEED: FANSPEED_MAP[speed]})
+        return bool(
+            await self.send_attributes({SETTING_FAN_SPEED: FANSPEED_MAP[speed]})
+        )
 
     @override
     def get_h_louver_swing(self) -> bool | None:
@@ -142,8 +146,10 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_h_louver_swing(self, swing: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_HORZ_LOUVER_SWING: self.bool_to_attr_value(swing)}
+        return bool(
+            await self.send_attributes(
+                {SETTING_HORZ_LOUVER_SWING: self.bool_to_attr_value(swing)}
+            )
         )
 
     @override
@@ -152,8 +158,10 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_turbo_mode(self, turbo: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
+        return bool(
+            await self.send_attributes(
+                {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
+            )
         )
 
     @override
@@ -162,8 +170,8 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_eco_mode(self, eco: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_ECO_MODE: self.bool_to_attr_value(eco)}
+        return bool(
+            await self.send_attributes({SETTING_ECO_MODE: self.bool_to_attr_value(eco)})
         )
 
     @override
@@ -172,8 +180,10 @@ class Aircon(BaseAircon, Appliance):
 
     @override
     async def set_quiet_mode(self, quiet: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_QUIET_MODE: self.bool_to_attr_value(quiet)}
+        return bool(
+            await self.send_attributes(
+                {SETTING_QUIET_MODE: self.bool_to_attr_value(quiet)}
+            )
         )
 
     @override
@@ -186,4 +196,4 @@ class Aircon(BaseAircon, Appliance):
     @override
     async def set_display_on(self, on: bool) -> bool:
         bri = SETVAL_DISPLAY_BRIGHTNESS_ON if on else SETVAL_DISPLAY_BRIGHTNESS_OFF
-        return await self.send_attributes({SETTING_DISPLAY_BRIGHTNESS: bri})
+        return bool(await self.send_attributes({SETTING_DISPLAY_BRIGHTNESS: bri}))

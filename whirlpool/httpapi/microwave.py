@@ -107,7 +107,9 @@ class Microwave(BaseMicrowave, Appliance):
 
     @override
     async def set_cavity_light(self, on: bool) -> bool:
-        return await self.send_attributes({ATTR_LIGHT: self.bool_to_attr_value(on)})
+        return bool(
+            await self.send_attributes({ATTR_LIGHT: self.bool_to_attr_value(on)})
+        )
 
     @override
     def get_display_temperature(self) -> float | None:
@@ -145,8 +147,8 @@ class Microwave(BaseMicrowave, Appliance):
 
     @override
     async def stop_cook(self) -> bool:
-        return await self.send_attributes(
-            {ATTR_SET_OPERATIONS: ATTRVAL_OPERATION_CANCEL}
+        return bool(
+            await self.send_attributes({ATTR_SET_OPERATIONS: ATTRVAL_OPERATION_CANCEL})
         )
 
     @override
@@ -229,8 +231,8 @@ class Microwave(BaseMicrowave, Appliance):
 
     @override
     async def set_control_locked(self, on: bool) -> bool:
-        return await self.send_attributes(
-            {ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)}
+        return bool(
+            await self.send_attributes({ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)})
         )
 
     @override
@@ -248,8 +250,8 @@ class Microwave(BaseMicrowave, Appliance):
 
     @override
     async def set_sabbath_mode(self, on: bool) -> bool:
-        return await self.send_attributes(
-            {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
+        return bool(
+            await self.send_attributes({ATTR_SABBATH_MODE: self.bool_to_attr_value(on)})
         )
 
     @override

@@ -136,26 +136,30 @@ class KitchenTimer(BaseKitchenTimer):
         timer_time: int,
         operation: KitchenTimerOperations = KitchenTimerOperations.Start,
     ) -> bool:
-        return await self._appliance.send_attributes(
-            {
-                self._attr_prefix + ATTR_POSTFIX_KITCHEN_TIMER_SET_TIME: str(
-                    timer_time
-                ),
-                self._attr_prefix
-                + ATTR_POSTFIX_KITCHEN_TIMER_SET_OPS: KITCHEN_TIMER_OPERATIONS_MAP[
-                    operation
-                ],
-            }
+        return bool(
+            await self._appliance.send_attributes(
+                {
+                    self._attr_prefix + ATTR_POSTFIX_KITCHEN_TIMER_SET_TIME: str(
+                        timer_time
+                    ),
+                    self._attr_prefix
+                    + ATTR_POSTFIX_KITCHEN_TIMER_SET_OPS: KITCHEN_TIMER_OPERATIONS_MAP[
+                        operation
+                    ],
+                }
+            )
         )
 
     async def cancel_timer(self) -> bool:
-        return await self._appliance.send_attributes(
-            {
-                self._attr_prefix
-                + ATTR_POSTFIX_KITCHEN_TIMER_SET_OPS: KITCHEN_TIMER_OPERATIONS_MAP[
-                    KitchenTimerOperations.Cancel
-                ]
-            }
+        return bool(
+            await self._appliance.send_attributes(
+                {
+                    self._attr_prefix
+                    + ATTR_POSTFIX_KITCHEN_TIMER_SET_OPS: KITCHEN_TIMER_OPERATIONS_MAP[
+                        KitchenTimerOperations.Cancel
+                    ]
+                }
+            )
         )
 
 
@@ -183,7 +187,7 @@ class Oven(BaseOven, Appliance):
 
     @override
     async def set_display_brightness_percent(self, pct: int) -> bool:
-        return await self.send_attributes({ATTR_DISPLAY_BRIGHTNESS: str(pct)})
+        return bool(await self.send_attributes({ATTR_DISPLAY_BRIGHTNESS: str(pct)}))
 
     @override
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
@@ -198,8 +202,8 @@ class Oven(BaseOven, Appliance):
 
     @override
     async def set_control_locked(self, on: bool) -> bool:
-        return await self.send_attributes(
-            {ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)}
+        return bool(
+            await self.send_attributes({ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)})
         )
 
     @override
@@ -212,12 +216,14 @@ class Oven(BaseOven, Appliance):
 
     @override
     async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
-        return await self.send_attributes(
-            {
-                CAVITY_PREFIX_MAP[cavity]
-                + "_"
-                + ATTR_POSTFIX_LIGHT_STATUS: self.bool_to_attr_value(on)
-            }
+        return bool(
+            await self.send_attributes(
+                {
+                    CAVITY_PREFIX_MAP[cavity]
+                    + "_"
+                    + ATTR_POSTFIX_LIGHT_STATUS: self.bool_to_attr_value(on)
+                }
+            )
         )
 
     @override
@@ -316,16 +322,20 @@ class Oven(BaseOven, Appliance):
                 round(meat_probe_target_temp * 10)
             )
 
-        return await self.send_attributes(attrs)
+        return bool(await self.send_attributes(attrs))
 
     @override
     async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
-        return await self.send_attributes(
-            {
-                CAVITY_PREFIX_MAP[cavity]
-                + "_"
-                + ATTR_POSTFIX_SET_OPERATION: COOK_OPERATION_MAP[CookOperation.Cancel]
-            }
+        return bool(
+            await self.send_attributes(
+                {
+                    CAVITY_PREFIX_MAP[cavity]
+                    + "_"
+                    + ATTR_POSTFIX_SET_OPERATION: COOK_OPERATION_MAP[
+                        CookOperation.Cancel
+                    ]
+                }
+            )
         )
 
     @override
@@ -334,6 +344,6 @@ class Oven(BaseOven, Appliance):
 
     @override
     async def set_sabbath_mode(self, on: bool) -> bool:
-        return await self.send_attributes(
-            {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
+        return bool(
+            await self.send_attributes({ATTR_SABBATH_MODE: self.bool_to_attr_value(on)})
         )

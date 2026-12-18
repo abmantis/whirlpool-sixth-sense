@@ -32,7 +32,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
             raise ValueError(
                 f"Invalid temperature: {temp}. Allowed values are {TEMP_MAP.keys()}"
             )
-        return await self.send_attributes({SETTING_TEMP: str(TEMP_MAP[temp])})
+        return bool(await self.send_attributes({SETTING_TEMP: str(TEMP_MAP[temp])}))
 
     @override
     def get_temp(self) -> int | None:
@@ -44,7 +44,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
             raise ValueError(
                 f"Invalid temperature: {temp}. Allowed values are {TEMP_MAP.values()}."
             )
-        return await self.send_attributes({SETTING_TEMP: str(temp)})
+        return bool(await self.send_attributes({SETTING_TEMP: str(temp)}))
 
     @override
     def get_turbo_mode(self) -> bool | None:
@@ -52,8 +52,10 @@ class Refrigerator(BaseRefrigerator, Appliance):
 
     @override
     async def set_turbo_mode(self, turbo: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
+        return bool(
+            await self.send_attributes(
+                {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
+            )
         )
 
     @override
@@ -62,6 +64,8 @@ class Refrigerator(BaseRefrigerator, Appliance):
 
     @override
     async def set_display_lock(self, display: bool) -> bool:
-        return await self.send_attributes(
-            {SETTING_DISPLAY_LOCK: self.bool_to_attr_value(display)}
+        return bool(
+            await self.send_attributes(
+                {SETTING_DISPLAY_LOCK: self.bool_to_attr_value(display)}
+            )
         )
