@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import Sequence
 from contextlib import suppress
 from typing import Any
@@ -14,6 +15,7 @@ from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi import appliancesmanager as http_appliancesmanager
+from whirlpool.types import ApplianceAlert
 
 
 @pytest.mark.usefixtures("appliances_manager")
@@ -167,3 +169,69 @@ async def test_vesta_range_is_added_as_oven(appliances_manager: AppliancesManage
     )
 
     assert "SAIDVESTA1" in [oven.said for oven in http_manager.ovens]
+
+
+async def test_alert_callbacks_receive_changed_alerts(
+    appliances_manager: AppliancesManager,
+):
+    http_manager = appliances_manager._http_appliances_manager
+    oven = next(o for o in http_manager.ovens if o.said == "SAIDOVEN1")
+    received: list[list[ApplianceAlert]] = []
+
+    def failing_callback(alerts: list[ApplianceAlert]) -> None:
+        raise RuntimeError("boom")
+
+    oven.register_alert_callback(failing_callback)
+    oven.register_alert_callback(received.append)
+
+    def send(attributes: dict[str, Any], processed: dict[str, Any]) -> None:
+        http_manager._event_socket_callback(
+            json.dumps(
+                {
+                    "said": "SAIDOVEN1",
+                    "timestamp": 1,
+                    "attributeMap": attributes,
+                    "processedValueMap": processed,
+                }
+            )
+        )
+
+    send(
+        {
+            "Sys_AlertStatusNotification": 2,
+            "Sys_AlertStatusFaultCode": 0,
+            "Cavity_OpStatusDoorOpen": 1,
+        },
+        {
+            "Sys_AlertStatusNotification": "PreheatComplete",
+            "previousValueMap": {
+                "Sys_AlertStatusNotification": "1",
+                "Sys_AlertStatusFaultCode": "0",
+            },
+        },
+    )
+
+    # Only alerts that changed are passed on, and a failing callback stops
+    # neither the others nor the attribute update.
+    assert received == [
+        [
+            ApplianceAlert(
+                attribute="Sys_AlertStatusNotification",
+                value="2",
+                decoded="PreheatComplete",
+                previous="1",
+            )
+        ]
+    ]
+    assert oven._get_attribute("Sys_AlertStatusNotification") == "2"
+
+    # Without previous values every alert counts; no alert, no call.
+    send({"Mwo_DisplaySetZonedMessage": 7}, {})
+    send({"Cavity_OpStatusDoorOpen": 0}, {})
+    assert received[1:] == [
+        [ApplianceAlert(attribute="Mwo_DisplaySetZonedMessage", value="7")]
+    ]
+
+    oven.unregister_alert_callback(received.append)
+    send({"Sys_AlertStatusNotification": 3}, {})
+    assert len(received) == 2
