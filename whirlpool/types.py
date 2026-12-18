@@ -36,7 +36,8 @@ class CommandStatus(Enum):
     TIMEOUT = "timeout"
     """The appliance did not answer in time, e.g. it is offline."""
     FAILED = "failed"
-    """The command did not reach the backend."""
+    """The command did not reach the backend, or was not sent at all, e.g.
+    because the appliance does not support it."""
     UNKNOWN = "unknown"
     """The backend answered with a status this library does not know."""
 

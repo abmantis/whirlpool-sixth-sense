@@ -119,9 +119,13 @@ async def test_unsupported_setters_send_nothing(
     aiointercept_mock: aiointercept,
 ):
     mwo = _microwave(appliances_manager)
-    assert await mwo.set_cook(Recipe.Microwave, 60, power_level=50) is False
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.Low) is False
-    assert await mwo.set_quiet_mode(True) is False
+    assert (
+        await mwo.set_cook(Recipe.Microwave, 60, power_level=50)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.Low)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
     url = backend_selector.appliance_command_url
     assert ("POST", URL(url)) not in aiointercept_mock.requests
 
@@ -169,7 +173,7 @@ async def test_send_attributes_fails_on_http_error(
     assert not result
 
 
-async def test_typed_setters_return_false_when_refused(
+async def test_typed_setters_report_refusal(
     appliances_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
@@ -179,7 +183,7 @@ async def test_typed_setters_return_false_when_refused(
         backend_selector.appliance_command_url, payload={"status": "02"}
     )
 
-    assert await mwo.set_cavity_light(False) is False
+    assert (await mwo.set_cavity_light(False)).status is CommandStatus.REFUSED
 
 
 @pytest.mark.parametrize(

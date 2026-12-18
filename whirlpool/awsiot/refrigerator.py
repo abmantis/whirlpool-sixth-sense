@@ -1,7 +1,7 @@
 from typing import override
 
 from ..refrigerator import Refrigerator as BaseRefrigerator
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult
 from .appliance import Appliance
 from .mqttclient import MqttClient
 
@@ -19,7 +19,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_offset_temp(self, temp) -> bool:
+    async def set_offset_temp(self, temp) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -27,7 +27,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_temp(self, temp: int) -> bool:
+    async def set_temp(self, temp: int) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -35,7 +35,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_turbo_mode(self, turbo: bool) -> bool:
+    async def set_turbo_mode(self, turbo: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -43,5 +43,5 @@ class Refrigerator(BaseRefrigerator, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_display_lock(self, display: bool) -> bool:
+    async def set_display_lock(self, display: bool) -> CommandResult:
         raise NotImplementedError()
