@@ -138,3 +138,25 @@ async def test_fabriccare_category_is_not_routed(
     manager = await connect_laundry([thing], {WASHER_CAP_PART: WASHER_CAPABILITY})
     assert manager.washers == []
     assert [a.said for a in manager.unsupported_appliances] == [thing["thingName"]]
+
+
+async def test_rejected_command_reply_is_logged_not_merged(
+    connect_laundry: ConnectLaundry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    manager = await connect_laundry(
+        [WASHER_THING], {WASHER_CAP_PART: WASHER_CAPABILITY}
+    )
+    (washer,) = manager.washers
+    before = washer.get_raw_data()
+    manager._handle_mqtt_message(
+        f"cmd/MTW7205RR0/{WASHER_SAID}/response/client",
+        {"requestId": "r1", "response": "rejected", "payload": {"errorCode": "L000"}},
+    )
+    assert washer.get_raw_data() == before
+    assert any(
+        record.levelname == "WARNING"
+        and WASHER_SAID in record.getMessage()
+        and "L000" in record.getMessage()
+        for record in caplog.records
+    )

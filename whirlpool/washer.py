@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from enum import Enum
 
 from .appliance import Appliance
@@ -24,6 +25,20 @@ class MachineState(Enum):
     DemoMode = 16
     HardStopOrError = 17
     SystemInit = 18
+
+
+class CycleOption(Enum):
+    SoilLevel = 0
+    WashTemperature = 1
+    SpinSpeed = 2
+    ExtraRinse = 3
+    PreSoak = 4
+    PostCare = 5
+    Steam = 6
+    WaterLevel = 7
+    Dispenser = 8
+    Pets = 9
+    ExtraPower = 10
 
 
 class Washer(Appliance, ABC):
@@ -81,3 +96,44 @@ class Washer(Appliance, ABC):
         ``None`` when no cycle is running or the backend does not report it.
         """
         return None
+
+    def supports_cycle_control(self) -> bool:
+        """Return whether start_cycle() and cancel_cycle() are implemented."""
+        return False
+
+    def get_supported_cycles(self) -> list[str]:
+        """Cycle names start_cycle() accepts, in the appliance's order."""
+        return []
+
+    def get_cycle_name(self) -> str | None:
+        """The cycle currently selected on the appliance."""
+        return None
+
+    def get_remote_start_enabled(self) -> bool | None:
+        """Whether Remote Start is enabled on the appliance panel."""
+        return None
+
+    def get_delay_range(self) -> tuple[int, int, int] | None:
+        """(min, max, step) in seconds for start_cycle()'s delay, if any."""
+        return None
+
+    def get_cycle_options(self, cycle: str) -> dict[CycleOption, tuple[str, ...]]:
+        """Options start_cycle() can override for `cycle`, with allowed values."""
+        return {}
+
+    async def start_cycle(
+        self,
+        cycle: str,
+        delay_seconds: int = 0,
+        options: Mapping[CycleOption, str] | None = None,
+    ) -> bool:
+        """Start `cycle` after an optional delay.
+
+        Options not given in `options` use the appliance's defaults. Returns
+        False when the command could not be sent.
+        """
+        raise NotImplementedError()
+
+    async def cancel_cycle(self) -> bool:
+        """Cancel the running or delayed cycle."""
+        raise NotImplementedError()
