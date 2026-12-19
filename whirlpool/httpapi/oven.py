@@ -15,6 +15,7 @@ from ..oven import (
 from ..oven import (
     Oven as BaseOven,
 )
+from ..types import CommandResult
 from .appliance import Appliance
 
 LOGGER = logging.getLogger(__name__)
@@ -135,7 +136,7 @@ class KitchenTimer(BaseKitchenTimer):
         self,
         timer_time: int,
         operation: KitchenTimerOperations = KitchenTimerOperations.Start,
-    ) -> bool:
+    ) -> CommandResult:
         return await self._appliance.send_attributes(
             {
                 self._attr_prefix + ATTR_POSTFIX_KITCHEN_TIMER_SET_TIME: str(
@@ -148,7 +149,7 @@ class KitchenTimer(BaseKitchenTimer):
             }
         )
 
-    async def cancel_timer(self) -> bool:
+    async def cancel_timer(self) -> CommandResult:
         return await self._appliance.send_attributes(
             {
                 self._attr_prefix
@@ -182,7 +183,7 @@ class Oven(BaseOven, Appliance):
         return int(brightness) if brightness is not None else None
 
     @override
-    async def set_display_brightness_percent(self, pct: int) -> bool:
+    async def set_display_brightness_percent(self, pct: int) -> CommandResult:
         return await self.send_attributes({ATTR_DISPLAY_BRIGHTNESS: str(pct)})
 
     @override
@@ -197,7 +198,7 @@ class Oven(BaseOven, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_CONTROL_LOCK))
 
     @override
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)}
         )
@@ -211,7 +212,7 @@ class Oven(BaseOven, Appliance):
         )
 
     @override
-    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
+    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
         return await self.send_attributes(
             {
                 CAVITY_PREFIX_MAP[cavity]
@@ -297,7 +298,7 @@ class Oven(BaseOven, Appliance):
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
         preheat: bool | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         cavity_prefix = CAVITY_PREFIX_MAP[cavity] + "_"
         attrs: dict[str, str] = {
             cavity_prefix + ATTR_POSTFIX_COOK_MODE: COOK_MODE_MAP[mode],
@@ -319,7 +320,7 @@ class Oven(BaseOven, Appliance):
         return await self.send_attributes(attrs)
 
     @override
-    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
+    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
         return await self.send_attributes(
             {
                 CAVITY_PREFIX_MAP[cavity]
@@ -333,7 +334,7 @@ class Oven(BaseOven, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_SABBATH_MODE))
 
     @override
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
         )

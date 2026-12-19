@@ -7,7 +7,7 @@ from typing import Any, override
 
 from ..appliance import Appliance as BaseAppliance
 from ..awsiot.mqttclient import MqttClient
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult, CommandStatus
 
 LOGGER = logging.getLogger(__name__)
 
@@ -20,7 +20,7 @@ def gated_set(support_check, label):
         async def wrapper(self, *args, **kwargs):
             if not support_check(self):
                 LOGGER.warning("Model %s has no %s", self.said, label)
-                return False
+                return CommandResult(CommandStatus.FAILED)
             return await func(self, *args, **kwargs)
 
         return wrapper

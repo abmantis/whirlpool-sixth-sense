@@ -16,6 +16,7 @@ from whirlpool.microwave import (
     MicrowaveDoorStatus,
     Recipe,
 )
+from whirlpool.types import CommandStatus
 
 from . import DATA_DIR
 
@@ -118,9 +119,13 @@ async def test_unsupported_setters_send_nothing(
     aiointercept_mock: aiointercept,
 ):
     mwo = _microwave(appliances_manager)
-    assert await mwo.set_cook(Recipe.Microwave, 60, power_level=50) is False
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.Low) is False
-    assert await mwo.set_quiet_mode(True) is False
+    assert (
+        await mwo.set_cook(Recipe.Microwave, 60, power_level=50)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.Low)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
     url = backend_selector.appliance_command_url
     assert ("POST", URL(url)) not in aiointercept_mock.requests
 

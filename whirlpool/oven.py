@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .types import CommandResult
 
 
 class Cavity(Enum):
@@ -67,11 +68,11 @@ class KitchenTimer(ABC):
         self,
         timer_time: int,
         operation: KitchenTimerOperations = KitchenTimerOperations.Start,
-    ) -> bool:
+    ) -> CommandResult:
         pass
 
     @abstractmethod
-    async def cancel_timer(self) -> bool:
+    async def cancel_timer(self) -> CommandResult:
         pass
 
 
@@ -89,7 +90,7 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_display_brightness_percent(self, pct: int) -> bool:
+    async def set_display_brightness_percent(self, pct: int) -> CommandResult:
         pass
 
     @abstractmethod
@@ -101,7 +102,7 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -109,7 +110,7 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
+    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
         pass
 
     @abstractmethod
@@ -152,7 +153,7 @@ class Oven(Appliance, ABC):
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
         preheat: bool | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         """Start or modify a cook.
 
         `preheat` sets the cook's preheat setting; None leaves it out of the
@@ -162,7 +163,7 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
+    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
         pass
 
     @abstractmethod
@@ -170,5 +171,5 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         pass

@@ -8,7 +8,7 @@ from ..oven import (
     KitchenTimer,
 )
 from ..oven import Oven as BaseOven
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult
 from .appliance import Appliance
 from .mqttclient import MqttClient
 
@@ -34,7 +34,7 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_display_brightness_percent(self, pct: int) -> bool:
+    async def set_display_brightness_percent(self, pct: int) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -46,7 +46,7 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -54,7 +54,7 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
+    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -96,11 +96,11 @@ class Oven(BaseOven, Appliance):
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
         preheat: bool | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         raise NotImplementedError()
 
     @override
-    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
+    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -108,5 +108,5 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         raise NotImplementedError()
