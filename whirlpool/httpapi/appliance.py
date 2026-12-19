@@ -108,7 +108,7 @@ class Appliance(BaseAppliance):
 
         A reply without a status is taken as accepted, as before.
         """
-        status = _reply_status(reply)
+        status = _parse_reply_status(reply)
         if status is None:
             return CommandResult(CommandStatus.OK)
         result = CommandResult(_COMMAND_STATUSES.get(status, CommandStatus.UNKNOWN))
@@ -172,7 +172,7 @@ class Appliance(BaseAppliance):
         return None if val is None else val == SETVAL_VALUE_ON
 
 
-def _reply_status(reply: str) -> str | None:
+def _parse_reply_status(reply: str) -> str | None:
     """The status in the backend's reply to a command, if it has one."""
     if not reply:
         return None
