@@ -30,6 +30,18 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        raise NotImplementedError()
+
+    @override
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        raise NotImplementedError()
+
+    @override
+    def get_clean_oven_mode(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        raise NotImplementedError()
+
+    @override
     def get_display_brightness_percent(self) -> int | None:
         raise NotImplementedError()
 
@@ -39,6 +51,14 @@ class Oven(BaseOven, Appliance):
 
     @override
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        raise NotImplementedError()
+
+    @override
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        raise NotImplementedError()
+
+    @override
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
         raise NotImplementedError()
 
     @override
