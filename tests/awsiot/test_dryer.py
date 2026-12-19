@@ -205,6 +205,30 @@ def test_phase_flags_are_unknown_without_a_phase() -> None:
     assert _phase_flags(dryer) == dict.fromkeys(_FLAGS, None)
 
 
+@pytest.mark.parametrize(
+    "getter",
+    [
+        Dryer.get_extra_power_changeable,
+        Dryer.get_steam_changeable,
+        Dryer.get_dryness_changeable,
+        Dryer.get_manual_dry_time_changeable,
+        Dryer.get_temperature_changeable,
+        Dryer.get_wrinkle_shield_changeable,
+    ],
+    ids=lambda getter: getter.__name__,
+)
+def test_changeable_flags_are_unknown_without_a_phase(
+    getter: Callable[[Dryer], object],
+) -> None:
+    # No currentPhase key at all.
+    dryer = _make_dryer(
+        {"dryer": {"applianceState": "running", "cycleName": "normal"}},
+        _W11771436,
+        "MED7205RW0",
+    )
+    assert getter(dryer) is None
+
+
 def test_empty_phase_sets_no_flag() -> None:
     dryer = _make_dryer(_load("dryer_MGD7205RR0_state.json"), _W11771436, "MGD7205RR0")
     assert _phase_flags(dryer) == dict.fromkeys(_FLAGS, False)
@@ -353,6 +377,19 @@ def test_time_remaining_stops_at_zero_past_the_predicted_end(
     assert dryer.get_cycle_time_complete() == _MED7205RW0_PREDICTED_END
 
 
+def test_time_remaining_freezes_while_paused(monkeypatch: pytest.MonkeyPatch) -> None:
+    state = _load("dryer_MED7205RW0_paused.json")
+    paused_at = state["dryer"]["cycleTime"]["timePaused"]
+    _freeze_clock(monkeypatch, paused_at)
+    dryer = _make_dryer(state, _W11771436, "MED7205RW0")
+    # timeComplete - timePaused in the capture.
+    assert dryer.get_time_remaining() == 1208
+    _freeze_clock(monkeypatch, paused_at + 300)
+    assert dryer.get_time_remaining() == 1208
+    # The end moves while paused, so no predicted end is reported.
+    assert dryer.get_cycle_time_complete() is None
+
+
 def test_time_is_unknown_while_the_cycle_time_is_not_running(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -375,7 +412,6 @@ def test_time_is_unknown_while_the_cycle_time_is_not_running(
         pytest.param(
             "dryer_MED7205RW0_programming.json", "MED7205RW0", id="programming"
         ),
-        pytest.param("dryer_MED7205RW0_paused.json", "MED7205RW0", id="paused"),
         pytest.param("dryer_MED7205RW0_end.json", "MED7205RW0", id="end"),
     ],
 )
