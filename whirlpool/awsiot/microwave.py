@@ -14,7 +14,7 @@ from ..microwave import (
 from ..microwave import (
     Microwave as MicrowaveABC,
 )
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance, gated_set
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
 from .mqttclient import MqttClient
@@ -91,11 +91,11 @@ class Microwave(MicrowaveABC, Appliance):
         return self._get_path_bool("primaryCavity", "cavityLight")
 
     @override
-    async def set_cavity_light(self, on: bool) -> bool:
+    async def set_cavity_light(self, on: bool) -> CommandResult:
         await self._send_command(
             "set", {"addressee": "primaryCavity", "cavityLight": on}
         )
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     def get_display_temperature(self) -> float | None:
@@ -204,43 +204,43 @@ class Microwave(MicrowaveABC, Appliance):
 
     @override
     @gated_set(supports_hood_fan, "hood fan")
-    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> bool:
+    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
         await self._send_command("set", {"addressee": "hoodFan", "value": speed.value})
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_hood_light_level, "hood light")
-    async def set_hood_light_level(self, level: HoodLightLevel) -> bool:
+    async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
         await self._send_command(
             "set", {"addressee": "hoodLight", "value": level.value}
         )
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_hood_light_color, "hood light color control")
-    async def set_hood_light_color(self, color: HoodLightColor) -> bool:
+    async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult:
         await self._send_command(
             "set", {"addressee": "hoodLightColor", "value": color.value}
         )
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_control_lock, "control lock")
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         await self._send_command("set", {"addressee": "hmiControlLockout", "value": on})
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_quiet_mode, "quiet mode")
-    async def set_quiet_mode(self, on: bool) -> bool:
+    async def set_quiet_mode(self, on: bool) -> CommandResult:
         await self._send_command("set", {"addressee": "quietMode", "value": on})
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_sabbath_mode, "sabbath mode")
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         await self._send_command("set", {"addressee": "sabbathMode", "value": on})
-        return True
+        return CommandResult(CommandStatus.OK)
 
     def get_recipe_options(self, recipe: Recipe) -> MicrowaveRecipeOptions | None:
         """Editable ranges for `recipe` on this model, or None if unsupported."""
@@ -252,7 +252,7 @@ class Microwave(MicrowaveABC, Appliance):
         recipe: Recipe,
         duration_seconds: int,
         power_level: int | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         options = self.get_recipe_options(recipe)
         if options is None:
             raise ValueError(f"recipe {recipe.value!r} is not supported by {self.said}")
@@ -292,11 +292,11 @@ class Microwave(MicrowaveABC, Appliance):
                 "Remote start not enabled on %s — enable on the physical panel",
                 self.said,
             )
-            return False
+            return CommandResult(CommandStatus.FAILED)
         await self._send_command("run", payload)
-        return True
+        return CommandResult(CommandStatus.OK)
 
     @override
-    async def stop_cook(self) -> bool:
+    async def stop_cook(self) -> CommandResult:
         await self._send_command("cancel", {"addressee": "primaryCavity"})
-        return True
+        return CommandResult(CommandStatus.OK)

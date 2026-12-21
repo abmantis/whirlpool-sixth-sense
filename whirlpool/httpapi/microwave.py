@@ -14,6 +14,7 @@ from ..microwave import (
 from ..microwave import (
     Microwave as BaseMicrowave,
 )
+from ..types import CommandResult, CommandStatus
 from .appliance import Appliance
 from .oven import KitchenTimer
 
@@ -106,7 +107,7 @@ class Microwave(BaseMicrowave, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_LIGHT))
 
     @override
-    async def set_cavity_light(self, on: bool) -> bool:
+    async def set_cavity_light(self, on: bool) -> CommandResult:
         return await self.send_attributes({ATTR_LIGHT: self.bool_to_attr_value(on)})
 
     @override
@@ -139,12 +140,12 @@ class Microwave(BaseMicrowave, Appliance):
         recipe: Recipe,
         duration_seconds: int,
         power_level: int | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         LOGGER.error("Starting a cook cycle is not supported on the HTTP API")
-        return False
+        return CommandResult(CommandStatus.FAILED)
 
     @override
-    async def stop_cook(self) -> bool:
+    async def stop_cook(self) -> CommandResult:
         return await self.send_attributes(
             {ATTR_SET_OPERATIONS: ATTRVAL_OPERATION_CANCEL}
         )
@@ -197,27 +198,27 @@ class Microwave(BaseMicrowave, Appliance):
         return None
 
     @override
-    async def set_hood_light_level(self, level: HoodLightLevel) -> bool:
+    async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
         LOGGER.error("Hood light is not supported on the HTTP API")
-        return False
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_hood_light_color(self) -> HoodLightColor | None:
         return None
 
     @override
-    async def set_hood_light_color(self, color: HoodLightColor) -> bool:
+    async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult:
         LOGGER.error("Hood light color is not supported on the HTTP API")
-        return False
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_hood_fan_speed(self) -> HoodFanSpeed | None:
         return None
 
     @override
-    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> bool:
+    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
         LOGGER.error("Hood fan is not supported on the HTTP API")
-        return False
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_remote_start_enabled(self) -> bool | None:
@@ -228,7 +229,7 @@ class Microwave(BaseMicrowave, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_CONTROL_LOCK))
 
     @override
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)}
         )
@@ -238,16 +239,16 @@ class Microwave(BaseMicrowave, Appliance):
         return None
 
     @override
-    async def set_quiet_mode(self, on: bool) -> bool:
+    async def set_quiet_mode(self, on: bool) -> CommandResult:
         LOGGER.error("Quiet mode is not supported on the HTTP API")
-        return False
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_sabbath_mode(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_SABBATH_MODE))
 
     @override
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
         )
