@@ -1,10 +1,6 @@
 """Capabilities of HTTP API appliances, read from their data model (DDM).
 
-The official app loads each appliance's data model from the web api. For ovens,
-it describes per cavity the cycles the app offers, as a "SetCycle" tree whose
-leaves each have a "Name" and the "Attributes" they set, e.g.
-{"OvenUpperCavity_CycleSetCommonMode": ["CommonModeBake"]}. The data model's
-attribute list maps those names to raw values ("EnumValues").
+The official app loads each appliance's data model from the web API.
 """
 
 import asyncio
@@ -26,8 +22,11 @@ DATA_MODEL_DOWNLOAD_RETRIES = 3
 # holding up startup for long.
 DATA_MODEL_DOWNLOAD_TIMEOUT = 10
 
-CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
-ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
+OVEN_CAVITY_PREFIX_MAP = {
+    Cavity.Upper: "OvenUpperCavity",
+    Cavity.Lower: "OvenLowerCavity",
+}
+OVEN_ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 
 
 @dataclass(frozen=True)
@@ -83,7 +82,7 @@ async def download_data_models(
     return {}
 
 
-def _find_cycle_values(node: Any, attribute: str) -> set[str]:
+def _find_oven_cavity_cycle_values(node: Any, attribute: str) -> set[str]:
     """Collect the values the leaves of a SetCycle tree set on `attribute`."""
     values: set[str] = set()
     if not isinstance(node, dict):
@@ -95,29 +94,40 @@ def _find_cycle_values(node: Any, attribute: str) -> set[str]:
             values.update(str(v) for v in cycle_values)
         return values
     for child in node.values():
-        values |= _find_cycle_values(child, attribute)
+        values |= _find_oven_cavity_cycle_values(child, attribute)
     return values
 
 
 def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityProfile:
-    """Extract the oven-relevant capabilities from a data model."""
+    """Extract oven capabilities from a data model.
+
+    Each cavity's SetCycle tree lists the cycles the app offers. Each leaf
+    has a Name and the Attributes it sets, such as
+    {"OvenUpperCavity_CycleSetCommonMode": ["CommonModeBake"]}.
+    """
     enum_values: dict[str, dict[str, str]] = {}
-    for attribute in data_model.get("dataModel", {}).get("attributes", []):
+    model = data_model.get("dataModel") or {}
+    for attribute in model.get("attributes") or []:
+        if not isinstance(attribute, dict):
+            continue
         name = attribute.get("M2MAttributeName")
         values = attribute.get("EnumValues")
         if isinstance(name, str) and isinstance(values, dict):
             # EnumValues maps raw values to names, e.g. {"2": "CommonModeBake"}
             enum_values[name] = {v: k for k, v in values.items()}
 
-    capabilities = data_model.get("personality", {}).get("capability", [])
+    personality = data_model.get("personality") or {}
+    capabilities = personality.get("capability") or []
     cook_modes: dict[Cavity, frozenset[CookMode]] = {}
-    for cavity, prefix in CAVITY_PREFIX_MAP.items():
-        attribute = prefix + "_" + ATTR_POSTFIX_COOK_MODE
+    for cavity, prefix in OVEN_CAVITY_PREFIX_MAP.items():
+        attribute = prefix + "_" + OVEN_ATTR_POSTFIX_COOK_MODE
         names: set[str] = set()
         for capability in capabilities:
-            cavity_capability = capability.get("Capability", {}).get(prefix)
+            if not isinstance(capability, dict):
+                continue
+            cavity_capability = (capability.get("Capability") or {}).get(prefix)
             if isinstance(cavity_capability, dict):
-                names |= _find_cycle_values(
+                names |= _find_oven_cavity_cycle_values(
                     cavity_capability.get("SetCycle"), attribute
                 )
         if not names or attribute not in enum_values:

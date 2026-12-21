@@ -84,9 +84,41 @@ async def test_supported_cook_modes_unknown_when_download_fails(
         assert oven.get_supported_cook_modes(Cavity.Upper) is None
 
 
-def test_parse_oven_capability_profile_unknown_data_model():
+async def test_null_model_ids_keep_oven_profiles_separate(
+    appliances_manager: AppliancesManager, mocker
+) -> None:
+    http_manager = appliances_manager._http_appliances_manager
+    first, second = http_manager.ovens[:2]
+    with open(DATA_DIR / "oven_ddm_cooking_bio_std_meat_probe_indigo_v2.json") as f:
+        model = json.load(f)["SAIDOVEN1"]
+    model["_id"] = None
+    mocker.patch(
+        "whirlpool.httpapi.appliancesmanager.download_data_models",
+        return_value={first.said: model, second.said: {"_id": None}},
+    )
+
+    await http_manager._load_oven_capabilities()
+
+    assert first.get_supported_cook_modes(Cavity.Upper)
+    assert second.get_supported_cook_modes(Cavity.Upper) is None
+
+
+@pytest.mark.parametrize(
+    "data_model",
+    [
+        {"dataModel": {"attributes": []}},
+        {"dataModel": None},
+        {"dataModel": {"attributes": None}},
+        {"dataModel": {"attributes": [None]}},
+        {"personality": None},
+        {"personality": {"capability": None}},
+        {"personality": {"capability": [None]}},
+        {"personality": {"capability": [{"Capability": None}]}},
+    ],
+)
+def test_parse_oven_capability_profile_unknown_data_model(data_model: dict) -> None:
     """A data model without a cycle tree leaves the supported modes unknown."""
-    profile = parse_oven_capability_profile({"dataModel": {"attributes": []}})
+    profile = parse_oven_capability_profile(data_model)
     assert profile.cook_modes == {}
 
 

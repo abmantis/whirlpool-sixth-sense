@@ -235,13 +235,9 @@ class AppliancesManager:
         for said, oven in self._ovens.items():
             data_model = data_models.get(said)
             if data_model is None:
-                LOGGER.warning(
-                    "Could not load the data model of oven %s; its supported cook"
-                    " modes are unknown",
-                    said,
-                )
+                LOGGER.warning("Could not load the data model of oven %s", said)
                 continue
-            key = str(data_model.get("_id", said))
+            key = str(data_model.get("_id") or said)
             if key not in profiles:
                 profiles[key] = parse_oven_capability_profile(data_model)
             oven.capability_profile = profiles[key]
