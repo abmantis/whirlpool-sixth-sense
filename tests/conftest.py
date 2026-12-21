@@ -52,7 +52,7 @@ def auth_fixture(
 def http_api_mock(
     backend_selector: BackendSelector, aiointercept_mock: aiointercept
 ) -> aiointercept:
-    """Mock the HTTP API at the wire, serving the appliances in `tests/data`."""
+    """Mock the HTTP API at the wire, serving the appliances in `tests/data/httpapi`."""
     with open(DATA_DIR / "owned_appliances.json") as f:
         owned_appliance_data = json.load(f)
 
@@ -85,9 +85,9 @@ def http_api_mock(
     )
 
     with open(
-        DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
+        DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
     ) as f:
-        oven_data_model = json.load(f)["SAIDOVEN1"]
+        oven_data_model = json.load(f)
 
     def data_model_callback(url, **kwargs) -> CallbackResult:
         # Serve the same real oven data model for every test oven (their data

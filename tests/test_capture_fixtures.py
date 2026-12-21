@@ -157,8 +157,8 @@ async def test_capture_http_capability(
     )
     assert result == 0
 
-    fixture = DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
-    model = json.loads(fixture.read_text())[said]
+    fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    model = json.loads(fixture.read_text())
     path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
     assert json.loads(path.read_text()) == model
 
@@ -173,8 +173,8 @@ async def test_capture_preserves_existing_capability(
     caplog: pytest.LogCaptureFixture,
     conflict: bool,
 ) -> None:
-    fixture = DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
-    model = json.loads(fixture.read_text())["SAIDOVEN1"]
+    fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    model = json.loads(fixture.read_text())
     if conflict:
         model["dataModel"] = {}
     path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
