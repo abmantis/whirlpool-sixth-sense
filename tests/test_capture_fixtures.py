@@ -110,7 +110,8 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
         },
     }
 
-    capture_fixtures._capture_one(appliance, tmp_path, redact=True)
+    model = {"_id": "DDM_X", "_rev": "2-abc"}
+    capture_fixtures._capture_one(appliance, tmp_path, redact=True, data_model=model)
 
     suffix = capture_fixtures._fixture_suffix("MODEL123", said)
     appliance_data = json.loads(
@@ -121,6 +122,8 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
     )
 
     token = capture_fixtures._said_token(said)
+    capability = tmp_path / "httpapi" / "capability_DDM_X.json"
+    assert json.loads(capability.read_text()) == model
     assert appliance_data == {
         "SAID": token,
         "SERIAL": "REDACTED",
@@ -154,11 +157,45 @@ async def test_capture_http_capability(
     )
     assert result == 0
 
-    (path,) = (tmp_path / "httpapi").glob("capability_oven_*.json")
     fixture = DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
     model = json.loads(fixture.read_text())[said]
-    key = capture_fixtures._said_token(said) if redact else said
-    assert json.loads(path.read_text()) == {key: model}
+    path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
+    assert json.loads(path.read_text()) == model
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+async def test_capture_preserves_existing_capability(
+    tmp_path: Path,
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    auth: Auth,
+    client_session_fixture: aiohttp.ClientSession,
+    caplog: pytest.LogCaptureFixture,
+    conflict: bool,
+) -> None:
+    fixture = DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
+    model = json.loads(fixture.read_text())["SAIDOVEN1"]
+    if conflict:
+        model["dataModel"] = {}
+    path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
+    path.parent.mkdir()
+    original = json.dumps(model)
+    path.write_text(original)
+
+    args = argparse.Namespace(
+        list_only=False,
+        capture_all=False,
+        said="SAIDOVEN1",
+        output_dir=tmp_path,
+        redact=True,
+    )
+    result = await capture_fixtures._capture(
+        args, appliances_manager, client_session_fixture, backend_selector, auth
+    )
+
+    assert path.read_text() == original
+    assert result == (5 if conflict else 0)
+    assert ("Conflicting capability data" in caplog.text) == conflict
 
 
 @pytest.mark.asyncio
