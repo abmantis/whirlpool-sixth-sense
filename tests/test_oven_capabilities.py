@@ -89,7 +89,9 @@ async def test_null_model_ids_keep_oven_profiles_separate(
 ) -> None:
     http_manager = appliances_manager._http_appliances_manager
     first, second = http_manager.ovens[:2]
-    with open(DATA_DIR / "oven_ddm_cooking_bio_std_meat_probe_indigo_v2.json") as f:
+    with open(
+        DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
+    ) as f:
         model = json.load(f)["SAIDOVEN1"]
     model["_id"] = None
     mocker.patch(
@@ -124,7 +126,9 @@ def test_parse_oven_capability_profile_unknown_data_model(data_model: dict) -> N
 
 def test_parse_oven_capability_profile_no_known_cook_mode():
     """Cycles that map to no known CookMode leave the supported modes unknown."""
-    with open(DATA_DIR / "oven_ddm_cooking_bio_std_meat_probe_indigo_v2.json") as f:
+    with open(
+        DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
+    ) as f:
         data_model = json.load(f)["SAIDOVEN1"]
     set_cycle = data_model["personality"]["capability"][0]["Capability"][
         "OvenUpperCavity"

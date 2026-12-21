@@ -84,7 +84,9 @@ def http_api_mock(
         repeat=True,
     )
 
-    with open(DATA_DIR / "oven_ddm_cooking_bio_std_meat_probe_indigo_v2.json") as f:
+    with open(
+        DATA_DIR / "capability_ddm_cooking_bio_std_meat_probe_indigo_v2.json"
+    ) as f:
         oven_data_model = json.load(f)["SAIDOVEN1"]
 
     def data_model_callback(url, **kwargs) -> CallbackResult:
