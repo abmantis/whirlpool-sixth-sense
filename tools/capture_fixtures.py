@@ -41,6 +41,7 @@ OUTPUT FILES
 
         httpapi/appliance_{type}_{model}-{hash}.json - appliance list record
         httpapi/data_{type}_{model}-{hash}.json      - appliance data
+        httpapi/capability_{type}_{model}-{hash}.json - data model, if available
         awsiot/thing_{type}_{model}-{hash}.json      - IoT thing record
         awsiot/state_{type}_{model}-{hash}_full.json - full MQTT state snapshot
 
@@ -90,6 +91,7 @@ from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi.appliance import Appliance as HttpAppliance
+from whirlpool.httpapi.capabilities import download_data_models
 from whirlpool.types import Brand, Region
 
 LOGGER = logging.getLogger("capture_fixtures")
@@ -178,6 +180,14 @@ def _redact(obj: Any, said: str) -> Any:
     token = _said_token(said)
 
     def _redact_key_value(key: str, value: Any) -> Any:
+        # Data models use _id for the shared model key instead of the SAID.
+        if (
+            key == "_id"
+            and isinstance(value, str)
+            and value != said
+            and value.startswith("DDM_")
+        ):
+            return value
         replacement = (
             token
             if key in _SAID_KEYS
@@ -271,12 +281,18 @@ async def _amain(args: argparse.Namespace) -> int:
             return 1
 
         try:
-            return _capture(args, manager)
+            return await _capture(args, manager, session, backend, auth)
         finally:
             await manager.disconnect()
 
 
-def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
+async def _capture(
+    args: argparse.Namespace,
+    manager: AppliancesManager,
+    session: aiohttp.ClientSession,
+    backend: BackendSelector,
+    auth: Auth,
+) -> int:
     """List or capture the appliances discovered by the manager."""
     all_appliances = [
         *manager.aircons,
@@ -318,10 +334,21 @@ def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
             )
             return 4
 
+    http_saids = [app.said for app in targets if isinstance(app, HttpAppliance)]
+    data_models = (
+        await download_data_models(session, backend, auth, http_saids)
+        if http_saids
+        else {}
+    )
     capture_failures = 0
     for appliance in targets:
         try:
-            _capture_one(appliance, args.output_dir, redact=args.redact)
+            _capture_one(
+                appliance,
+                args.output_dir,
+                redact=args.redact,
+                data_model=data_models.get(appliance.said),
+            )
         except Exception:
             capture_failures += 1
             LOGGER.exception("Failed to capture fixtures for %s", appliance.said)
@@ -332,7 +359,13 @@ def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
     return 0
 
 
-def _capture_one(appliance: Any, output_dir: Path, *, redact: bool) -> None:
+def _capture_one(
+    appliance: Any,
+    output_dir: Path,
+    *,
+    redact: bool,
+    data_model: dict[str, Any] | None = None,
+) -> None:
     """Write the backend's fixture files for a single appliance."""
     backend_name = _backend_name(appliance)
     tag = _appliance_tag(appliance)
@@ -352,6 +385,11 @@ def _capture_one(appliance: Any, output_dir: Path, *, redact: bool) -> None:
             f"appliance_{tag}_{suffix}.json": raw_info,
             f"data_{tag}_{suffix}.json": raw_data,
         }
+        if data_model is None:
+            LOGGER.warning("No data model available for %s", appliance.said)
+        else:
+            said = _said_token(appliance.said) if redact else appliance.said
+            files[f"capability_{tag}_{suffix}.json"] = {said: data_model}
     else:
         files = {
             f"thing_{tag}_{suffix}.json": raw_info,
