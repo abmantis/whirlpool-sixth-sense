@@ -1,15 +1,19 @@
 import argparse
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import aiohttp
 import pytest
 
 from tools import capture_fixtures
+from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi.appliance import Appliance as HttpAppliance
 from whirlpool.types import ApplianceInfo
+
+from . import DATA_DIR
 
 
 def _make_appliance(
@@ -106,7 +110,8 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
         },
     }
 
-    capture_fixtures._capture_one(appliance, tmp_path, redact=True)
+    model = {"_id": "DDM_X", "_rev": "2-abc"}
+    capture_fixtures._capture_one(appliance, tmp_path, redact=True, data_model=model)
 
     suffix = capture_fixtures._fixture_suffix("MODEL123", said)
     appliance_data = json.loads(
@@ -117,6 +122,8 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
     )
 
     token = capture_fixtures._said_token(said)
+    capability = tmp_path / "httpapi" / "capability_DDM_X.json"
+    assert json.loads(capability.read_text()) == model
     assert appliance_data == {
         "SAID": token,
         "SERIAL": "REDACTED",
@@ -126,6 +133,69 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
     assert data["applianceId"] == token
     assert data["attributes"]["MAC_Address"]["value"] == "REDACTED"
     assert data["attributes"]["Online"]["value"] == "1"
+
+
+@pytest.mark.parametrize("redact", [True, False])
+async def test_capture_http_capability(
+    tmp_path: Path,
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    auth: Auth,
+    client_session_fixture: aiohttp.ClientSession,
+    redact: bool,
+) -> None:
+    said = "SAIDOVEN1"
+    args = argparse.Namespace(
+        list_only=False,
+        capture_all=False,
+        said=said,
+        output_dir=tmp_path,
+        redact=redact,
+    )
+    result = await capture_fixtures._capture(
+        args, appliances_manager, client_session_fixture, backend_selector, auth
+    )
+    assert result == 0
+
+    fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    model = json.loads(fixture.read_text())
+    path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
+    assert json.loads(path.read_text()) == model
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+async def test_capture_preserves_existing_capability(
+    tmp_path: Path,
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    auth: Auth,
+    client_session_fixture: aiohttp.ClientSession,
+    caplog: pytest.LogCaptureFixture,
+    conflict: bool,
+) -> None:
+    fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    model = json.loads(fixture.read_text())
+    if conflict:
+        model["dataModel"] = {}
+    path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
+    path.parent.mkdir()
+    original = json.dumps(model)
+    path.write_text(original)
+
+    args = argparse.Namespace(
+        list_only=False,
+        capture_all=False,
+        said="SAIDOVEN1",
+        output_dir=tmp_path,
+        redact=True,
+    )
+    result = await capture_fixtures._capture(
+        args, appliances_manager, client_session_fixture, backend_selector, auth
+    )
+
+    assert path.read_text() == original
+    assert result == (5 if conflict else 0)
+    assert ("Conflicting capability data" in caplog.text) == conflict
 
 
 @pytest.mark.asyncio

@@ -63,18 +63,18 @@ class EventSocket:
             await self._send_msg(ws, msg)
 
     async def _send_msg(self, websocket: aiohttp.ClientWebSocketResponse, msg):
-        LOGGER.debug(f"> {msg}")
+        LOGGER.debug("> %s", msg)
         await websocket.send_str(msg + MSG_TERMINATION)
 
     async def _recv_msg(self, websocket: aiohttp.ClientWebSocketResponse):
         msg = await websocket.receive()
-        LOGGER.debug(f"< {msg}")
+        LOGGER.debug("< %s", msg)
         return msg
 
     async def _run(self):
         while self._running:
             try:
-                LOGGER.debug(f"Connecting to {self._url}")
+                LOGGER.debug("Connecting to %s", self._url)
                 async with self._session.ws_connect(
                     self._url,
                     timeout=aiohttp.ClientWSTimeout(ws_receive=60, ws_close=60),  # type: ignore # ClientWSTimeout uses attr.s which pyright does not support
@@ -105,7 +105,7 @@ class EventSocket:
                             aiohttp.WSMsgType.CLOSED,
                         ]:
                             LOGGER.info(
-                                f"Stopping receiving. Message type: {str(msg.type)}"
+                                "Stopping receiving. Message type: %s", msg.type
                             )
 
                             if (
@@ -148,9 +148,7 @@ class EventSocket:
                             continue
 
                         if msg.type != aiohttp.WSMsgType.TEXT:
-                            LOGGER.error(
-                                f"Socket message type is invalid: {str(msg.type)}"
-                            )
+                            LOGGER.error("Socket message type is invalid: %s", msg.type)
                             continue
 
                         match = DATA_MSG_MATCHER.findall(msg.data)
@@ -158,7 +156,7 @@ class EventSocket:
                             continue
                         self._msg_listener("{" + match[0] + "}")
             except (aiohttp.ClientError, TimeoutError, gaierror) as ex:
-                LOGGER.error(f"Websocket could not connect: {ex}")
+                LOGGER.error("Websocket could not connect: %s", ex)
 
             self._websocket = None
 
@@ -167,15 +165,15 @@ class EventSocket:
                 if self._reconnect_tries < 0:
                     self._reconnect_tries = 0
                     LOGGER.info(
-                        f"Waiting to reconnect long delay {RECONNECT_LONG_DELAY}"
-                        " seconds"
+                        "Waiting to reconnect long delay %s seconds",
+                        RECONNECT_LONG_DELAY,
                     )
 
                     # Give server some time to come back up.
                     await asyncio.sleep(RECONNECT_LONG_DELAY)
 
                 LOGGER.info(
-                    f"Waiting to reconnect short delay {RECONNECT_SHORT_DELAY} seconds"
+                    "Waiting to reconnect short delay %s seconds", RECONNECT_SHORT_DELAY
                 )
                 await asyncio.sleep(RECONNECT_SHORT_DELAY)
 

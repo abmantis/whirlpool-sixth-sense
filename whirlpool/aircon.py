@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .types import CommandResult
 
 
 class Mode(Enum):
@@ -33,7 +34,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_power_on(self, on: bool) -> bool:
+    async def set_power_on(self, on: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -41,7 +42,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_temp(self, temp: float) -> bool:
+    async def set_temp(self, temp: float) -> CommandResult:
         pass
 
     @abstractmethod
@@ -49,7 +50,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_humidity(self, temp: int) -> bool:
+    async def set_humidity(self, temp: int) -> CommandResult:
         pass
 
     @abstractmethod
@@ -61,7 +62,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_mode(self, mode: Mode) -> bool:
+    async def set_mode(self, mode: Mode) -> CommandResult:
         pass
 
     @abstractmethod
@@ -69,7 +70,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_fanspeed(self, speed: FanSpeed) -> bool:
+    async def set_fanspeed(self, speed: FanSpeed) -> CommandResult:
         pass
 
     @abstractmethod
@@ -77,7 +78,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_h_louver_swing(self, swing: bool) -> bool:
+    async def set_h_louver_swing(self, swing: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -85,7 +86,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_turbo_mode(self, turbo: bool) -> bool:
+    async def set_turbo_mode(self, turbo: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -93,7 +94,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_eco_mode(self, eco: bool) -> bool:
+    async def set_eco_mode(self, eco: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -101,7 +102,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_quiet_mode(self, quiet: bool) -> bool:
+    async def set_quiet_mode(self, quiet: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -109,5 +110,5 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_display_on(self, on: bool) -> bool:
+    async def set_display_on(self, on: bool) -> CommandResult:
         pass

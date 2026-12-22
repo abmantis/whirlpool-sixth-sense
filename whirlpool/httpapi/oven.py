@@ -15,7 +15,9 @@ from ..oven import (
 from ..oven import (
     Oven as BaseOven,
 )
+from ..types import CommandResult
 from .appliance import Appliance
+from .capabilities import OvenCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +34,7 @@ ATTR_POSTFIX_STATUS_STATE = "OpStatusState"
 ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
 ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP = "CycleSetMeatProbeTargetTemp"
+ATTR_POSTFIX_PREHEAT = "CycleSetPreheatOn"
 ATTR_POSTFIX_SET_OPERATION = "OpSetOperations"
 ATTR_POSTFIX_ODOMETER = "CycleStatusOdometer"
 
@@ -46,24 +49,50 @@ ATTRVAL_CAVITY_OPERATION_MODIFY = "4"
 ATTRVAL_CAVITY_OPERATION_PAUSE = "5"
 
 ATTRVAL_COOK_MODE_STANDBY = "0"
+ATTRVAL_COOK_MODE_FAST_PREHEAT = "1"
 ATTRVAL_COOK_MODE_BAKE = "2"
+ATTRVAL_COOK_MODE_SABBATH_BAKE = "5"
 ATTRVAL_COOK_MODE_CONVECT_BAKE = "6"
 ATTRVAL_COOK_MODE_BROIL = "8"
 ATTRVAL_COOK_MODE_CONVECT_BROIL = "9"
+ATTRVAL_COOK_MODE_TRUE_CONVECT = "14"
 ATTRVAL_COOK_MODE_CONVECT_ROAST = "16"
+ATTRVAL_COOK_MODE_FROZEN_BAKE = "18"
+ATTRVAL_COOK_MODE_FROZEN_CUSTOM = "19"
+ATTRVAL_COOK_MODE_CONVENIENCE_FOOD = "20"
+ATTRVAL_COOK_MODE_MULTI_RACK = "21"
+ATTRVAL_COOK_MODE_SLOW_COOK = "22"
+ATTRVAL_COOK_MODE_BREAD_PROOF = "23"
 ATTRVAL_COOK_MODE_KEEP_WARM = "24"
+ATTRVAL_COOK_MODE_ECO_FORCED_AIR = "25"
+ATTRVAL_COOK_MODE_DEFROST = "26"
+ATTRVAL_COOK_MODE_EXTRA_BROWNING = "27"
+ATTRVAL_COOK_MODE_CLEAN_OVEN = "30"
 ATTRVAL_COOK_MODE_AIR_FRY = "41"
 
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
 COOK_MODE_MAP = {
     CookMode.Standby: ATTRVAL_COOK_MODE_STANDBY,
+    CookMode.FastPreheat: ATTRVAL_COOK_MODE_FAST_PREHEAT,
     CookMode.Bake: ATTRVAL_COOK_MODE_BAKE,
+    CookMode.SabbathBake: ATTRVAL_COOK_MODE_SABBATH_BAKE,
     CookMode.ConvectBake: ATTRVAL_COOK_MODE_CONVECT_BAKE,
     CookMode.Broil: ATTRVAL_COOK_MODE_BROIL,
     CookMode.ConvectBroil: ATTRVAL_COOK_MODE_CONVECT_BROIL,
+    CookMode.TrueConvect: ATTRVAL_COOK_MODE_TRUE_CONVECT,
     CookMode.ConvectRoast: ATTRVAL_COOK_MODE_CONVECT_ROAST,
+    CookMode.FrozenBake: ATTRVAL_COOK_MODE_FROZEN_BAKE,
+    CookMode.FrozenCustom: ATTRVAL_COOK_MODE_FROZEN_CUSTOM,
+    CookMode.ConvenienceFood: ATTRVAL_COOK_MODE_CONVENIENCE_FOOD,
+    CookMode.MultiRack: ATTRVAL_COOK_MODE_MULTI_RACK,
+    CookMode.SlowCook: ATTRVAL_COOK_MODE_SLOW_COOK,
+    CookMode.BreadProof: ATTRVAL_COOK_MODE_BREAD_PROOF,
     CookMode.KeepWarm: ATTRVAL_COOK_MODE_KEEP_WARM,
+    CookMode.EcoForcedAir: ATTRVAL_COOK_MODE_ECO_FORCED_AIR,
+    CookMode.Defrost: ATTRVAL_COOK_MODE_DEFROST,
+    CookMode.ExtraBrowning: ATTRVAL_COOK_MODE_EXTRA_BROWNING,
+    CookMode.CleanOven: ATTRVAL_COOK_MODE_CLEAN_OVEN,
     CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
 }
 
@@ -128,14 +157,14 @@ class KitchenTimer(BaseKitchenTimer):
         for k, v in KITCHEN_TIMER_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown kitchen timer state: " + str(state_raw))
+        LOGGER.error("Unknown kitchen timer state: %s", state_raw)
         return None
 
     async def set_timer(
         self,
         timer_time: int,
         operation: KitchenTimerOperations = KitchenTimerOperations.Start,
-    ) -> bool:
+    ) -> CommandResult:
         return await self._appliance.send_attributes(
             {
                 self._attr_prefix + ATTR_POSTFIX_KITCHEN_TIMER_SET_TIME: str(
@@ -148,7 +177,7 @@ class KitchenTimer(BaseKitchenTimer):
             }
         )
 
-    async def cancel_timer(self) -> bool:
+    async def cancel_timer(self) -> CommandResult:
         return await self._appliance.send_attributes(
             {
                 self._attr_prefix
@@ -159,7 +188,16 @@ class KitchenTimer(BaseKitchenTimer):
         )
 
 
-class Oven(BaseOven, Appliance):
+class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
+    @override
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        if self.capability_profile is None:
+            return None
+        modes = self.capability_profile.cook_modes.get(cavity)
+        return None if modes is None else set(modes)
+
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
         return self.attr_value_to_bool(
@@ -182,7 +220,7 @@ class Oven(BaseOven, Appliance):
         return int(brightness) if brightness is not None else None
 
     @override
-    async def set_display_brightness_percent(self, pct: int) -> bool:
+    async def set_display_brightness_percent(self, pct: int) -> CommandResult:
         return await self.send_attributes({ATTR_DISPLAY_BRIGHTNESS: str(pct)})
 
     @override
@@ -197,7 +235,7 @@ class Oven(BaseOven, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_CONTROL_LOCK))
 
     @override
-    async def set_control_locked(self, on: bool) -> bool:
+    async def set_control_locked(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_CONTROL_LOCK: self.bool_to_attr_value(on)}
         )
@@ -211,7 +249,7 @@ class Oven(BaseOven, Appliance):
         )
 
     @override
-    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
+    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
         return await self.send_attributes(
             {
                 CAVITY_PREFIX_MAP[cavity]
@@ -245,6 +283,12 @@ class Oven(BaseOven, Appliance):
         return reported_temp / 10
 
     @override
+    def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_PREHEAT)
+        )
+
+    @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
         state_raw = self._get_attribute(
             CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_STATUS_STATE
@@ -256,7 +300,7 @@ class Oven(BaseOven, Appliance):
         for k, v in CAVITY_STATE_MAP.items():
             if v == state_raw:
                 return k
-        LOGGER.error("Unknown cavity state: " + str(state_raw))
+        LOGGER.error("Unknown cavity state: %s", state_raw)
         return None
 
     @override
@@ -288,7 +332,7 @@ class Oven(BaseOven, Appliance):
         for k, v in COOK_MODE_MAP.items():
             if v == cook_mode_raw:
                 return k
-        LOGGER.error("Unknown cook mode: " + str(cook_mode_raw))
+        LOGGER.error("Unknown cook mode: %s", cook_mode_raw)
         return None
 
     @override
@@ -301,15 +345,21 @@ class Oven(BaseOven, Appliance):
         meat_probe_target_temp: float | None = None,
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
-    ) -> bool:
+        preheat: bool | None = None,
+    ) -> CommandResult:
         cavity_prefix = CAVITY_PREFIX_MAP[cavity] + "_"
         attrs: dict[str, str] = {
             cavity_prefix + ATTR_POSTFIX_COOK_MODE: COOK_MODE_MAP[mode],
             cavity_prefix + ATTR_POSTFIX_TARGET_TEMP: str(round(target_temp * 10)),
-            cavity_prefix + ATTR_POSTFIX_SET_OPERATION: COOK_OPERATION_MAP[
-                operation_type
-            ],
         }
+        if preheat is not None:
+            # Must come before the operation: the oven ignores it otherwise
+            attrs[cavity_prefix + ATTR_POSTFIX_PREHEAT] = self.bool_to_attr_value(
+                preheat
+            )
+        attrs[cavity_prefix + ATTR_POSTFIX_SET_OPERATION] = COOK_OPERATION_MAP[
+            operation_type
+        ]
         if meat_probe_target_temp is not None:
             attrs[cavity_prefix + ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP] = str(
                 round(meat_probe_target_temp * 10)
@@ -318,7 +368,7 @@ class Oven(BaseOven, Appliance):
         return await self.send_attributes(attrs)
 
     @override
-    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
+    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
         return await self.send_attributes(
             {
                 CAVITY_PREFIX_MAP[cavity]
@@ -332,7 +382,7 @@ class Oven(BaseOven, Appliance):
         return self.attr_value_to_bool(self._get_attribute(ATTR_SABBATH_MODE))
 
     @override
-    async def set_sabbath_mode(self, on: bool) -> bool:
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
         return await self.send_attributes(
             {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
         )

@@ -8,11 +8,20 @@ import aiohttp
 from ..appliance import Appliance as BaseAppliance
 from ..auth import Auth
 from ..backendselector import BackendSelector
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult, CommandStatus
+from .capabilities import CapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
 REQUEST_RETRY_COUNT = 3
+
+# Status of the backend's reply to a command. It answers HTTP 200 also when
+# the appliance refuses the command or does not answer.
+_COMMAND_STATUSES = {
+    "00": CommandStatus.OK,  # "Command executed successfully"
+    "02": CommandStatus.REFUSED,  # "Negative acknowlegment received"
+    "-1": CommandStatus.TIMEOUT,  # "Command execution time-out. ..."
+}
 
 ATTR_ONLINE = "Online"
 
@@ -20,7 +29,7 @@ SETVAL_VALUE_OFF = "0"
 SETVAL_VALUE_ON = "1"
 
 
-class Appliance(BaseAppliance):
+class Appliance[Profile: CapabilityProfile = Any](BaseAppliance):
     """Whirlpool appliance class"""
 
     def __init__(
@@ -29,8 +38,10 @@ class Appliance(BaseAppliance):
         auth: Auth,
         session: aiohttp.ClientSession,
         appliance_info: ApplianceInfo,
-    ):
+        capability_profile: Profile | None = None,
+    ) -> None:
         super().__init__(appliance_info)
+        self.capability_profile = capability_profile
         self._backend_selector = backend_selector
         self._auth = auth
         self._session = session
@@ -66,13 +77,13 @@ class Appliance(BaseAppliance):
                         LOGGER.error("Fetching data failed (%s)", r.status)
         return False
 
-    async def send_attributes(self, attributes: dict[str, str]) -> bool:
+    async def send_attributes(self, attributes: dict[str, str]) -> CommandResult:
         """Send attributes to appliance api"""
         if not self._session:
             LOGGER.error("Session not started")
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
-        LOGGER.info(f"Sending attributes: {attributes}")
+        LOGGER.info("Sending attributes: %s", attributes)
 
         cmd_data = {
             "body": attributes,
@@ -85,14 +96,34 @@ class Appliance(BaseAppliance):
                     json=cmd_data,
                     headers=self._auth.create_headers(),
                 ) as r:
-                    LOGGER.debug(f"Reply: {await r.text()}")
+                    reply = await r.text()
+                    LOGGER.debug("Reply: %s", reply)
                     if r.status == 200:
-                        return True
+                        return self._command_result(attributes, reply)
                     elif r.status == 401:
                         await self._auth.do_auth()
                         continue
-                    LOGGER.error(f"Sending attributes failed ({r.status})")
-        return False
+                    LOGGER.error("Sending attributes failed (%s)", r.status)
+        return CommandResult(CommandStatus.FAILED)
+
+    def _command_result(self, attributes: dict[str, str], reply: str) -> CommandResult:
+        """The command's outcome, from the backend's reply.
+
+        A reply without a status is taken as accepted, as before.
+        """
+        status = _parse_reply_status(reply)
+        if status is None:
+            return CommandResult(CommandStatus.OK)
+        result = CommandResult(_COMMAND_STATUSES.get(status, CommandStatus.UNKNOWN))
+        if not result:
+            LOGGER.warning(
+                "%s did not run attributes %s: %s (status %s)",
+                self.said,
+                attributes,
+                result.status.value,
+                status,
+            )
+        return result
 
     @override
     def get_online(self) -> bool | None:
@@ -113,7 +144,7 @@ class Appliance(BaseAppliance):
             callback()
 
     def _set_attribute(self, attribute: str, value: str, timestamp: int):
-        LOGGER.debug(f"Updating attribute {attribute} with {value} ({timestamp})")
+        LOGGER.debug("Updating attribute %s with %s (%s)", attribute, value, timestamp)
         self._data_dict["attributes"][attribute]["value"] = value
         self._data_dict["attributes"][attribute]["updateTime"] = timestamp
 
@@ -142,3 +173,16 @@ class Appliance(BaseAppliance):
     def attr_value_to_bool(self, val: str | None) -> bool | None:
         """Convert attribute value to bool"""
         return None if val is None else val == SETVAL_VALUE_ON
+
+
+def _parse_reply_status(reply: str) -> str | None:
+    """The status in the backend's reply to a command, if it has one."""
+    if not reply:
+        return None
+    try:
+        parsed = json.loads(reply)
+    except ValueError:
+        return None
+    if not isinstance(parsed, dict) or "status" not in parsed:
+        return None
+    return str(parsed["status"])

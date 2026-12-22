@@ -4,6 +4,7 @@ from typing import override
 from ..washer import MachineState
 from ..washer import Washer as BaseWasher
 from .appliance import Appliance
+from .capabilities import WasherCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -62,7 +63,7 @@ MACHINE_STATE_MAP = {
 }
 
 
-class Washer(BaseWasher, Appliance):
+class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
     @override
     def get_machine_state(self) -> MachineState | None:
         state_raw = self._get_attribute(ATTR_CYCLE_STATUS_MACHINE_STATE)

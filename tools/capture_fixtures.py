@@ -22,7 +22,7 @@ OPTIONS
                         (one of --said or --all is required unless --list)
     --list              List all discovered appliances and exit
     --output-dir DIR    Base directory for output files
-                        (default: tools/capture_fixtures_data/)
+                        (default: tests/data/)
     --no-redact         Keep SAID, serial, wifi MAC, and user IDs in the
                         dumped JSON. By default they are scrubbed, and
                         SAID values are replaced with the same short hash
@@ -33,7 +33,7 @@ OPTIONS
 
 OUTPUT FILES
     Each backend's files go in its own subdirectory of the output
-    directory. Filenames embed the appliance type, the device model
+    directory. Device-specific filenames embed the appliance type, the model
     number, and a short hash of the SAID. This lets multiple appliances —
     even two of the same model — be captured into the same directory
     without overwriting each other, while keeping the filename safe to
@@ -41,10 +41,13 @@ OUTPUT FILES
 
         httpapi/appliance_{type}_{model}-{hash}.json - appliance list record
         httpapi/data_{type}_{model}-{hash}.json      - appliance data
+        httpapi/capability_{id}.json                 - data model, if available
         awsiot/thing_{type}_{model}-{hash}.json      - IoT thing record
         awsiot/state_{type}_{model}-{hash}_full.json - full MQTT state snapshot
 
     If the model number is unavailable, only the hash is used.
+    Existing capability files are left untouched. Different content for the
+    same ID is reported as a capture error.
 
 EXAMPLES
     # List all appliances on a KitchenAid US account:
@@ -83,6 +86,7 @@ import logging
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import aiohttp
 
@@ -90,11 +94,12 @@ from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi.appliance import Appliance as HttpAppliance
+from whirlpool.httpapi.capabilities import download_data_models
 from whirlpool.types import Brand, Region
 
 LOGGER = logging.getLogger("capture_fixtures")
 
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "capture_fixtures_data"
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "tests" / "data"
 
 _HTTPAPI = "httpapi"
 _AWSIOT = "awsiot"
@@ -178,6 +183,14 @@ def _redact(obj: Any, said: str) -> Any:
     token = _said_token(said)
 
     def _redact_key_value(key: str, value: Any) -> Any:
+        # Data models use _id for the shared model key instead of the SAID.
+        if (
+            key == "_id"
+            and isinstance(value, str)
+            and value != said
+            and value.startswith("DDM_")
+        ):
+            return value
         replacement = (
             token
             if key in _SAID_KEYS
@@ -271,12 +284,18 @@ async def _amain(args: argparse.Namespace) -> int:
             return 1
 
         try:
-            return _capture(args, manager)
+            return await _capture(args, manager, session, backend, auth)
         finally:
             await manager.disconnect()
 
 
-def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
+async def _capture(
+    args: argparse.Namespace,
+    manager: AppliancesManager,
+    session: aiohttp.ClientSession,
+    backend: BackendSelector,
+    auth: Auth,
+) -> int:
     """List or capture the appliances discovered by the manager."""
     all_appliances = [
         *manager.aircons,
@@ -318,10 +337,21 @@ def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
             )
             return 4
 
+    http_saids = [app.said for app in targets if isinstance(app, HttpAppliance)]
+    data_models = (
+        await download_data_models(session, backend, auth, http_saids)
+        if http_saids
+        else {}
+    )
     capture_failures = 0
     for appliance in targets:
         try:
-            _capture_one(appliance, args.output_dir, redact=args.redact)
+            _capture_one(
+                appliance,
+                args.output_dir,
+                redact=args.redact,
+                data_model=data_models.get(appliance.said),
+            )
         except Exception:
             capture_failures += 1
             LOGGER.exception("Failed to capture fixtures for %s", appliance.said)
@@ -332,7 +362,13 @@ def _capture(args: argparse.Namespace, manager: AppliancesManager) -> int:
     return 0
 
 
-def _capture_one(appliance: Any, output_dir: Path, *, redact: bool) -> None:
+def _capture_one(
+    appliance: Any,
+    output_dir: Path,
+    *,
+    redact: bool,
+    data_model: dict[str, Any] | None = None,
+) -> None:
     """Write the backend's fixture files for a single appliance."""
     backend_name = _backend_name(appliance)
     tag = _appliance_tag(appliance)
@@ -352,6 +388,11 @@ def _capture_one(appliance: Any, output_dir: Path, *, redact: bool) -> None:
             f"appliance_{tag}_{suffix}.json": raw_info,
             f"data_{tag}_{suffix}.json": raw_data,
         }
+        if not data_model or not data_model.get("_id"):
+            LOGGER.warning("No data model available for %s", appliance.said)
+        else:
+            model_id = quote(data_model["_id"], safe="")
+            files[f"capability_{model_id}.json"] = data_model
     else:
         files = {
             f"thing_{tag}_{suffix}.json": raw_info,
@@ -362,11 +403,14 @@ def _capture_one(appliance: Any, output_dir: Path, *, redact: bool) -> None:
     backend_dir.mkdir(parents=True, exist_ok=True)
     for filename, data in files.items():
         path = backend_dir / filename
-        path.write_text(
-            json.dumps(_redact(data, appliance.said) if redact else data, indent=2)
-            + "\n",
-            encoding="utf-8",
-        )
+        payload = _redact(data, appliance.said) if redact else data
+        if filename.startswith("capability_") and path.exists():
+            existing = json.loads(path.read_text(encoding="utf-8"))
+            if existing != payload:
+                raise ValueError(f"Conflicting capability data in {path}")
+            LOGGER.info("Skipping identical capability file %s", path)
+            continue
+        path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         LOGGER.info("Wrote %s", path)
 
 
