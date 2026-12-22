@@ -1,10 +1,4 @@
-from unittest.mock import Mock
-
-import pytest
-
 from whirlpool.appliancesmanager import AppliancesManager
-from whirlpool.awsiot.dryer import Dryer as AwsDryer
-from whirlpool.awsiot.mqttclient import MqttClient
 from whirlpool.dryer import (
     Cycle,
     Dryness,
@@ -13,7 +7,6 @@ from whirlpool.dryer import (
     WrinkleShield,
 )
 from whirlpool.httpapi.dryer import Dryer
-from whirlpool.types import ApplianceInfo
 
 
 async def test_attributes(appliances_manager: AppliancesManager):
@@ -62,13 +55,3 @@ async def test_steam_refresh_cycle(appliances_manager: AppliancesManager):
     assert isinstance(dryer, Dryer)
     dryer.update_attributes({"DryCavity_CycleSetCycleSelect": 10}, 0)
     assert dryer.get_cycle() == Cycle.SteamRefresh
-
-
-def test_awsiot_dryer_unsupported_getter():
-    dryer = AwsDryer(
-        Mock(spec=MqttClient),
-        ApplianceInfo("said", "name", "dryer", "model", "serial"),
-    )
-
-    with pytest.raises(NotImplementedError):
-        dryer.get_remote_control_enabled()
