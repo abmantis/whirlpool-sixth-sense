@@ -6,9 +6,8 @@ from aiointercept import aiointercept
 
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.backendselector import BackendSelector
+from whirlpool.cycle import Cycle, CycleParameter, cycle_attributes
 from whirlpool.httpapi.capabilities import (
-    Cycle,
-    CycleParameter,
     parse_cycles,
     parse_microwave_capability_profile,
     parse_oven_capability_profile,
@@ -215,3 +214,104 @@ async def test_microwave_gets_its_cycles(
     assert isinstance(mwo, Microwave)
     assert mwo.capability_profile is not None
     assert "modeEMEAMWOMicrowave" in _by_name(mwo.capability_profile.cycles)
+
+
+def _mwo_cycle(name: str) -> Cycle:
+    profile = parse_microwave_capability_profile(_load(MIDI_DATA_MODEL))
+    return _by_name(profile.cycles)[name]
+
+
+def _oven_cycle(name: str) -> Cycle:
+    profile = parse_oven_capability_profile(_load(OVEN_DATA_MODEL))
+    return _by_name(profile.cycles[Cavity.Upper])[name]
+
+
+def test_cycle_attributes() -> None:
+    assert cycle_attributes(
+        _mwo_cycle("modeEMEAMWOMicrowave"),
+        "Mwo_",
+        duration_seconds=90,
+        power_watts=800,
+    ) == {
+        "Mwo_ModeSetCook": "1",
+        "Mwo_TimeSetCookTimeSet": "90",
+        "Mwo_CycleSetCookPowerWatts": "800",
+    }
+    # Required values left out take the default; the grill level is fixed
+    assert cycle_attributes(_mwo_cycle("modeEMEAMWOGrillMW"), "Mwo_") == {
+        "Mwo_ModeSetBroilAndGrill": "4",
+        "Mwo_CycleSetBroilLevel": "5",
+        "Mwo_TimeSetCookTimeSet": "60",
+        "Mwo_CycleSetCookPowerWatts": "350",
+    }
+    assert cycle_attributes(
+        _mwo_cycle("modeEMEAMWOForcedAir"),
+        "Mwo_",
+        target_temp=180,
+        preheat=False,
+        delay_seconds=600,
+    ) == {
+        "Mwo_ModeSetRegularConvectBake": "1",
+        "Mwo_CycleSetTargetTemp": "1800",
+        "Mwo_CycleSetPreheatOn": "0",
+        "Mwo_TimeSetDelayTime": "600",
+    }
+    # A grill level by name, and the fixed one given again
+    assert cycle_attributes(
+        _oven_cycle("modeEMEABIOGrill"),
+        "OvenUpperCavity_",
+        broil_level="BroilLevelMedium",
+        duration_seconds=1200,
+    ) == {
+        "OvenUpperCavity_CycleSetCommonMode": "8",
+        "OvenUpperCavity_CycleSetBroilLevel": "3",
+        "OvenUpperCavity_TimeSetCookTimeSet": "1200",
+    }
+    assert cycle_attributes(
+        _mwo_cycle("modeEMEAMWOGrill"), "Mwo_", broil_level="5"
+    ) == {"Mwo_ModeSetBroilAndGrill": "1", "Mwo_CycleSetBroilLevel": "5"}
+    assert cycle_attributes(
+        _oven_cycle("modeEMEABIOFROZENBAKEPizzafrozen"), "OvenUpperCavity_"
+    ) == {"OvenUpperCavity_CycleSetFrozenBakeFood": "5"}
+
+
+@pytest.mark.parametrize(
+    ["cycle", "prefix", "kwargs", "message"],
+    [
+        ("modeEMEAMWOMicrowave", "Mwo_", {"power_watts": 700}, "one of"),
+        ("modeEMEAMWOMicrowave", "Mwo_", {"duration_seconds": 1}, "at least"),
+        ("modeEMEAMWOMicrowave", "Mwo_", {"target_temp": 100}, "does not take"),
+        ("modeEMEAMWOForcedAir", "Mwo_", {"target_temp": 182}, "steps of"),
+        ("modeEMEAMWOForcedAir", "Mwo_", {"target_temp": 250}, "at most"),
+        ("modeEMEAMWOGrill", "Mwo_", {"broil_level": "1"}, "does not take"),
+        ("modeEMEAMWOSPECIALFUNCTIONSRising", "Mwo_", {"target_temp": 40}, "does not"),
+        ("modeEMEABIOCook4Biscuits", "OvenUpperCavity_", {"target_temp": 160}, "most"),
+        ("modeEMEABIOConventional", "OvenUpperCavity_", {"duration_seconds": 90}, "of"),
+    ],
+)
+def test_cycle_attributes_rejects_invalid_values(
+    cycle: str, prefix: str, kwargs: dict, message: str
+) -> None:
+    load = _mwo_cycle if prefix == "Mwo_" else _oven_cycle
+    with pytest.raises(ValueError, match=message):
+        cycle_attributes(load(cycle), prefix, **kwargs)
+
+
+def test_cycle_attributes_needs_required_values_without_default() -> None:
+    cycle = Cycle(
+        key="K",
+        name="k",
+        category=(),
+        attributes={"Mwo_X": "1"},
+        parameters={
+            "Mwo_CycleSetTargetTemp": CycleParameter(
+                attribute="Mwo_CycleSetTargetTemp", required=True, minimum=0
+            )
+        },
+    )
+    with pytest.raises(ValueError, match="needs Mwo_CycleSetTargetTemp"):
+        cycle_attributes(cycle, "Mwo_")
+    assert cycle_attributes(cycle, "Mwo_", target_temp=50) == {
+        "Mwo_X": "1",
+        "Mwo_CycleSetTargetTemp": "500",
+    }

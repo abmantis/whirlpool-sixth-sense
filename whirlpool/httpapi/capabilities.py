@@ -14,6 +14,7 @@ import aiohttp
 
 from ..auth import Auth
 from ..backendselector import BackendSelector
+from ..cycle import Cycle, CycleParameter
 from ..oven import Cavity, CookMode
 
 LOGGER = logging.getLogger(__name__)
@@ -44,51 +45,6 @@ class DryerCapabilityProfile:
 @dataclass(frozen=True)
 class WasherCapabilityProfile:
     pass
-
-
-@dataclass(frozen=True)
-class CycleParameter:
-    """A value a cycle takes when it is started, as the data model gives it.
-
-    Values are raw attribute values, as sent to the appliance: temperatures
-    in tenths of a degree Celsius, times in seconds. A parameter either has
-    a range (`minimum`, `maximum`, `step`) or a list of allowed `values`.
-    """
-
-    attribute: str
-    required: bool
-    default: str | None = None
-    minimum: float | None = None
-    maximum: float | None = None
-    step: float | None = None
-    values: tuple[str, ...] = ()
-    # Names the data model gives the allowed values, e.g. {"5": "BroilLevelHigh"}
-    labels: dict[str, str] = field(default_factory=dict)
-    # Whether the values are temperatures, in tenths of a degree Celsius
-    temperature: bool = False
-    # The unit the app shows a range in, e.g. "grams", when the model says
-    display_unit: str | None = None
-
-
-@dataclass(frozen=True)
-class Cycle:
-    """A cycle the official app offers for a cavity, read from the data model.
-
-    Starting it sets `attributes` and `fixed` to the raw values given, plus
-    the `parameters` the user chooses (all the required ones).
-    `preconditions` are attribute states the appliance needs first, e.g.
-    {"Mwo_CycleStatusLimitedCycle": True} for a cycle that a microwave
-    refuses until its door is opened and closed.
-    """
-
-    key: str
-    name: str
-    # Menu path in the app, e.g. ("eMEAManualFunctions", "modeCatEMEABIOCOOK4")
-    category: tuple[str, ...]
-    attributes: dict[str, str]
-    parameters: dict[str, CycleParameter] = field(default_factory=dict)
-    fixed: dict[str, str] = field(default_factory=dict)
-    preconditions: dict[str, bool] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
