@@ -1,5 +1,6 @@
 from typing import override
 
+from ..cycle import Cycle
 from ..oven import (
     Cavity,
     CavityState,
@@ -89,6 +90,24 @@ class Oven(BaseOven, Appliance):
     def get_supported_cook_modes(
         self, cavity: Cavity = Cavity.Upper
     ) -> set[CookMode] | None:
+        raise NotImplementedError()
+
+    @override
+    def get_cycles(self, cavity: Cavity = Cavity.Upper) -> tuple[Cycle, ...] | None:
+        raise NotImplementedError()
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        cavity: Cavity = Cavity.Upper,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        preheat: bool | None = None,
+        broil_level: str | None = None,
+        operation_type: CookOperation = CookOperation.Start,
+    ) -> CommandResult:
         raise NotImplementedError()
 
     @override

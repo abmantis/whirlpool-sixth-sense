@@ -1,6 +1,7 @@
 import logging
 from typing import override
 
+from ..cycle import Cycle, cycle_attributes
 from ..oven import (
     Cavity,
     CavityState,
@@ -196,6 +197,47 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             return None
         modes = self.capability_profile.cook_modes.get(cavity)
         return None if modes is None else set(modes)
+
+    @override
+    def get_cycles(self, cavity: Cavity = Cavity.Upper) -> tuple[Cycle, ...] | None:
+        if self.capability_profile is None:
+            return None
+        return self.capability_profile.cycles.get(cavity)
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        cavity: Cavity = Cavity.Upper,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        preheat: bool | None = None,
+        broil_level: str | None = None,
+        operation_type: CookOperation = CookOperation.Start,
+    ) -> CommandResult:
+        if isinstance(cycle, str):
+            found = next(
+                (c for c in self.get_cycles(cavity) or () if cycle in (c.key, c.name)),
+                None,
+            )
+            if found is None:
+                raise ValueError(f"Unknown cycle {cycle!r}")
+            cycle = found
+        cavity_prefix = CAVITY_PREFIX_MAP[cavity] + "_"
+        attrs = cycle_attributes(
+            cycle,
+            cavity_prefix,
+            duration_seconds=duration_seconds,
+            target_temp=target_temp,
+            preheat=preheat,
+            broil_level=broil_level,
+        )
+        # Must come last: the oven applies the values above on the operation
+        attrs[cavity_prefix + ATTR_POSTFIX_SET_OPERATION] = COOK_OPERATION_MAP[
+            operation_type
+        ]
+        return await self.send_attributes(attrs)
 
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
