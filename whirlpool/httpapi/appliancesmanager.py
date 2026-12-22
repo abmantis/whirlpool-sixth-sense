@@ -35,14 +35,23 @@ type ProfileParser = Callable[[dict[str, Any]], CapabilityProfile | None]
 # fetch data for every appliance to keep their events flowing.
 KEEPALIVE_INTERVAL_SECONDS = 10 * 60
 
+# Android's DDM CavityEntity also defines "Common", shared by all appliance types.
 _CAVITY_TYPES: dict[str, type[Appliance]] = {
     "AirConditionerCavity": Aircon,
+    # "DishCavity": Dishwasher,
     "DryCavity": Dryer,
     "WashCavity": Washer,
+    # "ComboCavity": WasherDryer,
     "MwoCavity": Microwave,
     "OvenUpperCavity": Oven,
     "OvenLowerCavity": Oven,
+    # "Cooktop": Cooktop,
     "RefrigeratorCavity": Refrigerator,
+    # "FreezerCavity": Freezer,
+    # "IceboxCavity": Icebox,
+    # Refrigeration zones and drawers have no standalone controller:
+    # "UpperZone", "LowerZone", "Zone4Cavity", "DeliDrawerCavity",
+    # "PantryCavity", "CrisperDrawerCavity".
 }
 
 
