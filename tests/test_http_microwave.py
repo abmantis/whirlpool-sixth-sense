@@ -16,6 +16,7 @@ from whirlpool.microwave import (
     MicrowaveDoorStatus,
     Recipe,
 )
+from whirlpool.types import CommandStatus
 
 from . import DATA_DIR
 
@@ -118,9 +119,13 @@ async def test_unsupported_setters_send_nothing(
     aiointercept_mock: aiointercept,
 ):
     mwo = _microwave(appliances_manager)
-    assert await mwo.set_cook(Recipe.Microwave, 60, power_level=50) is False
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.Low) is False
-    assert await mwo.set_quiet_mode(True) is False
+    assert (
+        await mwo.set_cook(Recipe.Microwave, 60, power_level=50)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.Low)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
     url = backend_selector.appliance_command_url
     assert ("POST", URL(url)) not in aiointercept_mock.requests
 
@@ -274,10 +279,8 @@ async def test_real_appliance_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991542270_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -358,10 +361,8 @@ async def test_w11i_mw161_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_indigo_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991539470_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -422,8 +423,8 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     mwo = _add_midi_microwave(
         appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
     )
-    with open(DATA_DIR / "microwave_ddm_cooking_bi_midi_steam_tourmaline_v2.json") as f:
-        payload = json.load(f)["IDLE"]
+    with open(DATA_DIR / "data_microwave_859991569230.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload

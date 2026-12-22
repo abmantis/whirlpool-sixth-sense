@@ -2,7 +2,7 @@ from typing import override
 
 from ..aircon import Aircon as BaseAircon
 from ..aircon import FanSpeed, Mode
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult
 from .appliance import Appliance
 from .mqttclient import MqttClient
 
@@ -28,7 +28,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_power_on(self, on: bool) -> bool:
+    async def set_power_on(self, on: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -36,7 +36,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_temp(self, temp: float) -> bool:
+    async def set_temp(self, temp: float) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -44,7 +44,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_humidity(self, temp: int) -> bool:
+    async def set_humidity(self, temp: int) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -56,7 +56,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_mode(self, mode: Mode) -> bool:
+    async def set_mode(self, mode: Mode) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -64,7 +64,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_fanspeed(self, speed: FanSpeed) -> bool:
+    async def set_fanspeed(self, speed: FanSpeed) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -72,7 +72,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_h_louver_swing(self, swing: bool) -> bool:
+    async def set_h_louver_swing(self, swing: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -80,7 +80,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_turbo_mode(self, turbo: bool) -> bool:
+    async def set_turbo_mode(self, turbo: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -88,7 +88,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_eco_mode(self, eco: bool) -> bool:
+    async def set_eco_mode(self, eco: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -96,7 +96,7 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_quiet_mode(self, quiet: bool) -> bool:
+    async def set_quiet_mode(self, quiet: bool) -> CommandResult:
         raise NotImplementedError()
 
     @override
@@ -104,5 +104,5 @@ class Aircon(BaseAircon, Appliance):
         raise NotImplementedError()
 
     @override
-    async def set_display_on(self, on: bool) -> bool:
+    async def set_display_on(self, on: bool) -> CommandResult:
         raise NotImplementedError()

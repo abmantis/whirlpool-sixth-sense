@@ -2,6 +2,7 @@ import logging
 from typing import override
 
 from ..refrigerator import Refrigerator as BaseRefrigerator
+from ..types import CommandResult
 from .appliance import Appliance
 
 LOGGER = logging.getLogger(__name__)
@@ -27,7 +28,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         return reversed_temp_map[raw_temp] if raw_temp is not None else None
 
     @override
-    async def set_offset_temp(self, temp) -> bool:
+    async def set_offset_temp(self, temp) -> CommandResult:
         if temp not in TEMP_MAP.keys():
             raise ValueError(
                 f"Invalid temperature: {temp}. Allowed values are {TEMP_MAP.keys()}"
@@ -39,7 +40,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         return self._get_int_attribute(SETTING_TEMP)
 
     @override
-    async def set_temp(self, temp: int) -> bool:
+    async def set_temp(self, temp: int) -> CommandResult:
         if temp not in TEMP_MAP.values():
             raise ValueError(
                 f"Invalid temperature: {temp}. Allowed values are {TEMP_MAP.values()}."
@@ -51,7 +52,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         return self.attr_value_to_bool(self._get_attribute(SETTING_TURBO_MODE))
 
     @override
-    async def set_turbo_mode(self, turbo: bool) -> bool:
+    async def set_turbo_mode(self, turbo: bool) -> CommandResult:
         return await self.send_attributes(
             {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
         )
@@ -61,7 +62,7 @@ class Refrigerator(BaseRefrigerator, Appliance):
         return self.attr_value_to_bool(self._get_attribute(SETTING_DISPLAY_LOCK))
 
     @override
-    async def set_display_lock(self, display: bool) -> bool:
+    async def set_display_lock(self, display: bool) -> CommandResult:
         return await self.send_attributes(
             {SETTING_DISPLAY_LOCK: self.bool_to_attr_value(display)}
         )

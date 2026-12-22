@@ -32,6 +32,7 @@ from whirlpool.microwave import (
     MicrowaveDoorStatus,
     Recipe,
 )
+from whirlpool.types import CommandStatus
 
 _CAP_DIR = Path(__file__).parent / "data" / "awsiot"
 
@@ -201,7 +202,7 @@ async def test_set_cavity_light_publishes_expected_command(
 
     before = len(broker.published)
     ok = await mwo.set_cavity_light(True)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     topic, payload = broker.published[-1]
@@ -495,7 +496,7 @@ async def test_set_hood_fan_speed_publishes_when_supported(
     mwo = manager.microwaves[0]
     before = len(broker.published)
     ok = await mwo.set_hood_fan_speed(HoodFanSpeed.High)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     assert len(broker.published) == before + 1
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodFan"
@@ -509,7 +510,7 @@ async def test_set_hood_light_level_publishes_when_supported(
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
     ok = await mwo.set_hood_light_level(HoodLightLevel.Low)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodLight"
     assert payload["payload"]["value"] == "low"
@@ -521,7 +522,7 @@ async def test_set_hood_light_color_publishes_when_supported(
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
     ok = await mwo.set_hood_light_color(HoodLightColor.CoolWhite)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodLightColor"
     assert payload["payload"]["value"] == "coolWhite"
@@ -542,12 +543,18 @@ async def test_setters_return_false_when_capability_missing(
     mwo = manager.microwaves[0]
     before = len(fake_paho_broker.published)
 
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.High) is False
-    assert await mwo.set_hood_light_level(HoodLightLevel.Low) is False
-    assert await mwo.set_hood_light_color(HoodLightColor.CoolWhite) is False
-    assert await mwo.set_control_locked(True) is False
-    assert await mwo.set_quiet_mode(True) is False
-    assert await mwo.set_sabbath_mode(True) is False
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.High)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_light_level(HoodLightLevel.Low)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_light_color(HoodLightColor.CoolWhite)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_control_locked(True)).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
+    assert (await mwo.set_sabbath_mode(True)).status is CommandStatus.FAILED
 
     # Nothing got published.
     assert len(fake_paho_broker.published) == before
@@ -572,16 +579,16 @@ async def test_mode_setters_publish_when_supported(
     manager = await connect_aws_manager([THING], {MWO_CAP_PART: full_profile})
     mwo = manager.microwaves[0]
 
-    assert await mwo.set_control_locked(True) is True
+    assert (await mwo.set_control_locked(True)).status is CommandStatus.OK
     _, p1 = fake_paho_broker.published[-1]
     assert p1["payload"]["addressee"] == "hmiControlLockout"
     assert p1["payload"]["value"] is True
 
-    assert await mwo.set_quiet_mode(True) is True
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.OK
     _, p2 = fake_paho_broker.published[-1]
     assert p2["payload"]["addressee"] == "quietMode"
 
-    assert await mwo.set_sabbath_mode(False) is True
+    assert (await mwo.set_sabbath_mode(False)).status is CommandStatus.OK
     _, p3 = fake_paho_broker.published[-1]
     assert p3["payload"]["addressee"] == "sabbathMode"
     assert p3["payload"]["value"] is False
@@ -625,7 +632,9 @@ class TestMicrowaveSupports:
     ) -> None:
         mw = await _microwave(connect_aws_manager, "capability_mwo_no_hood.json")
         before = len(fake_paho_broker.published)
-        assert await mw.set_hood_light_level(HoodLightLevel.High) is False
+        assert (
+            await mw.set_hood_light_level(HoodLightLevel.High)
+        ).status is CommandStatus.FAILED
         assert len(fake_paho_broker.published) == before
 
     async def test_supported_setter_publishes(
@@ -634,7 +643,9 @@ class TestMicrowaveSupports:
         fake_paho_broker: FakePahoBroker,
     ) -> None:
         mw = await _microwave(connect_aws_manager, "capability_mwo.json")
-        assert await mw.set_hood_light_level(HoodLightLevel.High) is True
+        assert (
+            await mw.set_hood_light_level(HoodLightLevel.High)
+        ).status is CommandStatus.OK
         assert any(
             "hoodLight" in str(payload)
             for _topic, payload in fake_paho_broker.published
@@ -678,7 +689,7 @@ async def test_start_cook_publishes_expected_payload(
 
     before = len(broker.published)
     ok = await mwo.set_cook(Recipe.Microwave, 30, power_level=50)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     topic, payload = broker.published[-1]
@@ -706,7 +717,7 @@ async def test_start_cook_returns_false_when_remote_start_disabled(
 
     before = len(broker.published)
     ok = await mwo.set_cook(Recipe.Reheat, 60)
-    assert ok is False
+    assert ok.status is CommandStatus.FAILED
     assert len(broker.published) == before  # nothing published
 
 
@@ -768,7 +779,7 @@ async def test_start_cook_fixed_power_recipes_omit_power_level(
     assert options.fixed_power_level == fixed_power
 
     ok = await mwo.set_cook(recipe, 60)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     body = broker.published[-1][1]["payload"]
     assert body["recipeID"] == recipe.value
     assert "mwoPowerLevel" not in body
@@ -811,7 +822,7 @@ async def test_cancel_cook_publishes_expected_payload(
 
     before = len(broker.published)
     ok = await mwo.stop_cook()
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     _, payload = broker.published[-1]
