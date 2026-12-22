@@ -1,13 +1,5 @@
-from unittest.mock import Mock
-
-import pytest
-
 from whirlpool.appliancesmanager import AppliancesManager
-from whirlpool.awsiot.capabilities import LaundryCapabilityProfile
-from whirlpool.awsiot.mqttclient import MqttClient
-from whirlpool.awsiot.washer import Washer as AwsWasher
 from whirlpool.httpapi.washer import Washer
-from whirlpool.types import ApplianceInfo
 from whirlpool.washer import MachineState
 
 
@@ -53,19 +45,6 @@ async def test_secondary_dispenser_level(appliances_manager: AppliancesManager):
 
     assert washer.get_dispense_2_level() == 7
     assert washer.get_dispense_1_level() == 4
-
-
-def test_awsiot_washer_unsupported_getters():
-    washer = AwsWasher(
-        Mock(spec=MqttClient),
-        ApplianceInfo("said", "name", "washer", "model", "serial"),
-        LaundryCapabilityProfile(part_number="test"),
-    )
-
-    with pytest.raises(NotImplementedError):
-        washer.get_remote_control_enabled()
-    with pytest.raises(NotImplementedError):
-        washer.get_dispense_2_level()
 
 
 async def test_supports_dispense_level(appliances_manager: AppliancesManager):

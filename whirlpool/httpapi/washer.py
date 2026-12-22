@@ -102,6 +102,10 @@ class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
         return self._get_int_attribute(ATTR_DISPENSE_1_LEVEL)
 
     @override
+    def get_dispense_2_level(self) -> int | None:
+        return self._get_int_attribute(ATTR_DISPENSE_2_LEVEL)
+
+    @override
     def get_door_open(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_DOOR_OPEN))
 
@@ -112,7 +116,3 @@ class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
     @override
     def get_remote_control_enabled(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_REMOTE_CONTROL_ENABLE))
-
-    @override
-    def get_dispense_2_level(self) -> int | None:
-        return self._get_int_attribute(ATTR_DISPENSE_2_LEVEL)
