@@ -1,6 +1,10 @@
 import logging
 from typing import override
 
+import aiohttp
+
+from ..auth import Auth
+from ..backendselector import BackendSelector
 from ..oven import (
     Cavity,
     CavityState,
@@ -15,7 +19,7 @@ from ..oven import (
 from ..oven import (
     Oven as BaseOven,
 )
-from ..types import CommandResult
+from ..types import ApplianceInfo, CommandResult
 from .appliance import Appliance
 from .capabilities import OvenCapabilityProfile
 
@@ -162,8 +166,16 @@ class KitchenTimer(BaseKitchenTimer):
 
 
 class Oven(BaseOven, Appliance):
-    # Set by the appliances manager; None while the capabilities are unknown
-    capability_profile: OvenCapabilityProfile | None = None
+    def __init__(
+        self,
+        backend_selector: BackendSelector,
+        auth: Auth,
+        session: aiohttp.ClientSession,
+        appliance_info: ApplianceInfo,
+        capability_profile: OvenCapabilityProfile | None = None,
+    ) -> None:
+        super().__init__(backend_selector, auth, session, appliance_info)
+        self.capability_profile = capability_profile
 
     @override
     def get_supported_cook_modes(

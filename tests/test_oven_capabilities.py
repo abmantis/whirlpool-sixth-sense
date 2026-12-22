@@ -58,8 +58,6 @@ async def test_supported_cook_modes_unknown_without_data_model(
         }
     )
 
-    await http_manager._load_oven_capabilities()
-
     oven = next(o for o in http_manager.ovens if o.said == "SAIDOVENNOCAP")
     assert oven.capability_profile is None
     assert oven.get_supported_cook_modes(Cavity.Upper) is None
@@ -72,14 +70,15 @@ async def test_supported_cook_modes_unknown_when_download_fails(
 ):
     """A failed data model download leaves every oven's capabilities unknown."""
     http_manager = appliances_manager._http_appliances_manager
-    for oven in http_manager.ovens:
-        oven.capability_profile = None
+    oven_saids = {oven.said for oven in http_manager.ovens}
+    assert oven_saids
     mocker.patch(
         "whirlpool.httpapi.appliancesmanager.download_data_models", return_value={}
     )
 
-    await http_manager._load_oven_capabilities()
+    assert await http_manager._fetch_appliances()
 
+    assert {oven.said for oven in http_manager.ovens} == oven_saids
     for oven in http_manager.ovens:
         assert oven.get_supported_cook_modes(Cavity.Upper) is None
 
@@ -99,10 +98,11 @@ async def test_null_model_ids_keep_oven_profiles_separate(
         return_value={first.said: model, second.said: {"_id": None}},
     )
 
-    await http_manager._load_oven_capabilities()
+    assert await http_manager._fetch_appliances()
 
-    assert first.get_supported_cook_modes(Cavity.Upper)
-    assert second.get_supported_cook_modes(Cavity.Upper) is None
+    ovens = {oven.said: oven for oven in http_manager.ovens}
+    assert ovens[first.said].get_supported_cook_modes(Cavity.Upper)
+    assert ovens[second.said].get_supported_cook_modes(Cavity.Upper) is None
 
 
 @pytest.mark.parametrize(

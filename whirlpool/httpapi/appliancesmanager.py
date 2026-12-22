@@ -16,6 +16,7 @@ from .aircon import Aircon
 from .appliance import Appliance
 from .capabilities import (
     OvenCapabilityProfile,
+    cavity_names,
     download_data_models,
     parse_oven_capability_profile,
 )
@@ -31,6 +32,18 @@ LOGGER = logging.getLogger(__name__)
 # minutes after the last REST data fetch for that appliance, so periodically
 # fetch data for every appliance to keep their events flowing.
 KEEPALIVE_INTERVAL_SECONDS = 10 * 60
+
+_CAVITY_TYPES: dict[str, type[Appliance]] = {
+    "AirConditionerCavity": Aircon,
+    "OvenUpperCavity": Oven,
+}
+
+
+def _detect_appliance_type(data_model: dict[str, Any]) -> type[Appliance] | None:
+    for name in cavity_names(data_model):
+        if name in _CAVITY_TYPES:
+            return _CAVITY_TYPES[name]
+    return None
 
 
 class AppliancesManager:
@@ -94,7 +107,12 @@ class AppliancesManager:
     def unsupported_appliances(self) -> list[Appliance]:
         return list(self._unsupported_appliances.values())
 
-    def _add_appliance(self, appliance: dict[str, Any]) -> None:
+    def _add_appliance(
+        self,
+        appliance: dict[str, Any],
+        data_model: dict[str, Any] | None = None,
+        oven_profiles: dict[str, OvenCapabilityProfile] | None = None,
+    ) -> None:
         appliance_data = ApplianceInfo(
             said=appliance["SAID"],
             name=appliance["APPLIANCE_NAME"],
@@ -104,8 +122,51 @@ class AppliancesManager:
             raw_info=appliance,
         )
 
-        data_model = appliance["DATA_MODEL_KEY"].lower()
+        LOGGER.debug("Adding appliance %s", appliance_data)
+        cls = _detect_appliance_type(data_model) if data_model else None
+        if cls is None:
+            model = appliance["DATA_MODEL_KEY"].lower()
+            LOGGER.debug("Falling back to model name for %s", appliance_data.said)
+            cls = self._type_from_model_name(model)
+        elif data_model is not None:
+            LOGGER.debug(
+                "Detected %s for %s from data model %s",
+                cls.__name__,
+                appliance_data.said,
+                data_model.get("_id"),
+            )
 
+        groups = {
+            Aircon: self._aircons,
+            Dryer: self._dryers,
+            Washer: self._washers,
+            Microwave: self._microwaves,
+            Oven: self._ovens,
+            Refrigerator: self._refrigerators,
+            Appliance: self._unsupported_appliances,
+        }
+        # A reconnect may identify a previously unsupported or misclassified appliance.
+        for group in groups.values():
+            group.pop(appliance_data.said, None)
+        args = (self._backend_selector, self._auth, self._session, appliance_data)
+        if cls is Oven and data_model is not None:
+            key = str(data_model.get("_id") or appliance_data.said)
+            if oven_profiles is None:
+                oven_profiles = {}
+            if key not in oven_profiles:
+                oven_profiles[key] = parse_oven_capability_profile(data_model)
+            self._ovens[appliance_data.said] = Oven(
+                *args, capability_profile=oven_profiles[key]
+            )
+        else:
+            groups[cls][appliance_data.said] = cls(*args)
+
+        # Invalidate the cached property
+        self.__dict__.pop("all_appliances", None)
+
+    @staticmethod
+    def _type_from_model_name(data_model: str) -> type[Appliance]:
+        """Temporary fallback until capability detection has been field-tested."""
         oven_models = [
             "cooking_minerva",
             "cooking_vsi",
@@ -131,55 +192,38 @@ class AppliancesManager:
             "ddm_cooking_bi_midi_steam_tourmaline_v2",
         ]
 
-        LOGGER.debug("Adding appliance %s", appliance_data)
         if "airconditioner" in data_model:
-            self._aircons[appliance_data.said] = Aircon(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        elif "dryer" in data_model:
-            self._dryers[appliance_data.said] = Dryer(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        elif "washer" in data_model:
-            self._washers[appliance_data.said] = Washer(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        elif "_mwo_" in data_model or any(
+            return Aircon
+        if "dryer" in data_model:
+            return Dryer
+        if "washer" in data_model:
+            return Washer
+        if "_mwo_" in data_model or any(
             model in data_model for model in microwave_models
         ):
-            self._microwaves[appliance_data.said] = Microwave(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        elif any(model in data_model for model in oven_models):
-            self._ovens[appliance_data.said] = Oven(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        elif "ddm_ted_refrigerator_v12" in data_model:
-            self._refrigerators[appliance_data.said] = Refrigerator(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
-        else:
-            LOGGER.warning("Unsupported appliance data model %s", data_model)
-            self._unsupported_appliances[appliance_data.said] = Appliance(
-                self._backend_selector, self._auth, self._session, appliance_data
-            )
+            return Microwave
+        if any(model in data_model for model in oven_models):
+            return Oven
+        if "ddm_ted_refrigerator_v12" in data_model:
+            return Refrigerator
+        LOGGER.warning("Unsupported appliance data model %s", data_model)
+        return Appliance
 
-        # Invalidate cached property
-        self.__dict__.pop("all_appliances", None)
-
-    async def _get_owned_appliances(self, account_id: str) -> bool:
+    async def _get_owned_appliances(
+        self, account_id: str
+    ) -> list[dict[str, Any]] | None:
         async with self._session.get(
             self._backend_selector.get_owned_appliances_url(account_id),
             headers=self._auth.create_headers(),
         ) as r:
             if r.status != 200:
                 LOGGER.error("Failed to get appliances: %s", r.status)
-                return False
+                return None
 
             data = await r.json()
             LOGGER.debug("Owned appliances data: %s", data)
             locations: dict[str, Any] = data[account_id]
-            appliances = [
+            return [
                 appliance
                 for location in locations.values()
                 for appliance in [
@@ -187,12 +231,8 @@ class AppliancesManager:
                     *location["tsAppliance"],
                 ]
             ]
-            for appliance in appliances:
-                self._add_appliance(appliance)
 
-            return True
-
-    async def _get_shared_appliances(self) -> bool:
+    async def _get_shared_appliances(self) -> list[dict[str, Any]] | None:
         headers = self._auth.create_headers()
         headers["WP-CLIENT-BRAND"] = self._backend_selector.brand.name
 
@@ -205,51 +245,38 @@ class AppliancesManager:
                     " support sharing, so this can be ignored for those.",
                     r.status,
                 )
-                return False
+                return None
 
             data = await r.json()
             locations: list[dict[str, Any]] = data["sharedAppliances"]
-            for appliances in locations:
-                for appliance in appliances["appliances"]:
-                    self._add_appliance(appliance)
-
-            return True
+            return [
+                appliance
+                for location in locations
+                for appliance in location["appliances"]
+            ]
 
     async def _fetch_appliances(self) -> bool:
         account_id = await self._auth.get_account_id()
         if not account_id:
             return False
 
-        success_owned = await self._get_owned_appliances(account_id)
-        success_shared = await self._get_shared_appliances()
-        if not (success_owned or success_shared):
+        owned = await self._get_owned_appliances(account_id)
+        shared = await self._get_shared_appliances()
+        if owned is None and shared is None:
             return False
 
-        await self._load_oven_capabilities()
-        return True
-
-    async def _load_oven_capabilities(self) -> None:
-        """Load the capabilities of all ovens with a single data model request.
-
-        An oven whose data model can't be loaded keeps working; its
-        capabilities are just unknown.
-        """
-        if not self._ovens:
-            return
+        appliances = {a["SAID"]: a for a in (owned or []) + (shared or [])}
+        if not appliances:
+            return True
         data_models = await download_data_models(
-            self._session, self._backend_selector, self._auth, list(self._ovens)
+            self._session, self._backend_selector, self._auth, list(appliances)
         )
-        # Ovens of the same model share a data model: parse each one once
-        profiles: dict[str, OvenCapabilityProfile] = {}
-        for said, oven in self._ovens.items():
-            data_model = data_models.get(said)
-            if data_model is None:
-                LOGGER.warning("Could not load the data model of oven %s", said)
-                continue
-            key = str(data_model.get("_id") or said)
-            if key not in profiles:
-                profiles[key] = parse_oven_capability_profile(data_model)
-            oven.capability_profile = profiles[key]
+        if not data_models:
+            LOGGER.warning("No appliance data models returned; using model names")
+        oven_profiles: dict[str, OvenCapabilityProfile] = {}
+        for said, appliance in appliances.items():
+            self._add_appliance(appliance, data_models.get(said), oven_profiles)
+        return True
 
     async def _fetch_all_data(self):
         for appliance in self.all_appliances.values():
