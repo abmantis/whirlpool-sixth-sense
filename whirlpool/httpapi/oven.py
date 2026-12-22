@@ -36,7 +36,6 @@ ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
 ATTR_POSTFIX_MEAT_PROBE_TARGET_TEMP = "CycleSetMeatProbeTargetTemp"
 ATTR_POSTFIX_PREHEAT = "CycleSetPreheatOn"
 ATTR_POSTFIX_SET_OPERATION = "OpSetOperations"
-ATTR_POSTFIX_ODOMETER = "CycleStatusOdometer"
 
 ATTRVAL_CAVITY_STATE_STANDBY = "0"
 ATTRVAL_CAVITY_STATE_PREHEATING = "1"
@@ -305,19 +304,13 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
 
     @override
     def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
+        # The reported state can't tell: single-cavity ranges can report the lower
+        # cavity they don't have as idle, so it is only used without a data model.
+        profile = self.capability_profile
+        if profile is not None and profile.cavities:
+            return cavity in profile.cavities
         cavity_state = self.get_cavity_state(cavity=cavity)
-        if cavity_state is None or cavity_state == CavityState.NotPresent:
-            return False
-        if cavity == Cavity.Upper:
-            return True
-        # Single-cavity ranges report their missing lower cavity as idle
-        # rather than not present, so only trust it once it has been used.
-        if cavity_state != CavityState.Standby:
-            return True
-        odometer = self._get_int_attribute(
-            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_ODOMETER
-        )
-        return bool(odometer)
+        return cavity_state is not None and cavity_state != CavityState.NotPresent
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:

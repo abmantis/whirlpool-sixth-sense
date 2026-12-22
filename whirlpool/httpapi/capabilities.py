@@ -61,9 +61,11 @@ class OvenCapabilityProfile:
 
     `cook_modes` only has the cavities whose cook modes the data model
     describes in a way this library understands; for any other cavity the
-    supported modes are unknown.
+    supported modes are unknown. `cavities` is empty when the data model names
+    no oven cavity, which means the cavities are unknown.
     """
 
+    cavities: frozenset[Cavity] = frozenset()
     cook_modes: dict[Cavity, frozenset[CookMode]] = field(default_factory=dict)
 
 
@@ -191,4 +193,10 @@ def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityP
         if modes:
             # An empty set would mean "no cook mode at all"; treat it as unknown
             cook_modes[cavity] = modes
-    return OvenCapabilityProfile(cook_modes=cook_modes)
+    names_in_model = set(cavity_names(data_model))
+    cavities = frozenset(
+        cavity
+        for cavity, prefix in OVEN_CAVITY_PREFIX_MAP.items()
+        if prefix in names_in_model
+    )
+    return OvenCapabilityProfile(cavities=cavities, cook_modes=cook_modes)
