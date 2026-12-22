@@ -304,11 +304,11 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
 
     @override
     def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
-        # The reported state can't tell: single-cavity ranges can report the lower
-        # cavity they don't have as idle, so it is only used without a data model.
         profile = self.capability_profile
         if profile is not None and profile.cavities:
             return cavity in profile.cavities
+        # Fallback to checking the cavity state: it is usually absent in single-cavity
+        # ovens (but not always)
         cavity_state = self.get_cavity_state(cavity=cavity)
         return cavity_state is not None and cavity_state != CavityState.NotPresent
 
