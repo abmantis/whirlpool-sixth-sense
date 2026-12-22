@@ -45,64 +45,40 @@ async def test_supported_cook_modes(
 
 
 async def test_supported_cook_modes_unknown_without_data_model(
-    appliances_manager: AppliancesManager,
-):
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+) -> None:
     """An oven whose data model isn't returned keeps unknown capabilities."""
-    http_manager = appliances_manager._http_appliances_manager
-    http_manager._add_appliance(
-        {
-            "SAID": "SAIDOVENNOCAP",
-            "APPLIANCE_NAME": "Oven",
-            "CATEGORY_NAME": "Cooking",
-            "DATA_MODEL_KEY": "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
-        }
+    with open(
+        DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    ) as oven_cap_file:
+        model = json.load(oven_cap_file)
+    model["_id"] = None
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url,
+        payload={"SAIDOVEN1": model, "SAIDOVEN2": {"_id": None}},
     )
-
-    await http_manager._load_oven_capabilities()
-
-    oven = next(o for o in http_manager.ovens if o.said == "SAIDOVENNOCAP")
-    assert oven.capability_profile is None
-    assert oven.get_supported_cook_modes(Cavity.Upper) is None
-    # The other ovens still got theirs
-    assert http_manager.ovens[0].get_supported_cook_modes(Cavity.Upper)
+    assert await unconnected_manager.connect()
+    ovens = {oven.said: oven for oven in unconnected_manager.ovens}
+    assert ovens["SAIDOVEN1"].get_supported_cook_modes(Cavity.Upper)
+    assert ovens["SAIDOVEN2"].get_supported_cook_modes(Cavity.Upper) is None
+    assert ovens["SAIDOVEN3"].get_supported_cook_modes(Cavity.Upper) is None
 
 
 async def test_supported_cook_modes_unknown_when_download_fails(
-    appliances_manager: AppliancesManager, mocker
-):
-    """A failed data model download leaves every oven's capabilities unknown."""
-    http_manager = appliances_manager._http_appliances_manager
-    for oven in http_manager.ovens:
-        oven.capability_profile = None
-    mocker.patch(
-        "whirlpool.httpapi.appliancesmanager.download_data_models", return_value={}
-    )
-
-    await http_manager._load_oven_capabilities()
-
-    for oven in http_manager.ovens:
-        assert oven.get_supported_cook_modes(Cavity.Upper) is None
-
-
-async def test_null_model_ids_keep_oven_profiles_separate(
-    appliances_manager: AppliancesManager, mocker
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
 ) -> None:
-    http_manager = appliances_manager._http_appliances_manager
-    first, second = http_manager.ovens[:2]
-    with open(
-        DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
-    ) as f:
-        model = json.load(f)
-    model["_id"] = None
-    mocker.patch(
-        "whirlpool.httpapi.appliancesmanager.download_data_models",
-        return_value={first.said: model, second.said: {"_id": None}},
+    """A failed data model download leaves every oven's capabilities unknown."""
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url, status=503, repeat=True
     )
-
-    await http_manager._load_oven_capabilities()
-
-    assert first.get_supported_cook_modes(Cavity.Upper)
-    assert second.get_supported_cook_modes(Cavity.Upper) is None
+    assert await unconnected_manager.connect()
+    assert unconnected_manager.ovens
+    for oven in unconnected_manager.ovens:
+        assert oven.get_supported_cook_modes(Cavity.Upper) is None
 
 
 @pytest.mark.parametrize(

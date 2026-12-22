@@ -6,6 +6,7 @@ The official app loads each appliance's data model from the web API.
 import asyncio
 import json
 import logging
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -30,6 +31,31 @@ OVEN_ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 
 
 @dataclass(frozen=True)
+class AirconCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class DryerCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class WasherCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class MicrowaveCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class RefrigeratorCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
 class OvenCapabilityProfile:
     """The capabilities the Oven class currently uses.
 
@@ -39,6 +65,16 @@ class OvenCapabilityProfile:
     """
 
     cook_modes: dict[Cavity, frozenset[CookMode]] = field(default_factory=dict)
+
+
+type CapabilityProfile = (
+    AirconCapabilityProfile
+    | DryerCapabilityProfile
+    | WasherCapabilityProfile
+    | MicrowaveCapabilityProfile
+    | RefrigeratorCapabilityProfile
+    | OvenCapabilityProfile
+)
 
 
 async def download_data_models(
@@ -98,6 +134,19 @@ def _find_oven_cavity_cycle_values(node: Any, attribute: str) -> set[str]:
     return values
 
 
+def _entries(section: Any, key: str) -> Iterator[dict[str, Any]]:
+    entries = section.get(key) if isinstance(section, dict) else None
+    if isinstance(entries, list):
+        yield from (entry for entry in entries if isinstance(entry, dict))
+
+
+def cavity_names(data_model: dict[str, Any]) -> Iterator[str]:
+    for entry in _entries(data_model.get("personality"), "capability"):
+        capability = entry.get("Capability")
+        if isinstance(capability, dict):
+            yield from capability
+
+
 def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityProfile:
     """Extract oven capabilities from a data model.
 
@@ -106,34 +155,34 @@ def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityP
     {"OvenUpperCavity_CycleSetCommonMode": ["CommonModeBake"]}.
     """
     enum_values: dict[str, dict[str, str]] = {}
-    model = data_model.get("dataModel") or {}
-    for attribute in model.get("attributes") or []:
-        if not isinstance(attribute, dict):
-            continue
+    for attribute in _entries(data_model.get("dataModel"), "attributes"):
         name = attribute.get("M2MAttributeName")
+        if not isinstance(name, str):
+            continue
         values = attribute.get("EnumValues")
-        if isinstance(name, str) and isinstance(values, dict):
+        if name.endswith("_" + OVEN_ATTR_POSTFIX_COOK_MODE) and isinstance(
+            values, dict
+        ):
             # EnumValues maps raw values to names, e.g. {"2": "CommonModeBake"}
-            enum_values[name] = {v: k for k, v in values.items()}
+            enum_values[name] = {v: k for k, v in values.items() if isinstance(v, str)}
 
-    personality = data_model.get("personality") or {}
-    capabilities = personality.get("capability") or []
     cook_modes: dict[Cavity, frozenset[CookMode]] = {}
     for cavity, prefix in OVEN_CAVITY_PREFIX_MAP.items():
-        attribute = prefix + "_" + OVEN_ATTR_POSTFIX_COOK_MODE
+        mode_attribute = prefix + "_" + OVEN_ATTR_POSTFIX_COOK_MODE
         names: set[str] = set()
-        for capability in capabilities:
+        for entry in _entries(data_model.get("personality"), "capability"):
+            capability = entry.get("Capability")
             if not isinstance(capability, dict):
                 continue
-            cavity_capability = (capability.get("Capability") or {}).get(prefix)
+            cavity_capability = capability.get(prefix)
             if isinstance(cavity_capability, dict):
                 names |= _find_oven_cavity_cycle_values(
-                    cavity_capability.get("SetCycle"), attribute
+                    cavity_capability.get("SetCycle"), mode_attribute
                 )
-        if not names or attribute not in enum_values:
+        if not names or mode_attribute not in enum_values:
             # Cavity absent, or described in a way we don't understand: unknown
             continue
-        raw_values = {enum_values[attribute].get(name) for name in names}
+        raw_values = {enum_values[mode_attribute].get(name) for name in names}
         modes = frozenset(
             mode
             for mode in CookMode

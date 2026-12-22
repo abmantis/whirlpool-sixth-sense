@@ -12,6 +12,7 @@ from ..dryer import (
     Dryer as BaseDryer,
 )
 from .appliance import Appliance
+from .capabilities import DryerCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -169,7 +170,7 @@ WRINKLE_SHIELD_MAP = {
 }
 
 
-class Dryer(BaseDryer, Appliance):
+class Dryer(BaseDryer, Appliance[DryerCapabilityProfile]):
     @override
     def get_machine_state(self) -> MachineState | None:
         state_raw = self._get_attribute(ATTR_MACHINE_STATE)

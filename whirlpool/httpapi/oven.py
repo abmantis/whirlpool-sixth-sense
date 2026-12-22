@@ -161,10 +161,7 @@ class KitchenTimer(BaseKitchenTimer):
         )
 
 
-class Oven(BaseOven, Appliance):
-    # Set by the appliances manager; None while the capabilities are unknown
-    capability_profile: OvenCapabilityProfile | None = None
-
+class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
     @override
     def get_supported_cook_modes(
         self, cavity: Cavity = Cavity.Upper
