@@ -164,3 +164,111 @@ async def test_download_data_model_reauth(
         client_session_fixture, backend_selector, auth, ["SAIDOVEN1", "SAIDOVEN2"]
     ) == {"SAIDOVEN1": {"ddm": {}}}
     do_auth.assert_called_once()
+
+
+def _data_model_with_cavities(*cavities: str) -> dict:
+    """The real single-cavity oven data model, offering the given cavities."""
+    with open(
+        DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    ) as f:
+        data_model = json.load(f)
+    capability = data_model["personality"]["capability"][0]["Capability"]
+    cavity_capability = capability.pop("OvenUpperCavity")
+    capability.update({cavity: cavity_capability for cavity in cavities})
+    return data_model
+
+
+@pytest.mark.parametrize(
+    ("names", "expected"),
+    [
+        (["OvenUpperCavity"], {Cavity.Upper}),
+        (["OvenLowerCavity"], {Cavity.Lower}),
+        (["OvenUpperCavity", "OvenLowerCavity"], {Cavity.Upper, Cavity.Lower}),
+        (["OvenUpperCavity", "HoodCavity"], {Cavity.Upper}),
+        (["HoodCavity"], set()),
+        ([], set()),
+    ],
+)
+def test_parse_oven_capability_profile_cavities(
+    names: list[str], expected: set[Cavity]
+) -> None:
+    profile = parse_oven_capability_profile(_data_model_with_cavities(*names))
+    assert profile.cavities == expected
+
+
+@pytest.mark.parametrize(
+    ("names", "lower_state", "lower_exists"),
+    [
+        # Single-cavity ranges (e.g. WFE975H0HZ) report the lower cavity they
+        # don't have as idle instead of "not present".
+        (["OvenUpperCavity"], "0", False),
+        (["OvenUpperCavity"], "4", False),
+        # A double oven keeps its lower cavity whatever it is doing: on some
+        # models state 4 means a delayed start, not a missing cavity.
+        (["OvenUpperCavity", "OvenLowerCavity"], "0", True),
+        (["OvenUpperCavity", "OvenLowerCavity"], "2", True),
+        (["OvenUpperCavity", "OvenLowerCavity"], "4", True),
+        # Without a usable data model, the reported state is all there is.
+        ([], "0", True),
+        ([], "4", False),
+        (None, "0", True),
+        (None, "4", False),
+    ],
+)
+async def test_lower_cavity_exists_only_when_in_data_model(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    names: list[str] | None,
+    lower_state: str,
+    lower_exists: bool,
+) -> None:
+    models = {} if names is None else {"SAIDOVEN1": _data_model_with_cavities(*names)}
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url, payload=models, repeat=True
+    )
+    assert await unconnected_manager.connect()
+    oven = next(o for o in unconnected_manager.ovens if o.said == "SAIDOVEN1")
+
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[oven.said]
+    payload["attributes"]["OvenLowerCavity_OpStatusState"]["value"] = lower_state
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(oven.said), payload=payload
+    )
+    assert await oven.fetch_data()
+
+    assert oven.get_oven_cavity_exists(Cavity.Upper) is True
+    assert oven.get_oven_cavity_exists(Cavity.Lower) is lower_exists
+
+
+@pytest.mark.parametrize("upper_state", ["0", "2", "4"])
+async def test_single_cavity_range(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    upper_state: str,
+) -> None:
+    """A WFE975H0HZ range, which reports an idle lower cavity it doesn't have."""
+    with open(DATA_DIR / "capability_DDM_COOKING_VESTA_V1.json") as f:
+        data_model = json.load(f)
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url,
+        payload={"SAIDOVEN1": data_model},
+        repeat=True,
+    )
+    assert await unconnected_manager.connect()
+    oven = next(o for o in unconnected_manager.ovens if o.said == "SAIDOVEN1")
+
+    with open(DATA_DIR / "data_oven_WFE975H0HZ-dc5f5d5e.json") as f:
+        payload = json.load(f)
+    assert payload["attributes"]["OvenLowerCavity_OpStatusState"]["value"] == "0"
+    # State 4 is a delayed start on this model
+    payload["attributes"]["OvenUpperCavity_OpStatusState"]["value"] = upper_state
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(oven.said), payload=payload
+    )
+    assert await oven.fetch_data()
+
+    assert oven.get_oven_cavity_exists(Cavity.Upper) is True
+    assert oven.get_oven_cavity_exists(Cavity.Lower) is False
