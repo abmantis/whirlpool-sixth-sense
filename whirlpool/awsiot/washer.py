@@ -1,22 +1,44 @@
 """AWS IoT Washer."""
 
+import logging
 import time
-from typing import override
+from collections.abc import Mapping
+from typing import Any, override
 
 from ..types import ApplianceInfo
-from ..washer import MachineState
+from ..washer import CycleOption, MachineState
 from ..washer import Washer as BaseWasher
-from .appliance import Appliance
+from .appliance import Appliance, gated_get, gated_set
 from .capabilities import LaundryCapabilityProfile
 from .mqttclient import MqttClient
+
+LOGGER = logging.getLogger(__name__)
 
 _MACHINE_STATE_MAP: dict[str, MachineState] = {
     "standby": MachineState.Standby,
     "programming": MachineState.Setting,
     "running": MachineState.RunningMainCycle,
     "paused": MachineState.Pause,
+    "delaying": MachineState.DelayCountdownMode,
     "end": MachineState.Complete,
 }
+
+# Required-option keys in the capability file and the `run` command. Options
+# missing here are still sent with their defaults, but cannot be overridden.
+_CYCLE_OPTION_MAP: dict[str, CycleOption] = {
+    "soilLevel": CycleOption.SoilLevel,
+    "washTemperature": CycleOption.WashTemperature,
+    "spinSpeed": CycleOption.SpinSpeed,
+    "extraRinse": CycleOption.ExtraRinse,
+    "preSoak": CycleOption.PreSoak,
+    "postCare": CycleOption.PostCare,
+    "steam": CycleOption.Steam,
+    "waterLevel": CycleOption.WaterLevel,
+    "dispenser": CycleOption.Dispenser,
+    "pets": CycleOption.Pets,
+    "extraPower": CycleOption.ExtraPower,
+}
+_CYCLE_OPTION_KEYS = {option: key for key, option in _CYCLE_OPTION_MAP.items()}
 
 # `washer.currentPhase` values behind each cycle status flag. Front-loads
 # report the stem (sense, wash, rinse, spin); top-loads the gerund for some
@@ -121,3 +143,95 @@ class Washer(BaseWasher, Appliance):
         if self._get_path_str("washer", "cycleTime", "state") != "running":
             return None
         return self._get_path_int("washer", "cycleTime", "timeComplete")
+
+    @override
+    def supports_cycle_control(self) -> bool:
+        profile = self._capability_profile
+        return profile.supports_remote_start and bool(profile.cycles)
+
+    @override
+    def get_supported_cycles(self) -> list[str]:
+        if not self.supports_cycle_control():
+            return []
+        return list(self._capability_profile.cycles)
+
+    @override
+    @gated_get(supports_cycle_control)
+    def get_cycle_name(self) -> str | None:
+        return self._get_path_str("washer", "cycleName")
+
+    @override
+    @gated_get(supports_cycle_control)
+    def get_remote_start_enabled(self) -> bool | None:
+        return self._get_path_bool("remoteStartEnable")
+
+    @override
+    @gated_get(supports_cycle_control)
+    def get_delay_range(self) -> tuple[int, int, int] | None:
+        delay = self._capability_profile.delay_time
+        return None if delay is None else (delay.min, delay.max, delay.step)
+
+    @override
+    def get_cycle_options(self, cycle: str) -> dict[CycleOption, tuple[str, ...]]:
+        if not self.supports_cycle_control():
+            return {}
+        return {
+            _CYCLE_OPTION_MAP[option]: spec.values
+            for option, spec in self._capability_profile.cycles.get(cycle, {}).items()
+            if option in _CYCLE_OPTION_MAP
+        }
+
+    @override
+    @gated_set(supports_cycle_control, "cycle control")
+    async def start_cycle(
+        self,
+        cycle: str,
+        delay_seconds: int = 0,
+        options: Mapping[CycleOption, str] | None = None,
+    ) -> bool:
+        """Send the app's laundry `run` command."""
+        specs = self._capability_profile.cycles.get(cycle)
+        if specs is None:
+            raise ValueError(f"cycle {cycle!r} is not supported by {self.said}")
+        overrides: dict[str, str] = {}
+        for option, value in (options or {}).items():
+            key = _CYCLE_OPTION_KEYS[option]
+            spec = specs.get(key)
+            if spec is None:
+                raise ValueError(f"{option} is not an option of cycle {cycle!r}")
+            if value not in spec.values:
+                raise ValueError(
+                    f"{option} must be one of {spec.values} for cycle {cycle!r}"
+                )
+            overrides[key] = value
+        if delay_seconds:
+            delay = self._capability_profile.delay_time
+            if delay is None or not delay.contains(delay_seconds):
+                raise ValueError(f"delay {delay_seconds}s is not allowed")
+        if not self.get_remote_start_enabled():
+            LOGGER.warning(
+                f"Remote start not enabled on {self.said}; enable it on the panel"
+            )
+            return False
+        payload: dict[str, Any] = {
+            "addressee": "washer",
+            "sessionId": self._get_path_str("washer", "sessionId") or "",
+            "cycleName": cycle,
+            "cycleType": "standard",
+            **{option: spec.default for option, spec in specs.items()},
+            **overrides,
+        }
+        if delay_seconds:
+            payload["delay"] = delay_seconds
+        return await self._send_command("run", payload)
+
+    @override
+    @gated_set(supports_cycle_control, "cycle control")
+    async def cancel_cycle(self) -> bool:
+        return await self._send_command(
+            "cancel",
+            {
+                "addressee": "washer",
+                "sessionId": self._get_path_str("washer", "sessionId") or "",
+            },
+        )
