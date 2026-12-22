@@ -98,6 +98,34 @@ async def test_capabilities_override_model_names(
     ).get_supported_cook_modes()
 
 
+@pytest.mark.parametrize(
+    ("cavities", "group"),
+    [
+        (("DryCavity",), "dryers"),
+        (("WashCavity",), "washers"),
+        (("MwoCavity",), "microwaves"),
+        (("RefrigeratorCavity",), "refrigerators"),
+        (("OvenLowerCavity",), "ovens"),
+        (("OvenUpperCavity", "OvenLowerCavity"), "ovens"),
+    ],
+)
+async def test_appliance_type_from_capability_keys(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    cavities: tuple[str, ...],
+    group: str,
+) -> None:
+    said = "SAIDUNSUPPORTED1"
+    capability = {name: {} for name in cavities}
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url,
+        payload={said: {"personality": {"capability": [{"Capability": capability}]}}},
+    )
+    assert await unconnected_manager.connect()
+    assert any(a.said == said for a in getattr(unconnected_manager, group))
+
+
 async def wait_all_fetched_again(
     mocks: dict[str, Any], counts_before: dict[str, int]
 ) -> None:

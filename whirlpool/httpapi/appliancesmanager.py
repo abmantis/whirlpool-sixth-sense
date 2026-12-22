@@ -37,15 +37,23 @@ KEEPALIVE_INTERVAL_SECONDS = 10 * 60
 
 _CAVITY_TYPES: dict[str, type[Appliance]] = {
     "AirConditionerCavity": Aircon,
+    "DryCavity": Dryer,
+    "WashCavity": Washer,
+    "MwoCavity": Microwave,
     "OvenUpperCavity": Oven,
+    "OvenLowerCavity": Oven,
+    "RefrigeratorCavity": Refrigerator,
 }
 
 
 def _detect_appliance_type(data_model: dict[str, Any]) -> type[Appliance] | None:
-    for name in cavity_names(data_model):
-        if name in _CAVITY_TYPES:
-            return _CAVITY_TYPES[name]
-    return None
+    # Multiple cavities can belong to one type, but we only expose one class per SAID.
+    matches = {
+        _CAVITY_TYPES[name]
+        for name in cavity_names(data_model)
+        if name in _CAVITY_TYPES
+    }
+    return matches.pop() if len(matches) == 1 else None
 
 
 class AppliancesManager:
