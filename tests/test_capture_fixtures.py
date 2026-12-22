@@ -14,6 +14,7 @@ from whirlpool.httpapi.appliance import Appliance as HttpAppliance
 from whirlpool.types import ApplianceInfo
 
 from . import DATA_DIR
+from .awsiot.mocks import MWO_CAP_PART, MWO_CAPABILITY_PROFILE, THING
 
 
 def _make_appliance(
@@ -36,6 +37,7 @@ def _make_appliance(
         said=said,
         name=name,
         appliance_info=appliance_info,
+        raw_capabilities=None,
         get_raw_data=lambda: raw_data or {},
     )
 
@@ -136,15 +138,17 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
 
 
 @pytest.mark.parametrize("redact", [True, False])
-async def test_capture_http_capability(
+@pytest.mark.parametrize("backend", ["httpapi", "awsiot"])
+async def test_capture_capability(
     tmp_path: Path,
     appliances_manager: AppliancesManager,
     backend_selector: BackendSelector,
     auth: Auth,
     client_session_fixture: aiohttp.ClientSession,
     redact: bool,
+    backend: str,
 ) -> None:
-    said = "SAIDOVEN1"
+    said = "SAIDOVEN1" if backend == "httpapi" else THING["thingName"]
     args = argparse.Namespace(
         list_only=False,
         capture_all=False,
@@ -157,9 +161,14 @@ async def test_capture_http_capability(
     )
     assert result == 0
 
-    fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
-    model = json.loads(fixture.read_text())
-    path = tmp_path / "httpapi" / f"capability_{model['_id']}.json"
+    if backend == "httpapi":
+        fixture = DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+        model = json.loads(fixture.read_text())
+        capability_id = model["_id"]
+    else:
+        model = MWO_CAPABILITY_PROFILE
+        capability_id = MWO_CAP_PART
+    path = tmp_path / backend / f"capability_{capability_id}.json"
     assert json.loads(path.read_text()) == model
 
 

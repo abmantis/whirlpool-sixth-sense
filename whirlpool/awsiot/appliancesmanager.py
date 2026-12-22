@@ -190,6 +190,7 @@ class AppliancesManager:
             appliance = Appliance(self._mqtt, appliance_data)
             self._unsupported_appliances[appliance_data.said] = appliance
 
+        appliance.raw_capabilities = raw_capabilities
         await appliance.subscribe_topics()
 
         # Invalidate cached property

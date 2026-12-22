@@ -44,6 +44,7 @@ OUTPUT FILES
         httpapi/capability_{id}.json                 - data model, if available
         awsiot/thing_{type}_{model}-{hash}.json      - IoT thing record
         awsiot/state_{type}_{model}-{hash}_full.json - full MQTT state snapshot
+        awsiot/capability_{partNumber}.json          - capability profile
 
     If the model number is unavailable, only the hash is used.
     Existing capability files are left untouched. Different content for the
@@ -388,16 +389,21 @@ def _capture_one(
             f"appliance_{tag}_{suffix}.json": raw_info,
             f"data_{tag}_{suffix}.json": raw_data,
         }
-        if not data_model or not data_model.get("_id"):
-            LOGGER.warning("No data model available for %s", appliance.said)
-        else:
-            model_id = quote(data_model["_id"], safe="")
-            files[f"capability_{model_id}.json"] = data_model
+        capability = data_model
+        id_key = "_id"
     else:
         files = {
             f"thing_{tag}_{suffix}.json": raw_info,
             f"state_{tag}_{suffix}_full.json": raw_data,
         }
+        capability = appliance.raw_capabilities
+        id_key = "partNumber"
+
+    if capability and capability.get(id_key):
+        capability_id = quote(capability[id_key], safe="")
+        files[f"capability_{capability_id}.json"] = capability
+    else:
+        LOGGER.warning("No capability data available for %s", appliance.said)
 
     backend_dir = output_dir / backend_name
     backend_dir.mkdir(parents=True, exist_ok=True)
