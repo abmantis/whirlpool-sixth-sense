@@ -488,3 +488,120 @@ async def test_captured_midi_steam_tourmaline_v2_fixture(
     assert mwo.get_delay_time_remaining() == 0
     assert mwo.get_cook_time_remaining() == 0
     assert mwo.get_cycle_count() == 69
+
+
+async def _microwave_with_cycles(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+) -> Microwave:
+    with open(
+        DATA_DIR / "capability_DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2.json"
+    ) as f:
+        data_model = json.load(f)
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url, payload={"SAIDMWO1": data_model}
+    )
+    assert await unconnected_manager.connect()
+    return _microwave(unconnected_manager)
+
+
+@pytest.mark.parametrize(
+    ["cycle", "arguments", "expected_json"],
+    [
+        (
+            "modeEMEAMWOMicrowave",
+            {"duration_seconds": 90, "power_watts": 800},
+            {
+                "Mwo_ModeSetCook": "1",
+                "Mwo_TimeSetCookTimeSet": "90",
+                "Mwo_CycleSetCookPowerWatts": "800",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            # by key, preheat off, with a delay
+            "Mwo_ModeSetRegularConvectBakeManual",
+            {"target_temp": 180, "preheat": False, "delay_seconds": 600},
+            {
+                "Mwo_ModeSetRegularConvectBake": "1",
+                "Mwo_CycleSetTargetTemp": "1800",
+                "Mwo_CycleSetPreheatOn": "0",
+                "Mwo_TimeSetDelayTime": "600",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            "modeEMEAMWOTurboGrillMW",
+            {"duration_seconds": 300},
+            {
+                "Mwo_ModeSetBroilAndGrill": "6",
+                "Mwo_TimeSetCookTimeSet": "300",
+                "Mwo_CycleSetCookPowerWatts": "350",
+                "Mwo_CycleSetBroilLevel": "5",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+        (
+            # no temperature: the microwave picks it
+            "modeEMEAMWOSPECIALFUNCTIONSRising",
+            {"duration_seconds": 3600},
+            {
+                "Mwo_CycleSetBreadProof": "1",
+                "Mwo_TimeSetCookTimeSet": "3600",
+                "Mwo_OperationSetOperations": "2",
+            },
+        ),
+    ],
+)
+async def test_start_cycle(
+    unconnected_manager: AppliancesManager,
+    auth: Auth,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    cycle: str,
+    arguments: dict,
+    expected_json: dict,
+):
+    mwo = await _microwave_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    url = backend_selector.appliance_command_url
+    aiointercept_mock.post(url, payload={"status": "00"})
+
+    result = await mwo.start_cycle(cycle, **arguments)
+
+    assert result.status is CommandStatus.OK
+    request = aiointercept_mock.requests[("POST", URL(url))][0]
+    assert request.kwargs is not None
+    sent = request.kwargs.get("json")
+    assert isinstance(sent, dict)
+    body = sent["body"]
+    assert body == expected_json
+    # The start operation must come last
+    assert list(body)[-1] == "Mwo_OperationSetOperations"
+
+
+async def test_start_cycle_rejects_unknown_cycles_and_values(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    mwo = await _microwave_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    with pytest.raises(ValueError, match="Unknown cycle"):
+        await mwo.start_cycle("nope")
+    with pytest.raises(ValueError, match="one of"):
+        await mwo.start_cycle("modeEMEAMWOMicrowave", power_watts=700)
+    url = backend_selector.appliance_command_url
+    assert ("POST", URL(url)) not in aiointercept_mock.requests
+
+
+async def test_cycles_unknown_without_data_model(
+    appliances_manager: AppliancesManager,
+):
+    mwo = _microwave(appliances_manager)
+    assert mwo.get_cycles() is None
+    with pytest.raises(ValueError, match="Unknown cycle"):
+        await mwo.start_cycle("modeEMEAMWOMicrowave")

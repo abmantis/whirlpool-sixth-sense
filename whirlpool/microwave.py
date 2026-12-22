@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .cycle import Cycle
 from .oven import KitchenTimer
 from .types import CommandResult
 
@@ -103,6 +104,28 @@ class Microwave(Appliance, ABC):
 
     @abstractmethod
     async def stop_cook(self) -> CommandResult: ...
+
+    @abstractmethod
+    def get_cycles(self) -> tuple[Cycle, ...] | None:
+        """The cycles the microwave offers, or None when unknown."""
+
+    @abstractmethod
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        power_watts: int | None = None,
+        preheat: bool | None = None,
+        delay_seconds: int | None = None,
+    ) -> CommandResult:
+        """Start one of the cycles get_cycles lists, given or by key or name.
+
+        target_temp is in degrees Celsius. Required values left out take the
+        data model's default. Raises ValueError for an unknown cycle or a
+        value it does not take.
+        """
 
     @abstractmethod
     def get_mwo_power_level(self) -> int | None: ...

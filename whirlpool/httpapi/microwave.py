@@ -3,6 +3,7 @@
 import logging
 from typing import override
 
+from ..cycle import Cycle, cycle_attributes
 from ..microwave import (
     HoodFanSpeed,
     HoodLightColor,
@@ -53,6 +54,7 @@ ATTRVAL_STATE_PREHEAT_REACHED = "8"
 ATTRVAL_STATE_DELAYED_START = "12"
 ATTRVAL_STATE_COMPLETED = "13"  # shown for a few seconds at the end of a cycle
 ATTRVAL_OPERATION_CANCEL = "1"  # same code as the HTTP oven cavity
+ATTRVAL_OPERATION_START = "2"  # same code as the HTTP oven cavity
 
 CAVITY_STATE_MAP = {
     ATTRVAL_STATE_IDLE: MicrowaveCavityState.Idle,
@@ -154,6 +156,44 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return await self.send_attributes(
             {ATTR_SET_OPERATIONS: ATTRVAL_OPERATION_CANCEL}
         )
+
+    @override
+    def get_cycles(self) -> tuple[Cycle, ...] | None:
+        if self.capability_profile is None:
+            return None
+        return self.capability_profile.cycles
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        power_watts: int | None = None,
+        preheat: bool | None = None,
+        delay_seconds: int | None = None,
+    ) -> CommandResult:
+        if isinstance(cycle, str):
+            found = next(
+                (c for c in self.get_cycles() or () if cycle in (c.key, c.name)),
+                None,
+            )
+            if found is None:
+                raise ValueError(f"Unknown cycle {cycle!r}")
+            cycle = found
+        attrs = cycle_attributes(
+            cycle,
+            ATTR_PREFIX,
+            duration_seconds=duration_seconds,
+            target_temp=target_temp,
+            power_watts=power_watts,
+            preheat=preheat,
+            delay_seconds=delay_seconds,
+        )
+        # Must come last: the start applies the values above
+        attrs[ATTR_SET_OPERATIONS] = ATTRVAL_OPERATION_START
+        return await self.send_attributes(attrs)
 
     @override
     def get_mwo_power_level(self) -> int | None:
