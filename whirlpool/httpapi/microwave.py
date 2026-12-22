@@ -39,6 +39,7 @@ ATTR_COOK_TIME_REMAINING = ATTR_PREFIX + "TimeStatusCookTimeRemaining"
 ATTR_COOK_TIME_ELAPSED = ATTR_PREFIX + "TimeStatusCycleTimeElapsed"
 ATTR_ODOMETER = ATTR_PREFIX + "CycleStatusOdometer"
 ATTR_SET_OPERATIONS = ATTR_PREFIX + "OperationSetOperations"
+ATTR_DELAY_TIME_REMAINING = ATTR_PREFIX + "TimeStatusDelayTimeRemaining"
 
 ATTRVAL_STATE_IDLE = "0"
 ATTRVAL_STATE_STARTING = "1"  # starting / preheating
@@ -48,6 +49,8 @@ ATTRVAL_STATE_COOKING = "4"
 ATTRVAL_STATE_DOOR_OPEN = "7"
 # Waiting for the user, e.g. preheat target reached
 ATTRVAL_STATE_WAITING = "8"
+# Cycle started with a delay, waiting for its start time
+ATTRVAL_STATE_DELAYED_START = "12"
 ATTRVAL_STATE_COMPLETED = "13"  # shown for a few seconds at the end of a cycle
 ATTRVAL_OPERATION_CANCEL = "1"  # same code as the HTTP oven cavity
 
@@ -156,7 +159,7 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         # The HTTP API reports the power in watts, not as a percentage
         return None
 
-    # TODO: add to parent
+    @override
     def get_cook_power_watts(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_POWER_WATTS)
 
@@ -178,21 +181,43 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     def get_cook_timer_time_complete(self) -> int | None:
         return None
 
-    # TODO: add to parent
+    @override
     def get_cook_time_remaining(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_TIME_REMAINING)
 
-    # TODO: add to parent
+    @override
     def get_cook_time_elapsed(self) -> int | None:
         return self._get_int_attribute(ATTR_COOK_TIME_ELAPSED)
 
-    # TODO: add to parent
+    @override
     def get_cycle_count(self) -> int | None:
         return self._get_int_attribute(ATTR_ODOMETER)
 
-    # TODO: add to parent
+    @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
         return KitchenTimer(appliance=self, timer_id=timer_id)
+
+    def _state_is(self, value: str) -> bool | None:
+        state_raw = self._get_attribute(ATTR_STATUS_STATE)
+        if state_raw is None:
+            return None
+        return state_raw == value
+
+    @override
+    def get_preheating(self) -> bool | None:
+        return self._state_is(ATTRVAL_STATE_STARTING)
+
+    @override
+    def get_preheat_reached(self) -> bool | None:
+        return self._state_is(ATTRVAL_STATE_WAITING)
+
+    @override
+    def get_delayed_start(self) -> bool | None:
+        return self._state_is(ATTRVAL_STATE_DELAYED_START)
+
+    @override
+    def get_delay_time_remaining(self) -> int | None:
+        return self._get_int_attribute(ATTR_DELAY_TIME_REMAINING)
 
     @override
     def get_hood_light_level(self) -> HoodLightLevel | None:

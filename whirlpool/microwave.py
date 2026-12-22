@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .oven import KitchenTimer
 from .types import CommandResult
 
 
@@ -109,6 +110,41 @@ class Microwave(Appliance, ABC):
 
     @abstractmethod
     def get_cook_timer_time_complete(self) -> int | None: ...
+
+    @abstractmethod
+    def get_cook_power_watts(self) -> int | None:
+        """The microwave power of the running cycle, in watts."""
+
+    @abstractmethod
+    def get_cook_time_remaining(self) -> int | None:
+        """Seconds left in the running cycle."""
+
+    @abstractmethod
+    def get_cook_time_elapsed(self) -> int | None:
+        """Seconds the running cycle has been going."""
+
+    @abstractmethod
+    def get_cycle_count(self) -> int | None:
+        """How many cycles the microwave has run."""
+
+    @abstractmethod
+    def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer: ...
+
+    @abstractmethod
+    def get_preheating(self) -> bool | None:
+        """Whether the cavity is preheating to the cycle's temperature."""
+
+    @abstractmethod
+    def get_preheat_reached(self) -> bool | None:
+        """Whether the preheat temperature is reached, waiting for the user."""
+
+    @abstractmethod
+    def get_delayed_start(self) -> bool | None:
+        """Whether a cycle is waiting for its delayed start time."""
+
+    @abstractmethod
+    def get_delay_time_remaining(self) -> int | None:
+        """Seconds left before a delayed cycle starts."""
 
     @abstractmethod
     def get_hood_light_level(self) -> HoodLightLevel | None: ...

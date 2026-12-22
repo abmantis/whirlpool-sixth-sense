@@ -602,6 +602,22 @@ async def _microwave(
     return manager.microwaves[0]
 
 
+async def test_cycle_getters_not_reported_over_aws(
+    connect_aws_manager: ConnectAwsManager,
+) -> None:
+    mw = await _microwave(connect_aws_manager, "capability_mwo.json")
+    assert mw.get_cook_power_watts() is None
+    assert mw.get_cook_time_remaining() is None
+    assert mw.get_cook_time_elapsed() is None
+    assert mw.get_cycle_count() is None
+    assert mw.get_preheating() is None
+    assert mw.get_preheat_reached() is None
+    assert mw.get_delayed_start() is None
+    assert mw.get_delay_time_remaining() is None
+    with pytest.raises(NotImplementedError):
+        mw.get_kitchen_timer()
+
+
 class TestMicrowaveSupports:
     async def test_hood_model_supports_hood(
         self, connect_aws_manager: ConnectAwsManager

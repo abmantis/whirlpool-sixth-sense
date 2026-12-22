@@ -440,3 +440,69 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_turntable_enabled() is True
     assert mwo.get_display_temperature_unit() == "C"
     assert mwo.get_cycle_count() == 1
+
+
+@pytest.mark.parametrize(
+    ["state_raw", "preheating", "preheat_reached", "delayed_start"],
+    [
+        ("0", False, False, False),
+        ("1", True, False, False),
+        ("4", False, False, False),
+        ("8", False, True, False),
+        ("12", False, False, True),
+    ],
+)
+async def test_cycle_state_getters(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    state_raw: str,
+    preheating: bool,
+    preheat_reached: bool,
+    delayed_start: bool,
+):
+    mwo = _microwave(appliances_manager)
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[mwo.said]
+    payload["attributes"]["Mwo_OperationStatusState"]["value"] = state_raw
+    payload["attributes"]["Mwo_TimeStatusDelayTimeRemaining"] = {
+        "value": "54",
+        "updateTime": 1,
+    }
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_preheating() is preheating
+    assert mwo.get_preheat_reached() is preheat_reached
+    assert mwo.get_delayed_start() is delayed_start
+    assert mwo.get_delay_time_remaining() == 54
+
+
+async def test_captured_midi_steam_tourmaline_v2_fixture(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    """Fixture captured with tools/capture_fixtures.py from an idle W9."""
+    mwo = _add_midi_microwave(
+        appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
+    )
+    with open(DATA_DIR / "data_microwave_859991569230-ab7d8258.json") as f:
+        payload = json.load(f)
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
+    assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
+    assert mwo.get_preheating() is False
+    assert mwo.get_preheat_reached() is False
+    assert mwo.get_delayed_start() is False
+    assert mwo.get_delay_time_remaining() == 0
+    assert mwo.get_cook_time_remaining() == 0
+    assert mwo.get_cycle_count() == 69

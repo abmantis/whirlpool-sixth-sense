@@ -14,6 +14,7 @@ from ..microwave import (
 from ..microwave import (
     Microwave as MicrowaveABC,
 )
+from ..oven import KitchenTimer
 from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance, gated_set
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
@@ -134,6 +135,43 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     def get_mwo_power_level(self) -> int | None:
         return self._get_path_int("primaryCavity", "mwoPowerLevel")
+
+    # The AWS IoT state reports none of these
+    @override
+    def get_cook_power_watts(self) -> int | None:
+        return None
+
+    @override
+    def get_cook_time_remaining(self) -> int | None:
+        return None
+
+    @override
+    def get_cook_time_elapsed(self) -> int | None:
+        return None
+
+    @override
+    def get_cycle_count(self) -> int | None:
+        return None
+
+    @override
+    def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
+        raise NotImplementedError()
+
+    @override
+    def get_preheating(self) -> bool | None:
+        return None
+
+    @override
+    def get_preheat_reached(self) -> bool | None:
+        return None
+
+    @override
+    def get_delayed_start(self) -> bool | None:
+        return None
+
+    @override
+    def get_delay_time_remaining(self) -> int | None:
+        return None
 
     @override
     def get_cook_timer_state(self) -> str | None:
