@@ -1,0 +1,22 @@
+{
+  "attributes": {
+    "Brand": "MAYTAG",
+    "CapabilityPartNumber": "W11771435",
+    "Category": "LAUNDRY",
+    "CreatedDate": "2026-12-03_21:32:26",
+    "Name": "4d6179746167204472796572",
+    "Serial": "REDACTED",
+    "UserId": "REDACTED",
+    "WifiMacAddress": "REDACTED",
+    "supportsCertRotation": "false",
+    "supportsRemoteRecipes": "FALSE",
+    "supportsVision": "false"
+  },
+  "billingGroupName": null,
+  "defaultClientId": "996466ca",
+  "thingArn": "REDACTED",
+  "thingId": "REDACTED",
+  "thingName": "996466ca",
+  "thingTypeName": "MED6205RW0",
+  "version": 3
+}
