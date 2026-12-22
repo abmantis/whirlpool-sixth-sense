@@ -29,7 +29,6 @@ from .washer import Washer
 LOGGER = logging.getLogger(__name__)
 
 type ProfileParser = Callable[[dict[str, Any]], CapabilityProfile | None]
-type ProfileCache = dict[tuple[type[Appliance], str], CapabilityProfile | None]
 
 # The backend stops sending an appliance's events over the websocket about 30
 # minutes after the last REST data fetch for that appliance, so periodically
@@ -114,7 +113,6 @@ class AppliancesManager:
         self,
         appliance: dict[str, Any],
         data_model: dict[str, Any] | None = None,
-        profiles: ProfileCache | None = None,
     ) -> None:
         appliance_data = ApplianceInfo(
             said=appliance["SAID"],
@@ -148,24 +146,17 @@ class AppliancesManager:
             Refrigerator: (self._refrigerators, lambda _: None),
             Appliance: (self._unsupported_appliances, lambda _: None),
         }
-        # A reconnect may identify a previously unsupported or misclassified appliance.
+        # A reconnect may identify a previously unsupported or misclassified
+        # appliance, so we need to remove it before adding it again.
         for group, _ in groups.values():
             group.pop(appliance_data.said, None)
         group, parser = groups[cls]
-        profile = None
-        if data_model is not None:
-            key = (cls, str(data_model.get("_id") or appliance_data.said))
-            if profiles is None:
-                profiles = {}
-            if key not in profiles:
-                profiles[key] = parser(data_model)
-            profile = profiles[key]
         group[appliance_data.said] = cls(
             self._backend_selector,
             self._auth,
             self._session,
             appliance_data,
-            capability_profile=profile,
+            capability_profile=parser(data_model) if data_model is not None else None,
         )
 
         # Invalidate the cached property
@@ -272,17 +263,16 @@ class AppliancesManager:
         if owned is None and shared is None:
             return False
 
-        appliances = {a["SAID"]: a for a in (owned or []) + (shared or [])}
-        if not appliances:
+        saids = {a["SAID"]: a for a in (owned or []) + (shared or [])}
+        if not saids:
             return True
         data_models = await download_data_models(
-            self._session, self._backend_selector, self._auth, list(appliances)
+            self._session, self._backend_selector, self._auth, list(saids)
         )
         if not data_models:
             LOGGER.warning("No appliance data models returned; using model names")
-        profiles: ProfileCache = {}
-        for said, appliance in appliances.items():
-            self._add_appliance(appliance, data_models.get(said), profiles)
+        for said, appliance in saids.items():
+            self._add_appliance(appliance, data_models.get(said))
         return True
 
     async def _fetch_all_data(self):

@@ -84,10 +84,23 @@ def http_api_mock(
         repeat=True,
     )
 
+    for said, data in mock_data.items():
+        aiointercept_mock.get(
+            backend_selector.get_appliance_data_url(said),
+            payload=data,
+        )
+
+    return aiointercept_mock
+
+
+@pytest.fixture
+def data_model_mock(
+    backend_selector: BackendSelector, aiointercept_mock: aiointercept
+) -> None:
     with open(
         DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
-    ) as f:
-        oven_data_model = json.load(f)
+    ) as oven_cap_file:
+        oven_data_model = json.load(oven_cap_file)
 
     def data_model_callback(url, **kwargs) -> CallbackResult:
         # Serve the same real oven data model for every test oven (their data
@@ -106,16 +119,6 @@ def http_api_mock(
         callback=data_model_callback,
         repeat=True,
     )
-
-    # Pre-set data URL mocks for all known SAIDs before connect(),
-    # since connect() now internally fetches appliances.
-    for said, data in mock_data.items():
-        aiointercept_mock.get(
-            backend_selector.get_appliance_data_url(said),
-            payload=data,
-        )
-
-    return aiointercept_mock
 
 
 @pytest.fixture
@@ -143,19 +146,26 @@ def aws_api_mock(
     return fake_paho_broker
 
 
-@pytest.fixture(name="appliances_manager")
-async def appliances_manager_fixture(
+@pytest.fixture
+async def unconnected_manager(
     auth: Auth,
     backend_selector: BackendSelector,
     client_session_fixture: aiohttp.ClientSession,
     http_api_mock: aiointercept,
     aws_api_mock: FakePahoBroker,
 ) -> AsyncGenerator[AppliancesManager]:
-    """A manager connected to both the HTTP API and AWS IoT."""
     assert await auth.do_auth()
     appliances_manager = AppliancesManager(
         backend_selector, auth, client_session_fixture
     )
-    await appliances_manager.connect()
     yield appliances_manager
     await appliances_manager.disconnect()
+
+
+@pytest.fixture(name="appliances_manager")
+async def appliances_manager_fixture(
+    unconnected_manager: AppliancesManager, data_model_mock: None
+) -> AppliancesManager:
+    """A manager connected to both the HTTP API and AWS IoT."""
+    assert await unconnected_manager.connect()
+    return unconnected_manager

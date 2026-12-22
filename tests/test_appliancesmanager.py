@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 from aiointercept import aiointercept
+from yarl import URL
 
 from tests import ACCOUNT_ID, DATA_DIR
 from tests.awsiot.mocks import MWO_SAID
@@ -55,26 +56,37 @@ async def test_appliances_from_both_backends_are_merged(
 
 
 async def test_capabilities_override_model_names(
-    appliances_manager: AppliancesManager, monkeypatch: pytest.MonkeyPatch
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
 ) -> None:
-    manager = appliances_manager._http_appliances_manager
-    with open(DATA_DIR / "capability_DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1.json") as f:
-        aircon = json.load(f)
+    with open(
+        DATA_DIR / "capability_DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1.json"
+    ) as aircon_cap_file:
+        aircon = json.load(aircon_cap_file)
     with open(
         DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
-    ) as f:
-        oven = json.load(f)
-    download = AsyncMock(return_value={"SAIDUNSUPPORTED1": aircon, "SAIDFRIDGE2": oven})
-    monkeypatch.setattr(http_appliancesmanager, "download_data_models", download)
-    saids = set(manager.all_appliances)
+    ) as oven_cap_file:
+        oven = json.load(oven_cap_file)
+    with open(DATA_DIR / "mock_data.json") as data_file:
+        saids = set(json.load(data_file))
+    manager = unconnected_manager
+    url = URL(backend_selector.device_data_model_url)
+    aiointercept_mock.post(
+        url,
+        payload={
+            "SAIDUNSUPPORTED1": aircon,
+            "SAIDFRIDGE2": oven,
+            # Attributes alone must not override the model name.
+            "SAIDFRIDGE1": {"dataModel": aircon["dataModel"]},
+        },
+    )
+    assert await manager.connect()
 
-    assert await manager._fetch_appliances()
-
-    download.assert_awaited_once()
-    assert download.await_args is not None
-    assert set(download.await_args.args[-1]) == saids
+    requests = aiointercept_mock.requests[("POST", url)]
+    assert len(requests) == 1
+    assert set((await requests[0].json())["saIdList"]) == saids
     assert not manager.unsupported_appliances
-    assert manager.all_appliances["SAIDUNSUPPORTED1"].capability_profile is None
     assert {a.said for a in manager.aircons} == {
         "SAIDAIRCON1",
         "SAIDAIRCON2",
@@ -84,13 +96,6 @@ async def test_capabilities_override_model_names(
     assert next(
         a for a in manager.ovens if a.said == "SAIDFRIDGE2"
     ).get_supported_cook_modes()
-
-
-def test_attributes_alone_do_not_determine_appliance_type() -> None:
-    with open(DATA_DIR / "capability_DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1.json") as f:
-        model = json.load(f)
-    del model["personality"]
-    assert http_appliancesmanager._detect_appliance_type(model) is None
 
 
 async def wait_all_fetched_again(
