@@ -37,7 +37,6 @@ def _make_appliance(
         said=said,
         name=name,
         appliance_info=appliance_info,
-        raw_capabilities=None,
         get_raw_data=lambda: raw_data or {},
     )
 
@@ -113,7 +112,7 @@ async def test_capture_one_writes_redacted_httpapi_fixtures(
     }
 
     model = {"_id": "DDM_X", "_rev": "2-abc"}
-    capture_fixtures._capture_one(appliance, tmp_path, redact=True, data_model=model)
+    capture_fixtures._capture_one(appliance, tmp_path, redact=True, capability=model)
 
     suffix = capture_fixtures._fixture_suffix("MODEL123", said)
     appliance_data = json.loads(

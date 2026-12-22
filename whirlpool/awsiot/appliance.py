@@ -50,7 +50,6 @@ class Appliance(BaseAppliance):
     ):
         super().__init__(appliance_info)
         self._mqttclient = mqttclient
-        self.raw_capabilities: dict[str, Any] | None = None
 
         self._data_dict: dict[str, Any] = {}
         self._initial_data_event = asyncio.Event()

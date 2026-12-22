@@ -93,6 +93,7 @@ import aiohttp
 
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
+from whirlpool.awsiot.appliance import Appliance as AwsAppliance
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi.appliance import Appliance as HttpAppliance
 from whirlpool.httpapi.capabilities import download_data_models
@@ -347,11 +348,22 @@ async def _capture(
     capture_failures = 0
     for appliance in targets:
         try:
+            if isinstance(appliance, AwsAppliance):
+                info = appliance.appliance_info
+                # Discovery already populated the downloader's cache by part number.
+                downloader = manager._aws_appliances_manager._capability_downloader
+                capability = await downloader.get(
+                    appliance.said,
+                    info.model_number,
+                    info.raw_info["attributes"]["CapabilityPartNumber"],
+                )
+            else:
+                capability = data_models.get(appliance.said)
             _capture_one(
                 appliance,
                 args.output_dir,
                 redact=args.redact,
-                data_model=data_models.get(appliance.said),
+                capability=capability,
             )
         except Exception:
             capture_failures += 1
@@ -368,7 +380,7 @@ def _capture_one(
     output_dir: Path,
     *,
     redact: bool,
-    data_model: dict[str, Any] | None = None,
+    capability: dict[str, Any] | None = None,
 ) -> None:
     """Write the backend's fixture files for a single appliance."""
     backend_name = _backend_name(appliance)
@@ -389,14 +401,12 @@ def _capture_one(
             f"appliance_{tag}_{suffix}.json": raw_info,
             f"data_{tag}_{suffix}.json": raw_data,
         }
-        capability = data_model
         id_key = "_id"
     else:
         files = {
             f"thing_{tag}_{suffix}.json": raw_info,
             f"state_{tag}_{suffix}_full.json": raw_data,
         }
-        capability = appliance.raw_capabilities
         id_key = "partNumber"
 
     if capability and capability.get(id_key):
