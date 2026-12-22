@@ -1,0 +1,4556 @@
+{
+  "_id": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+  "_rev": null,
+  "ddm": {
+    "_id": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+    "ddmName": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+    "modelNo": "859991544610,859991569230",
+    "createdAt": null,
+    "createdBy": "LADUL",
+    "brandName": "Whirlpool",
+    "category": "Cooking",
+    "version": "1",
+    "ccuriVersion": "1",
+    "ccURI": "API144_COOKING_V55"
+  },
+  "dataModel": {
+    "attributes": [
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoVersion",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "Version",
+        "RangeValues": {
+          "Max": 55,
+          "StepSize": 1,
+          "Min": 55
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoVersion",
+        "Default": 55,
+        "Key": "0x01010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoSaid",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Said",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoSaid",
+        "Default": "0",
+        "Key": "0x01010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoMacAddress",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MacAddress",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoMacAddress",
+        "Default": "0",
+        "Key": "0x01010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Instance": "XCat_WifiStatus",
+        "IsTimeSeries": false,
+        "DataType": "IntegerSigned8Bit",
+        "AttributeName": "RssiAntennaDiversity",
+        "RangeValues": {
+          "Max": -10,
+          "StepSize": 1,
+          "Min": -99
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Default": -99,
+        "Key": "0x01020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiStatusIspCheck",
+        "Instance": "XCat_WifiStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "IspCheck",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_WifiStatusIspCheck",
+        "Default": false,
+        "Key": "0x01020006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusRunningHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RunningHours",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusRunningHours",
+        "Default": 0,
+        "Key": "0x01050001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusTotalHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TotalHours",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusTotalHours",
+        "Default": 0,
+        "Key": "0x01050002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusCycleCount",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CycleCount",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusCycleCount",
+        "Default": 0,
+        "Key": "0x01050003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModelNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Default": "0",
+        "Key": "0x01060001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SerialNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Default": "0",
+        "Key": "0x01060002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_DateTimeSetDateTimeSet",
+        "Instance": "XCat_DateTimeSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "DateTimeSet",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_DateTimeSetDateTimeSet",
+        "Default": "0",
+        "Key": "0x01070001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_RemoteSetRemoteControlEnable",
+        "Instance": "XCat_RemoteSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RemoteControlEnable",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_RemoteSetRemoteControlEnable",
+        "Default": false,
+        "Key": "0x01080001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PublishApplianceState",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Default": false,
+        "Key": "0x01090001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RebootWifiCommModule",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Default": false,
+        "Key": "0x01090002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DeprovisionWifiCommModule",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Default": false,
+        "Key": "0x01090003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetDisableWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DisableWifiCommModule",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_WifiSetDisableWifiCommModule",
+        "Default": false,
+        "Key": "0x01090004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetIspAuthorized",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "IspAuthorized",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetIspAuthorized",
+        "Default": "0",
+        "EnumValues": {
+          "0": "IspAuthorizedNotAuthorized",
+          "1": "IspAuthorizedSchedule",
+          "2": "IspAuthorizedImmediate"
+        },
+        "Key": "0x01090005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetIspFirmwareDescriptionUrl",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "IspFirmwareDescriptionUrl",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetIspFirmwareDescriptionUrl",
+        "Default": "0",
+        "Key": "0x01090006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": true,
+        "DataType": "String",
+        "AttributeName": "CustomerFaultCode",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Default": "F0,E0,0",
+        "Key": "0x02020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusNotification",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Notification",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusNotification",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "PreheatMinus25",
+          "2": "PreheatComplete",
+          "4": "FlipTime",
+          "5": "CookTimeAlmostComplete"
+        },
+        "Key": "0x02020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetLanguage",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Language",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetLanguage",
+        "Default": "0",
+        "EnumValues": {
+          "11": "Finnish",
+          "22": "Polish",
+          "33": "French",
+          "12": "German",
+          "23": "Portuguese",
+          "34": "Spanish",
+          "13": "Greek",
+          "24": "Romanian",
+          "35": "LatinAmericanPortuguese",
+          "25": "Russian",
+          "15": "Hungarian",
+          "26": "Slovak",
+          "17": "Italian",
+          "28": "Swedish",
+          "29": "Turkish",
+          "19": "Latvian",
+          "0": "English",
+          "7": "Czech",
+          "8": "Danish",
+          "9": "Dutch",
+          "30": "Ukrainian",
+          "20": "Lithuanian",
+          "31": "Norwegian"
+        },
+        "Key": "0x02030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetTempUnits",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "TempUnits",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetTempUnits",
+        "Default": "0",
+        "EnumValues": {
+          "0": "DegreesC",
+          "1": "DegreesF"
+        },
+        "Key": "0x02030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetEnable24Hour",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Enable24Hour",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetEnable24Hour",
+        "Default": false,
+        "Key": "0x02030006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetBrightnessPercent",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "BrightnessPercent",
+        "RangeValues": {
+          "Max": 255,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetBrightnessPercent",
+        "Default": 100,
+        "Key": "0x0203000A"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetControlLock",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "ControlLock",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetControlLock",
+        "Default": false,
+        "Key": "0x02040002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetKeyPressToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "KeyPressToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetKeyPressToneVolume",
+        "Default": "3",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeLow",
+          "2": "VolumeMedium",
+          "3": "VolumeHigh",
+          "4": "VolumeMax"
+        },
+        "Key": "0x02040004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetAlertToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "AlertToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetAlertToneVolume",
+        "Default": "3",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeLow",
+          "2": "VolumeMedium",
+          "3": "VolumeHigh",
+          "4": "VolumeMax"
+        },
+        "Key": "0x02040008"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_TimeStatusCookTimeRemaining",
+        "Instance": "Mwo_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeRemaining",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_TimeStatusCookTimeRemaining",
+        "Default": 0,
+        "Key": "0x04010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_TimeStatusCycleTimeElapsed",
+        "Instance": "Mwo_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CycleTimeElapsed",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_TimeStatusCycleTimeElapsed",
+        "Default": 0,
+        "Key": "0x04010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_TimeStatusDelayTimeRemaining",
+        "Instance": "Mwo_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTimeRemaining",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_TimeStatusDelayTimeRemaining",
+        "Default": 0,
+        "Key": "0x04010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_DisplayStatusDisplayTemp",
+        "Instance": "Mwo_DisplayStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "DisplayTemp",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_DisplayStatusDisplayTemp",
+        "Default": 0,
+        "Key": "0x04020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_OperationStatusCookTimeState",
+        "Instance": "Mwo_OperationStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CookTimeState",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_OperationStatusCookTimeState",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Running",
+          "2": "Pause",
+          "3": "Complete"
+        },
+        "Key": "0x04030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_OperationStatusDoorOpen",
+        "Instance": "Mwo_OperationStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DoorOpen",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_OperationStatusDoorOpen",
+        "Default": false,
+        "Key": "0x04030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_OperationStatusState",
+        "Instance": "Mwo_OperationStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "State",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_OperationStatusState",
+        "Default": "0",
+        "EnumValues": {
+          "11": "WaitAddIngredient",
+          "12": "Delay",
+          "13": "PostCycleProgramming",
+          "0": "Off",
+          "1": "PreheatingOven",
+          "2": "Programming",
+          "3": "Cooling",
+          "4": "NormalSteady",
+          "5": "Continue",
+          "6": "Sense",
+          "7": "Door",
+          "8": "WaitAddFood",
+          "9": "WaitTurnFood",
+          "10": "WaitStirFood"
+        },
+        "Key": "0x04030003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleStatusOdometer",
+        "Instance": "Mwo_CycleStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Odometer",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_CycleStatusOdometer",
+        "Default": 0,
+        "Key": "0x04040001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleStatusLimitedCycle",
+        "Instance": "Mwo_CycleStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "LimitedCycle",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_CycleStatusLimitedCycle",
+        "Default": false,
+        "Key": "0x04040004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_TimeSetCookTimeSet",
+        "Instance": "Mwo_TimeSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeSet",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_TimeSetCookTimeSet",
+        "Default": 0,
+        "Key": "0x04060001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_TimeSetDelayTime",
+        "Instance": "Mwo_TimeSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTime",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_TimeSetDelayTime",
+        "Default": 0,
+        "Key": "0x04060003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_DisplaySetLightOn",
+        "Instance": "Mwo_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "LightOn",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_DisplaySetLightOn",
+        "Default": false,
+        "Key": "0x04070001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_DisplaySetZonedMessage",
+        "Instance": "Mwo_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ZonedMessage",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Mwo_DisplaySetZonedMessage",
+        "Default": "0",
+        "Key": "0x04070004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_OperationSetCookTimeCompleteAction",
+        "Instance": "Mwo_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CookTimeCompleteAction",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_OperationSetCookTimeCompleteAction",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Unset",
+          "1": "StayOn",
+          "2": "KeepWarm",
+          "3": "TurnOff",
+          "4": "ProcessCmpltActionAutoAdvance",
+          "5": "ProcessCmpltActionWaitForNextCommand",
+          "6": "ProcessCmpltActionWaitForTimeExpire",
+          "7": "ProcessCmpltActionWaitForDoor",
+          "8": "ProcessCmpltActionWaitForEvent",
+          "9": "ProcessCmpltActionWaitForCommandOrDoor"
+        },
+        "Key": "0x04080001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_OperationSetOperations",
+        "Instance": "Mwo_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Operations",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_OperationSetOperations",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "Cancel",
+          "2": "Start",
+          "4": "Modify",
+          "5": "Pause"
+        },
+        "Key": "0x04080002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetTargetTemp",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TargetTemp",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetTargetTemp",
+        "Default": 0,
+        "Key": "0x04090001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetDoneness",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Doneness",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetDoneness",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Unset",
+          "1": "Rare",
+          "3": "Medium",
+          "5": "WellDone"
+        },
+        "Key": "0x04090002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetTurntable",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Turntable",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetTurntable",
+        "Default": true,
+        "Key": "0x04090005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetExtraCookingTime",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "ExtraCookingTime",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetExtraCookingTime",
+        "Default": 0,
+        "Key": "0x04090007"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetBroilLevel",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BroilLevel",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetBroilLevel",
+        "Default": "0",
+        "EnumValues": {
+          "0": "BroilLevelNone",
+          "1": "BroilLevelLow",
+          "3": "BroilLevelMedium",
+          "5": "BroilLevelHigh"
+        },
+        "Key": "0x04090009"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetSteamLevel",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "SteamLevel",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetSteamLevel",
+        "Default": "0",
+        "EnumValues": {
+          "0": "AssistedSteamLevelNone",
+          "1": "AssistedSteamLevelLow",
+          "3": "AssistedSteamLevelMedium",
+          "5": "AssistedSteamLevelHigh"
+        },
+        "Key": "0x0409000B"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetBreadProof",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BreadProof",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetBreadProof",
+        "Default": "0",
+        "EnumValues": {
+          "0": "BreadProofNone",
+          "1": "BreadProofStandard"
+        },
+        "Key": "0x0409000C"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetCookPowerWatts",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "CookPowerWatts",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetCookPowerWatts",
+        "Default": 0,
+        "Key": "0x0409000D"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CycleSetPreheatOn",
+        "Instance": "Mwo_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PreheatOn",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CycleSetPreheatOn",
+        "Default": false,
+        "Key": "0x0409000E"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CulinaryCtrSetId",
+        "Instance": "Mwo_CulinaryCtrSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "Id",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CulinaryCtrSetId",
+        "Default": 0,
+        "Key": "0x040A0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CulinaryCtrSetQuantity",
+        "Instance": "Mwo_CulinaryCtrSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "Quantity",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CulinaryCtrSetQuantity",
+        "Default": 0,
+        "Key": "0x040A0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CustomCycleSetId",
+        "Instance": "Mwo_CustomCycleSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Id",
+        "RangeValues": {
+          "Max": 255,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CustomCycleSetId",
+        "Default": 0,
+        "Key": "0x040B0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_CustomCycleSetStep",
+        "Instance": "Mwo_CustomCycleSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Step",
+        "RangeValues": {
+          "Max": 255,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_CustomCycleSetStep",
+        "Default": 0,
+        "Key": "0x040B0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_StatusState",
+        "Instance": "KitchenTimer01_Status",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "State",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "KitchenTimer01_StatusState",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Running",
+          "3": "Completed",
+          "4": "Programming"
+        },
+        "Key": "0x08010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_StatusTimeRemaining",
+        "Instance": "KitchenTimer01_Status",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TimeRemaining",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "KitchenTimer01_StatusTimeRemaining",
+        "Default": 0,
+        "Key": "0x08010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_SetTimeSet",
+        "Instance": "KitchenTimer01_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TimeSet",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "KitchenTimer01_SetTimeSet",
+        "Default": 0,
+        "Key": "0x08050001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_SetOperations",
+        "Instance": "KitchenTimer01_Set",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Operations",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "KitchenTimer01_SetOperations",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "Cancel",
+          "2": "Start"
+        },
+        "Key": "0x08050002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeStatusIdle",
+        "Instance": "Mwo_ModeStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Idle",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Mwo_ModeStatusIdle",
+        "Default": true,
+        "Key": "0x0B010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetConvectBake",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "ConvectBake",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetConvectBake",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual",
+          "20": "FastPreheat"
+        },
+        "Key": "0x0B020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetSteamCook",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "SteamCook",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetSteamCook",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "19": "SteamClean"
+        },
+        "Key": "0x0B020004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetCook",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Cook",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetCook",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual"
+        },
+        "Key": "0x0B020010"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetKeepWarm",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "KeepWarm",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetKeepWarm",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual"
+        },
+        "Key": "0x0B020014"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetBroilAndGrill",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BroilAndGrill",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetBroilAndGrill",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "ManualGrill",
+          "4": "ManualGrillAndMwo",
+          "5": "ManualConvectGrill",
+          "6": "ManualConvectGrillAndMwo"
+        },
+        "Key": "0x0B020018"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetBrowningPan",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BrowningPan",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetBrowningPan",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual"
+        },
+        "Key": "0x0B020019"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetRegularConvectBake",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "RegularConvectBake",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetRegularConvectBake",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual"
+        },
+        "Key": "0x0B02001D"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Mwo_ModeSetRegularConvectBakeAndMw",
+        "Instance": "Mwo_ModeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "RegularConvectBakeAndMw",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Mwo_ModeSetRegularConvectBakeAndMw",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Manual"
+        },
+        "Key": "0x0B02001E"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CycleMyCreation",
+        "Instance": "Relational_Cycle",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MyCreation",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_CycleMyCreation",
+        "Default": "0",
+        "Key": "0xFD020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CycleRecentCycles",
+        "Instance": "Relational_Cycle",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "RecentCycles",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CycleRecentCycles",
+        "Default": "0",
+        "Key": "0xFD020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeOpen",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_EnvelopeOpen",
+        "Default": 0,
+        "Key": "0xFE010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeClose",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_EnvelopeClose",
+        "Default": 0,
+        "Key": "0xFE010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeAction",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Action",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_EnvelopeAction",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Create",
+          "1": "Get",
+          "2": "Update",
+          "3": "Delete",
+          "4": "Publish",
+          "5": "Start",
+          "6": "SetOnDisplay",
+          "7": "Running"
+        },
+        "Key": "0xFE010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityOpen",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_EntityOpen",
+        "Default": 0,
+        "Key": "0xFE020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityClose",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_EntityClose",
+        "Default": 0,
+        "Key": "0xFE020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityName",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Name",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityName",
+        "Default": "0",
+        "Key": "0xFE020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityId",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Id",
+        "RangeValues": {
+          "Max": 255,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityId",
+        "Default": 0,
+        "Key": "0xFE020004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_ArrayOpen",
+        "Instance": "Relational_Array",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_ArrayOpen",
+        "Default": 0,
+        "Key": "0xFE030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_ArrayClose",
+        "Instance": "Relational_Array",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "Relational_ArrayClose",
+        "Default": 0,
+        "Key": "0xFE030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_to_Appliance",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Relational_to_Appliance",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_to_Appliance",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "M2MSubList",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "M2MSubList",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "M2MSubList",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ApplianceVersionNumber",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "ApplianceVersionNumber",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "ApplianceVersionNumber",
+        "Default": 0,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "EnergyProfileSetting",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "EnergyProfileSetting",
+        "RangeValues": {
+          "Max": 4294967295,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "EnergyProfileSetting",
+        "Default": 0,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ISPBundleAttributes",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ISPBundleAttributes",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "ISPBundleAttributes",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "RatePlanID",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "RatePlanID",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "RatePlanID",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "UtilityID",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "UtilityID",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "UtilityID",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "trid",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "trid",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "trid",
+        "Default": 0,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Online",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Online",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Online",
+        "Default": false,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "UtcOffset",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned32Bit",
+        "AttributeName": "UtcOffset",
+        "RangeValues": {
+          "Max": 2147483647,
+          "StepSize": 1,
+          "Min": -2147483648
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "UtcOffset",
+        "Default": 0,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "DstOffset",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned32Bit",
+        "AttributeName": "DstOffset",
+        "RangeValues": {
+          "Max": 2147483647,
+          "StepSize": 1,
+          "Min": -2147483648
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "DstOffset",
+        "Default": 0,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "TimeZoneId",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "TimeZoneId",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "TimeZoneId",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "DateTimeMode",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "DateTimeMode",
+        "RangeValues": {
+          "Max": 65535,
+          "StepSize": 1,
+          "Min": 0
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "DateTimeMode",
+        "Default": 0,
+        "Key": "0x00000000"
+      }
+    ],
+    "id": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
+  },
+  "personality": {
+    "capability": [
+      {
+        "Capability": {
+          "MwoCavity": {
+            "SetCycle": {
+              "eMEAManualFunctions": {
+                "Mwo_ModeSetCookManual": {
+                  "Name": "modeEMEAMWOMicrowave",
+                  "Attributes": {
+                    "Mwo_ModeSetCook": [
+                      "Manual"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetBrowningPanManual": {
+                  "Name": "modeEMEAMWOCrisp",
+                  "Attributes": {
+                    "Mwo_ModeSetBrowningPan": [
+                      "Manual"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetRegularConvectBakeManual": {
+                  "Name": "modeEMEAMWOForcedAir",
+                  "Attributes": {
+                    "Mwo_ModeSetRegularConvectBake": [
+                      "Manual"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetRegularConvectBakeAndMwManual": {
+                  "Name": "modeEMEAMWOForcedAirMW",
+                  "Attributes": {
+                    "Mwo_ModeSetRegularConvectBakeAndMw": [
+                      "Manual"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetBroilAndGrillManualGrill": {
+                  "Name": "modeEMEAMWOGrill",
+                  "Attributes": {
+                    "Mwo_ModeSetBroilAndGrill": [
+                      "ManualGrill"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetBroilAndGrillManualGrillAndMwo": {
+                  "Name": "modeEMEAMWOGrillMW",
+                  "Attributes": {
+                    "Mwo_ModeSetBroilAndGrill": [
+                      "ManualGrillAndMwo"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetBroilAndGrillManualConvectGrill": {
+                  "Name": "modeEMEAMWOTurboGrill",
+                  "Attributes": {
+                    "Mwo_ModeSetBroilAndGrill": [
+                      "ManualConvectGrill"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetBroilAndGrillManualConvectGrillAndMwo": {
+                  "Name": "modeEMEAMWOTurboGrillMW",
+                  "Attributes": {
+                    "Mwo_ModeSetBroilAndGrill": [
+                      "ManualConvectGrillAndMwo"
+                    ]
+                  }
+                },
+                "Mwo_ModeSetConvectBakeFastPreheat": {
+                  "Name": "modeEMEAMWOFastPreheating",
+                  "Attributes": {
+                    "Mwo_ModeSetConvectBake": [
+                      "FastPreheat"
+                    ]
+                  }
+                },
+                "modeCatEMEAMWOSPECIALFUNCTIONS": {
+                  "Mwo_ModeSetKeepWarmManual": {
+                    "Name": "modeEMEAMWOSPECIALFUNCTIONSKeepWarm",
+                    "Attributes": {
+                      "Mwo_ModeSetKeepWarm": [
+                        "Manual"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CycleSetBreadProofBreadProofStandard": {
+                    "Name": "modeEMEAMWOSPECIALFUNCTIONSRising",
+                    "Attributes": {
+                      "Mwo_CycleSetBreadProof": [
+                        "BreadProofStandard"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  }
+                }
+              },
+              "eMEA6thSenseFunctions": {
+                "foodCatEMEAMWO6thSENSEDEFROST": {
+                  "Mwo_CulinaryCtrSetId168": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTCrispBreadDefrost",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "168"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId170": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTMeat",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "170"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId171": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTPoultry",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "171"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId169": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTFish",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "169"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId172": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTVegetables",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "172"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId503": {
+                    "Name": "foodEMEAMWO6thSENSEDEFROSTBread",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "503"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  }
+                },
+                "foodCatEMEAMWO6thSENSEReheat": {
+                  "Mwo_CulinaryCtrSetId491": {
+                    "Name": "foodEMEAMWO6thSENSEREHEATDinnerPlate",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "491"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId492": {
+                    "Name": "foodEMEAMWO6thSENSEREHEATDinnerPlatefrozen",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "492"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId493": {
+                    "Name": "foodEMEAMWO6thSENSEREHEATSoup",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "493"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId494": {
+                    "Name": "foodEMEAMWO6thSENSEREHEATBeverage",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "494"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  }
+                },
+                "foodCatEMEAMWO6thSENSEAIRFRY": {
+                  "Mwo_CulinaryCtrSetId479": {
+                    "Name": "foodEMEAMWOMEATChickenfilletsbreaded",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "479"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId206": {
+                    "Name": "foodEMEAMWOFRIEDFISHSEAFOODFishandChipsfrozen",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "206"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId504": {
+                    "Name": "foodEMEAMWOFRIEDFISHSEAFOODMixedfriedfishfrozen",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "504"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId212": {
+                    "Name": "foodEMEAMWOFRIEDVEGETABLESPotatoesFriedfrozen",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "212"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  },
+                  "Mwo_CulinaryCtrSetId273": {
+                    "Name": "foodEMEAMWOSNACKSFriedCheesefrozen",
+                    "Attributes": {
+                      "Mwo_CulinaryCtrSetId": [
+                        "273"
+                      ]
+                    },
+                    "Type": [
+                      "DoorEvent"
+                    ]
+                  }
+                },
+                "foodCatEMEAMWO6thSENSEFOOD": {
+                  "foodCatEMEAMWORICEPASTA": {
+                    "Mwo_CulinaryCtrSetId246": {
+                      "Name": "foodEMEAMWORICEPASTARice",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "246"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId245": {
+                      "Name": "foodEMEAMWORICEPASTAPasta",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "245"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId189": {
+                      "Name": "foodEMEAMWOCASSEROLEBAKEDPASTALasagnafrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "189"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  },
+                  "foodCatEMEAMWOMEAT": {
+                    "Mwo_CulinaryCtrSetId175": {
+                      "Name": "foodEMEAMWOBEEFHamburger",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "175"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId479": {
+                      "Name": "foodEMEAMWOMEATChickenfilletsbreaded",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "479"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId480": {
+                      "Name": "foodEMEAMWOMEATSteamedChickenFillets",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "480"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  },
+                  "foodCatEMEAMWOFISH": {
+                    "Mwo_CulinaryCtrSetId481": {
+                      "Name": "foodEMEAMWOFISHSteamedFishFillets",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "481"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId206": {
+                      "Name": "foodEMEAMWOFRIEDFISHSEAFOODFishandChipsfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "206"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId204": {
+                      "Name": "foodEMEAMWOFRIEDFISHSEAFOODBreadedFishStickfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "204"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId504": {
+                      "Name": "foodEMEAMWOFRIEDFISHSEAFOODMixedfriedfishfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "504"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  },
+                  "foodCatEMEAMWOVEGETABLES": {
+                    "Mwo_CulinaryCtrSetId482": {
+                      "Name": "foodEMEAMWOVEGETABLESJacketPotatoes",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "482"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId483": {
+                      "Name": "foodEMEAMWOVEGETABLESPotatoesFriedfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "483"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId484": {
+                      "Name": "foodEMEAMWOVEGETABLESVegetables",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "484"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId485": {
+                      "Name": "foodEMEAMWOVEGETABLESVegetablesfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "485"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId486": {
+                      "Name": "foodEMEAMWOVEGETABLESVegetablesCanned",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "486"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId487": {
+                      "Name": "foodEMEAMWOVEGETABLESSteamedRootsTubers",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "487"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId488": {
+                      "Name": "foodEMEAMWOVEGETABLESSteamedVegetables",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "488"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId489": {
+                      "Name": "foodEMEAMWOVEGETABLESSteamedVegetablesfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "489"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId490": {
+                      "Name": "foodEMEAMWOVEGETABLESSteamedFruits",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "490"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  },
+                  "foodCatEMEAMWOPIZZA": {
+                    "Mwo_CulinaryCtrSetId240": {
+                      "Name": "foodEMEAMWOPIZZAThinPizzafrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "240"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId239": {
+                      "Name": "foodEMEAMWOPIZZAThickPizzafrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "239"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  },
+                  "foodCatEMEAMWOSNACKS": {
+                    "Mwo_CulinaryCtrSetId275": {
+                      "Name": "foodEMEAMWOSNACKSPopcorn",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "275"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId271": {
+                      "Name": "foodEMEAMWOSNACKSChickenWingsfrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "271"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    },
+                    "Mwo_CulinaryCtrSetId273": {
+                      "Name": "foodEMEAMWOSNACKSFriedCheesefrozen",
+                      "Attributes": {
+                        "Mwo_CulinaryCtrSetId": [
+                          "273"
+                        ]
+                      },
+                      "Type": [
+                        "DoorEvent"
+                      ]
+                    }
+                  }
+                }
+              },
+              "Default": "Mwo_ModeSetCookManual"
+            },
+            "CapabilityData": {
+              "Mwo_ModeSetBroilAndGrillManualConvectGrillAndMwo": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 5400,
+                      "Step": 1,
+                      "Default": 60
+                    }
+                  },
+                  "Mwo_CycleSetCookPowerWatts": {
+                    "Default": 350,
+                    "List": [
+                      90,
+                      160,
+                      350,
+                      500,
+                      650
+                    ]
+                  },
+                  "Mwo_CycleSetBroilLevel": {
+                    "Default": "BroilLevelHigh",
+                    "Enumeration": [
+                      "BroilLevelHigh"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetBroilAndGrillManualConvectGrill": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CycleSetBroilLevel": {
+                    "Default": "BroilLevelHigh",
+                    "Enumeration": [
+                      "BroilLevelHigh"
+                    ]
+                  }
+                },
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 14400,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  },
+                  "Mwo_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 14400,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {}
+              },
+              "Mwo_CycleSetBreadProofBreadProofStandard": {
+                "Accessories": [],
+                "Required": {},
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetKeepWarmManual": {
+                "Accessories": [],
+                "Required": {},
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetCookManual": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 5400,
+                      "Step": 1,
+                      "Default": 60
+                    }
+                  },
+                  "Mwo_CycleSetCookPowerWatts": {
+                    "Default": 1000,
+                    "List": [
+                      90,
+                      160,
+                      350,
+                      500,
+                      650,
+                      800,
+                      1000
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetBroilAndGrillManualGrillAndMwo": {
+                "Accessories": [],
+                "NonEditable": {
+                  "Mwo_CycleSetBroilLevel": "BroilLevelHigh"
+                },
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 5400,
+                      "Step": 1,
+                      "Default": 60
+                    }
+                  },
+                  "Mwo_CycleSetCookPowerWatts": {
+                    "Default": 350,
+                    "List": [
+                      90,
+                      160,
+                      350,
+                      500,
+                      650
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetBroilAndGrillManualGrill": {
+                "Accessories": [],
+                "NonEditable": {
+                  "Mwo_CycleSetBroilLevel": "BroilLevelHigh"
+                },
+                "Required": {},
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 14400,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  },
+                  "Mwo_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 14400,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {}
+              },
+              "Mwo_ModeSetRegularConvectBakeAndMwManual": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "Min": 500,
+                      "Max": 2000,
+                      "StepC": 5,
+                      "StepF": 25,
+                      "Default": 1600
+                    }
+                  },
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 5400,
+                      "Step": 1,
+                      "Default": 60
+                    }
+                  },
+                  "Mwo_CycleSetCookPowerWatts": {
+                    "Default": 160,
+                    "List": [
+                      90,
+                      160,
+                      350
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_ModeSetRegularConvectBakeManual": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "Min": 300,
+                      "Max": 2250,
+                      "StepC": 5,
+                      "StepF": 25,
+                      "Default": 1600
+                    }
+                  }
+                },
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 1,
+                      "Max": 43200,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  },
+                  "Mwo_CycleSetPreheatOn": {
+                    "Bool": [
+                      false,
+                      true
+                    ],
+                    "Default": true
+                  },
+                  "Mwo_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {}
+              },
+              "Mwo_ModeSetConvectBakeFastPreheat": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "Min": 500,
+                      "Max": 2250,
+                      "StepC": 5,
+                      "StepF": 25,
+                      "Default": 1600
+                    }
+                  }
+                },
+                "Optional": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 1,
+                      "Max": 43200,
+                      "Step": 1,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {}
+              },
+              "Mwo_ModeSetBrowningPanManual": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 5400,
+                      "Step": 1,
+                      "Default": 60
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId486": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 8000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId485": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 8000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId484": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 8000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId489": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId488": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId487": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId490": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId483": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 4000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId482": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 10000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId275": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId273": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 500,
+                      "Max": 3000,
+                      "Step": 25,
+                      "Default": 500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId271": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 5000,
+                      "Step": 1,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId246": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 2700,
+                      "Step": 1,
+                      "Default": 900
+                    }
+                  },
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 10,
+                      "Max": 40,
+                      "Step": 1,
+                      "Default": 10,
+                      "Display_Units": "portions"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId245": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 5,
+                      "Max": 1800,
+                      "Step": 1,
+                      "Default": 600
+                    }
+                  },
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 10,
+                      "Max": 30,
+                      "Step": 1,
+                      "Default": 10,
+                      "Display_Units": "portions"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId240": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 6000,
+                      "Step": 1,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId239": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 3000,
+                      "Max": 8000,
+                      "Step": 1,
+                      "Default": 3000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId480": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId479": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 4000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId212": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId504": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 4000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId206": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 4000,
+                      "Step": 1,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId204": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId481": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId189": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 3500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId175": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 6000,
+                      "Step": 1,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId493": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2000,
+                      "Max": 8000,
+                      "Step": 25,
+                      "Default": 2000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId492": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 2500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId491": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 2500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 2500,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId494": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  },
+                  "Mwo_CycleSetDoneness": {
+                    "Default": "Medium",
+                    "Enumeration": [
+                      "Rare",
+                      "Medium",
+                      "WellDone"
+                    ]
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId172": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 15000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId171": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 25000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId170": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 20000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId169": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 15000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId168": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 500,
+                      "Max": 5000,
+                      "Step": 25,
+                      "Default": 500,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              },
+              "Mwo_CulinaryCtrSetId503": {
+                "Accessories": [],
+                "Required": {
+                  "Mwo_CulinaryCtrSetQuantity": {
+                    "Range": {
+                      "Min": 1000,
+                      "Max": 10000,
+                      "Step": 25,
+                      "Default": 1000,
+                      "Display_Units": "grams"
+                    }
+                  }
+                },
+                "Optional": {},
+                "Notification": {
+                  "Mwo_CycleSetExtraCookingTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 600,
+                      "Step": 30,
+                      "Default": 0
+                    }
+                  }
+                },
+                "Precondition": {
+                  "Mwo_CycleStatusLimitedCycle": true
+                }
+              }
+            }
+          }
+        },
+        "AttributesMapping": {
+          "MwoCavity": {
+            "DoorOpen": "Mwo_OperationStatusDoorOpen",
+            "CycleSetExtraCookingTime": "Mwo_CycleSetExtraCookingTime",
+            "ControlLock": "Sys_OperationSetControlLock",
+            "BroilLevel": "Mwo_CycleSetBroilLevel",
+            "CavityLight": "Mwo_DisplaySetLightOn",
+            "DelayTimeRemaining": "Mwo_TimeStatusDelayTimeRemaining",
+            "MWCookPower": "Mwo_CycleSetCookPowerWatts",
+            "CulinaryCtrSetQuantity": "Mwo_CulinaryCtrSetQuantity",
+            "CavityActualTemp": "Mwo_DisplayStatusDisplayTemp",
+            "TimeElapsed": "Mwo_TimeStatusCycleTimeElapsed",
+            "CavityTargetTemp": "Mwo_CycleSetTargetTemp",
+            "OpStatusCleanOven": "Mwo_ModeSetSteamCook",
+            "PreheatRequired": "Mwo_CycleSetPreheatOn",
+            "CookTimeRemaining": "Mwo_TimeStatusCookTimeRemaining",
+            "CycleName": [
+              "Mwo_CulinaryCtrSetId",
+              "Mwo_ModeSetCook",
+              "Mwo_ModeSetRegularConvectBake",
+              "Mwo_ModeSetRegularConvectBakeAndMw",
+              "Mwo_ModeSetBroilAndGrill",
+              "Mwo_ModeSetConvectBake",
+              "Mwo_ModeSetKeepWarm",
+              "Mwo_CycleSetBreadProof",
+              "Mwo_ModeSetBrowningPan"
+            ],
+            "CookTimeSetTime": "Mwo_TimeSetCookTimeSet",
+            "CavityOperations": "Mwo_OperationSetOperations",
+            "CycleSetDoneness": "Mwo_CycleSetDoneness",
+            "DelayTimeSetTime": "Mwo_TimeSetDelayTime",
+            "OpStatusState": "Mwo_OperationStatusState",
+            "CulinaryCtrSetId": "Mwo_CulinaryCtrSetId",
+            "FaultCode": "Sys_AlertStatusCustomerFaultCode",
+            "CookTimerState": "Mwo_OperationStatusCookTimeState"
+          },
+          "Common": {
+            "RemoteEnabledStatus": "XCat_RemoteSetRemoteControlEnable",
+            "TempDisplayUnits": "Sys_DisplaySetTempUnits"
+          }
+        },
+        "CycleOrder": {
+          "MwoCavity": []
+        },
+        "CavityOrder": [
+          "MwoCavity"
+        ],
+        "Features": {
+          "MwoCavity": {
+            "CycleInstructions": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "CyclesHistory": {
+              "Visible": false,
+              "ReadOnly": false,
+              "SendCommandAttributes": [
+                "Mwo_ModeSetCook",
+                "Mwo_ModeSetRegularConvectBake",
+                "Mwo_ModeSetRegularConvectBakeAndMw",
+                "Mwo_ModeSetBroilAndGrill",
+                "Mwo_ModeSetConvectBake",
+                "Mwo_ModeSetKeepWarm",
+                "Mwo_CycleSetBreadProof",
+                "Mwo_TimeSetCookTimeSet",
+                "Mwo_CycleSetExtraCookingTime",
+                "Mwo_CycleSetTargetTemp",
+                "Mwo_CycleSetPreheatOn",
+                "Mwo_TimeSetDelayTime",
+                "Mwo_CycleSetCookPowerWatts",
+                "Mwo_CycleSetBroilLevel",
+                "Mwo_OperationSetOperations"
+              ],
+              "StateAttributes": {},
+              "SetOperationsMapping": {
+                "Operation": "Mwo_OperationSetOperations"
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "LightOnOff": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Mwo_DisplaySetLightOn"
+              }
+            },
+            "SetOven": {
+              "Visible": true,
+              "SendCommandAttributes": [
+                "Mwo_ModeSetCook",
+                "Mwo_CulinaryCtrSetId",
+                "Mwo_ModeSetRegularConvectBake",
+                "Mwo_ModeSetRegularConvectBakeAndMw",
+                "Mwo_ModeSetBroilAndGrill",
+                "Mwo_ModeSetConvectBake",
+                "Mwo_ModeSetKeepWarm",
+                "Mwo_CycleSetBreadProof",
+                "Mwo_TimeSetCookTimeSet",
+                "Mwo_CycleSetExtraCookingTime",
+                "Mwo_CycleSetTargetTemp",
+                "Mwo_CycleSetPreheatOn",
+                "Mwo_TimeSetDelayTime",
+                "Mwo_CulinaryCtrSetQuantity",
+                "Mwo_CycleSetCookPowerWatts",
+                "Mwo_CycleSetBroilLevel",
+                "Mwo_CycleSetDoneness",
+                "Mwo_ModeSetBrowningPan",
+                "Mwo_OperationSetOperations"
+              ],
+              "StateAttributes": {
+                "State": "Mwo_OperationStatusState"
+              },
+              "StatusAttributes": [],
+              "SetOperationsMapping": {
+                "CookTime": "Mwo_TimeSetCookTimeSet",
+                "Operation": "Mwo_OperationSetOperations",
+                "CookTemp": "Mwo_CycleSetTargetTemp"
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "FavoriteCycles": {
+              "ReadOnly": false,
+              "StatusAttributes": [],
+              "Visible": true,
+              "SendCommandAttributes": [
+                "Mwo_ModeSetCook",
+                "Mwo_CulinaryCtrSetId",
+                "Mwo_ModeSetRegularConvectBake",
+                "Mwo_ModeSetRegularConvectBakeAndMw",
+                "Mwo_ModeSetBroilAndGrill",
+                "Mwo_ModeSetConvectBake",
+                "Mwo_ModeSetKeepWarm",
+                "Mwo_CycleSetBreadProof",
+                "Mwo_TimeSetCookTimeSet",
+                "Mwo_CycleSetExtraCookingTime",
+                "Mwo_CycleSetTargetTemp",
+                "Mwo_CycleSetPreheatOn",
+                "Mwo_TimeSetDelayTime",
+                "Mwo_CulinaryCtrSetQuantity",
+                "Mwo_CycleSetCookPowerWatts",
+                "Mwo_CycleSetBroilLevel",
+                "Mwo_CycleSetDoneness",
+                "Mwo_ModeSetBrowningPan",
+                "Mwo_OperationSetOperations"
+              ],
+              "StateAttributes": {},
+              "SetOperationsMapping": {
+                "EnvelopeAction": "Relational_EnvelopeAction",
+                "Operation": "Mwo_OperationSetOperations"
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "Cookbook": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            }
+          },
+          "Common": {
+            "ControlLock": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OperationSetControlLock"
+              }
+            },
+            "ApplianceDocuments": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "RemoteStatus": {
+              "Visible": true,
+              "ReadOnly": true,
+              "StateAttributes": {
+                "State": "XCat_RemoteSetRemoteControlEnable"
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "Notifications": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "FaultCodes": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            }
+          }
+        },
+        "QueryParams": {
+          "MwoCavity": {
+            "CycleHistory": {
+              "isLegacy": false,
+              "attributes": "OvenUpperCavity_CycleSetCommonMode,OvenUpperCavity_CulinaryCtrSetQuantity,OvenUpperCavity_CulinaryCtrSetId,OvenUpperCavity_CycleSetBroilLevel,OvenUpperCavity_CycleSetTargetTemp,OvenUpperCavity_TimeSetCookTimeSet,OvenUpperCavity_CycleSetMeatProbeTargetTemp,OvenUpperCavity_OpSetCookTimeCompleteAction,OvenUpperCavity_TimeSetDelayTime",
+              "groupBy": "OvenUpperCavity_OpSetOperations"
+            }
+          },
+          "Common": {
+            "FaultCodeHistory": {
+              "isLegacy": false,
+              "attributes": "Sys_AlertStatusCustomerFaultCode",
+              "groupBy": "Sys_AlertStatusCustomerFaultCode"
+            },
+            "FilterCriteria": {
+              "value": "2 OR 4",
+              "key": "OvenUpperCavity_OpSetOperations"
+            }
+          }
+        },
+        "RelationalHexConversion": {
+          "EncodingVersion": 1
+        },
+        "Compatibility": {
+          "PerformQuantityConversion": true,
+          "FavoriteCyclesOperationName": "Operation",
+          "SendAllOnModify": true
+        },
+        "ApplianceRulesets": {
+          "MwoCavity": {
+            "Runtime": [
+              {
+                "ruleName": "Disable Edit when running an assisted cycle",
+                "description": "Disable Edit when running an assisted cycle",
+                "condition": {
+                  "valueOperator": "!=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Mwo_CulinaryCtrSetId"
+                },
+                "attributes": {},
+                "actions": {
+                  "ActionSetCycleModifyCommand": false
+                },
+                "features": {}
+              },
+              {
+                "ruleName": "Disable All Features when appliance is offline",
+                "description": "Disable All Features when appliance is offline",
+                "features": {
+                  "SetOven": false,
+                  "MeatProbe": false,
+                  "LightOnOff": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Online",
+                  "errorMessage": "popup.info.applianceOffline.description"
+                },
+                "actions": {
+                  "ActionSetCycleSendCommand": false,
+                  "ActionSetCycleStartCommand": false,
+                  "ActionSetCycleModifyCommand": false,
+                  "ActionSetCycleCancelCommand": false
+                }
+              },
+              {
+                "ruleName": "Enable extra cook time when cycle goes to complete state",
+                "description": "Enable extra cook time when cycle goes to complete state",
+                "customTags": {
+                  "TriggerExtracooking": true
+                },
+                "actions": {
+                  "ActionExtraCooking": true,
+                  "ActionSetCycleStartCommand": false,
+                  "ActionSetCycleModifyCommand": false,
+                  "ActionSetCycleSendCommand": false
+                },
+                "condition": {
+                  "type": "value",
+                  "key": "Mwo_OperationStatusCookTimeState",
+                  "valueOperator": "=",
+                  "value": 3
+                }
+              },
+              {
+                "ruleName": "Disable Features if RC is off",
+                "description": "Disable Cancel if RC is off",
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "XCat_RemoteSetRemoteControlEnable",
+                  "errorMessage": "notification.cooking.remoteDisable"
+                },
+                "actions": {
+                  "ActionSetCycleCancelCommand": false,
+                  "ActionSetCycleStartCommand": false,
+                  "ActionSetCycleModifyCommand": false
+                },
+                "features": {
+                  "LightOnOff": false
+                }
+              }
+            ],
+            "UserSelection": [
+              {
+                "ruleName": "Disable Delay when Preheat is ON",
+                "description": "Disable Delay when Preheat is ON",
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 1,
+                  "key": "Mwo_CycleSetPreheatOn"
+                },
+                "attributes": {
+                  "Mwo_TimeSetDelayTime": false
+                },
+                "actions": {},
+                "features": {}
+              }
+            ]
+          },
+          "Common": {
+            "Runtime": []
+          }
+        }
+      }
+    ],
+    "ruleSet": null,
+    "id": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+    "rev": null
+  },
+  "alerts": {
+    "_id": "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2",
+    "alerts": [
+      {
+        "ApplianceAlerts": [
+          {
+            "alertId": 2204,
+            "name": "NotificationsPreheatComplete",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 159,
+            "name": "NotificationsFlipTime",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 1789,
+            "name": "NotificationsMeatProbeTemperatureReached",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2203,
+            "name": "NotificationsCookTimeAlmostComplete",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2205,
+            "name": "NotificationsSteamAssistAddWater",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2052,
+            "name": "EndOfCycle",
+            "attribute": "Mwo_OperationStatusCookTimeState",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": true
+          },
+          {
+            "alertId": 1782,
+            "name": "ControlLockChangedByAppliance",
+            "attribute": "Sys_AlertStatusControlLockChangedByAppliance",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2088,
+            "name": "F1E1",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2091,
+            "name": "F1E3",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2106,
+            "name": "F3E0",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 1071,
+            "name": "F4E1",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2120,
+            "name": "F5E1",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 1074,
+            "name": "F6E0",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2126,
+            "name": "F6E1",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2130,
+            "name": "F6E6",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2236,
+            "name": "TImerComplete",
+            "attribute": "KitchenTimer01_StatusState",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          },
+          {
+            "alertId": 2119,
+            "name": "F5E0",
+            "attribute": "Sys_AlertStatusCustomerFaultCode",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": false,
+            "enable": true
+          }
+        ]
+      }
+    ]
+  }
+}
