@@ -15,7 +15,7 @@ from ..types import ApplianceInfo
 from .aircon import Aircon
 from .appliance import Appliance
 from .capabilities import (
-    OvenCapabilityProfile,
+    CapabilityProfile,
     cavity_names,
     download_data_models,
     parse_oven_capability_profile,
@@ -27,6 +27,9 @@ from .refrigerator import Refrigerator
 from .washer import Washer
 
 LOGGER = logging.getLogger(__name__)
+
+type ProfileParser = Callable[[dict[str, Any]], CapabilityProfile | None]
+type ProfileCache = dict[tuple[type[Appliance], str], CapabilityProfile | None]
 
 # The backend stops sending an appliance's events over the websocket about 30
 # minutes after the last REST data fetch for that appliance, so periodically
@@ -111,7 +114,7 @@ class AppliancesManager:
         self,
         appliance: dict[str, Any],
         data_model: dict[str, Any] | None = None,
-        oven_profiles: dict[str, OvenCapabilityProfile] | None = None,
+        profiles: ProfileCache | None = None,
     ) -> None:
         appliance_data = ApplianceInfo(
             said=appliance["SAID"],
@@ -136,30 +139,34 @@ class AppliancesManager:
                 data_model.get("_id"),
             )
 
-        groups = {
-            Aircon: self._aircons,
-            Dryer: self._dryers,
-            Washer: self._washers,
-            Microwave: self._microwaves,
-            Oven: self._ovens,
-            Refrigerator: self._refrigerators,
-            Appliance: self._unsupported_appliances,
+        groups: dict[type[Appliance], tuple[dict[str, Any], ProfileParser]] = {
+            Aircon: (self._aircons, lambda _: None),
+            Dryer: (self._dryers, lambda _: None),
+            Washer: (self._washers, lambda _: None),
+            Microwave: (self._microwaves, lambda _: None),
+            Oven: (self._ovens, parse_oven_capability_profile),
+            Refrigerator: (self._refrigerators, lambda _: None),
+            Appliance: (self._unsupported_appliances, lambda _: None),
         }
         # A reconnect may identify a previously unsupported or misclassified appliance.
-        for group in groups.values():
+        for group, _ in groups.values():
             group.pop(appliance_data.said, None)
-        args = (self._backend_selector, self._auth, self._session, appliance_data)
-        if cls is Oven and data_model is not None:
-            key = str(data_model.get("_id") or appliance_data.said)
-            if oven_profiles is None:
-                oven_profiles = {}
-            if key not in oven_profiles:
-                oven_profiles[key] = parse_oven_capability_profile(data_model)
-            self._ovens[appliance_data.said] = Oven(
-                *args, capability_profile=oven_profiles[key]
-            )
-        else:
-            groups[cls][appliance_data.said] = cls(*args)
+        group, parser = groups[cls]
+        profile = None
+        if data_model is not None:
+            key = (cls, str(data_model.get("_id") or appliance_data.said))
+            if profiles is None:
+                profiles = {}
+            if key not in profiles:
+                profiles[key] = parser(data_model)
+            profile = profiles[key]
+        group[appliance_data.said] = cls(
+            self._backend_selector,
+            self._auth,
+            self._session,
+            appliance_data,
+            capability_profile=profile,
+        )
 
         # Invalidate the cached property
         self.__dict__.pop("all_appliances", None)
@@ -273,9 +280,9 @@ class AppliancesManager:
         )
         if not data_models:
             LOGGER.warning("No appliance data models returned; using model names")
-        oven_profiles: dict[str, OvenCapabilityProfile] = {}
+        profiles: ProfileCache = {}
         for said, appliance in appliances.items():
-            self._add_appliance(appliance, data_models.get(said), oven_profiles)
+            self._add_appliance(appliance, data_models.get(said), profiles)
         return True
 
     async def _fetch_all_data(self):

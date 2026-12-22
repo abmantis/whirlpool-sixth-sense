@@ -31,6 +31,31 @@ OVEN_ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 
 
 @dataclass(frozen=True)
+class AirconCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class DryerCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class WasherCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class MicrowaveCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
+class RefrigeratorCapabilityProfile:
+    pass
+
+
+@dataclass(frozen=True)
 class OvenCapabilityProfile:
     """The capabilities the Oven class currently uses.
 
@@ -40,6 +65,16 @@ class OvenCapabilityProfile:
     """
 
     cook_modes: dict[Cavity, frozenset[CookMode]] = field(default_factory=dict)
+
+
+type CapabilityProfile = (
+    AirconCapabilityProfile
+    | DryerCapabilityProfile
+    | WasherCapabilityProfile
+    | MicrowaveCapabilityProfile
+    | RefrigeratorCapabilityProfile
+    | OvenCapabilityProfile
+)
 
 
 async def download_data_models(

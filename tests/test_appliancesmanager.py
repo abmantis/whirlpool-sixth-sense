@@ -74,6 +74,7 @@ async def test_capabilities_override_model_names(
     assert download.await_args is not None
     assert set(download.await_args.args[-1]) == saids
     assert not manager.unsupported_appliances
+    assert manager.all_appliances["SAIDUNSUPPORTED1"].capability_profile is None
     assert {a.said for a in manager.aircons} == {
         "SAIDAIRCON1",
         "SAIDAIRCON2",
