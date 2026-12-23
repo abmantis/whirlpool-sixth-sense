@@ -24,7 +24,6 @@ _WRINKLE_SHIELD_MAP: dict[str, WrinkleShield] = {
     "onWithSteam": WrinkleShield.OnWithSteam,
 }
 
-# `dryer.cycleName` -> Cycle.
 _CYCLE_MAP: dict[str, Cycle] = {
     "normal": Cycle.Normal,
     # The Normal position on parts that list no "normal" cycle; see get_cycle().
@@ -59,10 +58,6 @@ class Dryer(BaseDryer, Appliance):
     ):
         super().__init__(mqttclient, appliance_info)
         self._capability_profile = capability_profile
-
-    @property
-    def capability_profile(self) -> LaundryCapabilityProfile:
-        return self._capability_profile
 
     def _option_changeable(self, option: str) -> bool | None:
         """Whether `option` can be changed right now."""
@@ -104,21 +99,22 @@ class Dryer(BaseDryer, Appliance):
         end predicted then.
         """
         state = self._get_path_str("dryer", "cycleTime", "state")
-        time_complete = self._get_path_int("dryer", "cycleTime", "timeComplete")
-        if not time_complete:
-            return None
         if state == "running":
+            time_complete = self._get_path_int("dryer", "cycleTime", "timeComplete")
+            if not time_complete:
+                return None
             return max(0, time_complete - int(time.time()))
         if state == "paused":
+            time_complete = self._get_path_int("dryer", "cycleTime", "timeComplete")
             time_paused = self._get_path_int("dryer", "cycleTime", "timePaused")
-            if not time_paused:
+            if not time_complete or not time_paused:
                 return None
             return max(0, time_complete - time_paused)
         return None
 
     @override
     def get_cycle_time_complete(self) -> int | None:
-        """cycleTime.timeComplete while a cycle runs; None otherwise."""
+        """Timestamp when current cycle completes. None if a cycle is not running."""
         if self._get_path_str("dryer", "cycleTime", "state") != "running":
             return None
         return self._get_path_int("dryer", "cycleTime", "timeComplete")
@@ -137,7 +133,7 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_cycle_changeable(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_dryness_changeable(self) -> bool | None:
@@ -149,7 +145,7 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_static_guard_changeable(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_temperature_changeable(self) -> bool | None:
@@ -161,11 +157,11 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_dryness(self) -> Dryness | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_manual_dry_time(self) -> int | None:
-        """Selected timed-dry length in seconds; timedDry is sent in minutes."""
+        """Selected timed-dry length in seconds."""
         raw = self._get_path_str("dryer", "timedDry")
         if raw is None:
             return None
@@ -184,7 +180,7 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_cycle_status_airflow_status(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cycle_status_cool_down(self) -> bool | None:
@@ -192,7 +188,7 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_cycle_status_damp(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cycle_status_drying(self) -> bool | None:
@@ -200,7 +196,7 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_cycle_status_limited_cycle(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cycle_status_sensing(self) -> bool | None:
@@ -216,19 +212,19 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_cycle_status_wet(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cycle_count(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_damp_notification_tone_volume(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_alert_tone_volume(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_temperature(self) -> Temperature | None:
@@ -242,4 +238,4 @@ class Dryer(BaseDryer, Appliance):
 
     @override
     def get_remote_control_enabled(self) -> bool | None:
-        raise NotImplementedError()
+        return None

@@ -172,16 +172,16 @@ class AppliancesManager:
             # Washers and dryers both report category "laundry"; the capability
             # file's cavity tells them apart. Anything else falls through to an
             # unsupported appliance.
-            washer = has_washer_cavity(raw_capabilities)
-            dryer = has_dryer_cavity(raw_capabilities)
-            if washer and not dryer:
+            is_washer = has_washer_cavity(raw_capabilities)
+            is_dryer = has_dryer_cavity(raw_capabilities)
+            if is_washer and not is_dryer:
                 appliance = Washer(
                     self._mqtt,
                     appliance_data,
                     parse_laundry_capability_profile(raw_capabilities, "washer"),
                 )
                 self._washers[appliance_data.said] = appliance
-            elif dryer and not washer:
+            elif is_dryer and not is_washer:
                 appliance = Dryer(
                     self._mqtt,
                     appliance_data,

@@ -1,6 +1,5 @@
 """Tests for the AWS IoT Dryer class."""
 
-import copy
 import json
 import time
 from collections.abc import Callable
@@ -23,8 +22,7 @@ def _load(name: str) -> dict[str, Any]:
 
 
 _STATE = _load("dryer_state.json")
-# A trimmed W11804872 capability file.
-_CAPABILITY = _load("dryer_capability.json")
+_CAPABILITY = _load("capability_dryer_W11804872.json")
 # The part of the MGD7205RR0, MED7205RW0 and YMED7205RF0 captures.
 _W11771436 = _load("capability_dryer_W11771436.json")
 
@@ -234,29 +232,6 @@ def test_empty_phase_sets_no_flag() -> None:
     assert _phase_flags(dryer) == dict.fromkeys(_FLAGS, False)
 
 
-# The running snapshot carries dryLevel, sound.cycleSignal and a cycleName, so a
-# getter that decoded them would answer instead of raising.
-@pytest.mark.parametrize(
-    "getter",
-    [
-        Dryer.get_cycle_status_airflow_status,
-        Dryer.get_cycle_status_damp,
-        Dryer.get_cycle_status_limited_cycle,
-        Dryer.get_cycle_status_wet,
-        Dryer.get_dryness,
-        Dryer.get_cycle_count,
-        Dryer.get_damp_notification_tone_volume,
-        Dryer.get_alert_tone_volume,
-        Dryer.get_cycle_changeable,
-        Dryer.get_static_guard_changeable,
-    ],
-    ids=lambda getter: getter.__name__,
-)
-def test_unconfirmed_getter_raises(getter: Callable[[Dryer], object]) -> None:
-    with pytest.raises(NotImplementedError):
-        getter(_med7205rw0())
-
-
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
@@ -277,11 +252,8 @@ def test_cycle_maps(value: str, expected: Cycle) -> None:
 
 
 def test_eco_energy_is_unknown_beside_a_normal_cycle() -> None:
-    # W11804872 lists ecoEnergy beside normal; the trimmed file drops it.
-    capability = copy.deepcopy(_CAPABILITY)
-    cycles = capability["cavities"]["dryer"]["cycles"]
-    cycles["ecoEnergy"] = copy.deepcopy(cycles["normal"])
-    dryer = _make_dryer(capability=capability)
+    # W11804872 lists ecoEnergy beside normal.
+    dryer = _make_dryer()
     dryer.update_state({"dryer": {"cycleName": "ecoEnergy"}})
     assert dryer.get_cycle() is None
     dryer.update_state({"dryer": {"cycleName": "normal"}})

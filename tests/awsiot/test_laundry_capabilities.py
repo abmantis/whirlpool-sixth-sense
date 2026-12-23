@@ -20,7 +20,7 @@ _DATA_DIR = Path(__file__).parent.parent / "data" / "awsiot"
 
 W11771387 = json.loads((_DATA_DIR / "capability_washer_W11771387.json").read_text())
 W11812024 = json.loads((_DATA_DIR / "washer_capability.json").read_text())
-W11804872 = json.loads((_DATA_DIR / "dryer_capability.json").read_text())
+W11804872 = json.loads((_DATA_DIR / "capability_dryer_W11804872.json").read_text())
 DRYER_STATE = json.loads((_DATA_DIR / "dryer_state.json").read_text())
 
 
@@ -107,7 +107,20 @@ def test_option_changeable(
 def test_dryer_profile_reads_cycles_and_phases() -> None:
     profile = parse_laundry_capability_profile(W11804872, "dryer")
     assert profile.part_number == "W11804872"
-    assert set(profile.cycles) == {"normal", "timed40"}
+    assert set(profile.cycles) == {
+        "bedLinen",
+        "bulky",
+        "delicates",
+        "ecoEnergy",
+        "heavyLarge1",
+        "myProgram",
+        "normal",
+        "quickDryCottons",
+        "sanitize1",
+        "steamRefresh",
+        "timed40",
+        "towels",
+    }
     assert profile.option_phases("normal", "dryLevel") == ("sensing", "petsCare")
     assert profile.option_phases("timed40", "steam") == ()
     # A timed cycle declares no sensor dryness level.

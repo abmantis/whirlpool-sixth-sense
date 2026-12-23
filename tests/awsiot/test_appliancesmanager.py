@@ -167,7 +167,6 @@ async def test_dryer_cavity_routes_to_dryer(connect_laundry: ConnectLaundry) -> 
     assert isinstance(washer, Washer)
     assert isinstance(dryer, Dryer)
     assert dryer.said == DRYER_SAID
-    assert dryer.capability_profile.part_number == DRYER_CAP_PART
     assert dryer.get_machine_state() is DryerMachineState.Standby
     assert dryer.get_door_open() is False
 
