@@ -3,6 +3,7 @@
 import logging
 from typing import override
 
+from ..appliance import gated_set
 from ..microwave import (
     HoodFanSpeed,
     HoodLightColor,
@@ -220,6 +221,18 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return KitchenTimer(appliance=self, timer_id=timer_id)
 
     @override
+    def supports_hood_fan(self) -> bool:
+        return bool(self._hood_fan_speeds)
+
+    @override
+    def supports_hood_light_level(self) -> bool:
+        return bool(self._hood_light_levels)
+
+    @override
+    def supports_hood_light_color(self) -> bool:
+        return False
+
+    @override
     def get_hood_light_level(self) -> HoodLightLevel | None:
         if not self.supports_hood_light_level():
             return None
@@ -232,10 +245,8 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return level
 
     @override
+    @gated_set(supports_hood_light_level, "hood light")
     async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
-        if not self.supports_hood_light_level():
-            LOGGER.error("This microwave has no hood light")
-            return CommandResult(CommandStatus.FAILED)
         level_raw = _raw_value(self._hood_light_levels, level)
         if level_raw is None:
             LOGGER.error("Unsupported hood light level: %s", level)
@@ -264,10 +275,8 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return speed
 
     @override
+    @gated_set(supports_hood_fan, "hood fan")
     async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
-        if not self.supports_hood_fan():
-            LOGGER.error("This microwave has no hood fan")
-            return CommandResult(CommandStatus.FAILED)
         speed_raw = _raw_value(self._hood_fan_speeds, speed)
         if speed_raw is None:
             LOGGER.error("Unsupported hood fan speed: %s", speed)
@@ -306,18 +315,6 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return await self.send_attributes(
             {ATTR_SABBATH_MODE: self.bool_to_attr_value(on)}
         )
-
-    @override
-    def supports_hood_fan(self) -> bool:
-        return bool(self._hood_fan_speeds)
-
-    @override
-    def supports_hood_light_level(self) -> bool:
-        return bool(self._hood_light_levels)
-
-    @override
-    def supports_hood_light_color(self) -> bool:
-        return False
 
     @override
     def supports_quiet_mode(self) -> bool:

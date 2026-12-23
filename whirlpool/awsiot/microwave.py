@@ -3,6 +3,7 @@
 import logging
 from typing import Any, override
 
+from ..appliance import gated_set
 from ..microwave import (
     HoodFanSpeed,
     HoodLightColor,
@@ -15,7 +16,7 @@ from ..microwave import (
     Microwave as MicrowaveABC,
 )
 from ..types import ApplianceInfo, CommandResult, CommandStatus
-from .appliance import Appliance, gated_set
+from .appliance import Appliance
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
 from .mqttclient import MqttClient
 
