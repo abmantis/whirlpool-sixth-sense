@@ -134,10 +134,11 @@ async def test_unsupported_setters_send_nothing(
     ["state_raw", "expected"],
     [
         ("0", MicrowaveCavityState.Idle),
-        ("1", MicrowaveCavityState.Cooking),
+        ("1", MicrowaveCavityState.Preheating),
         ("2", MicrowaveCavityState.Idle),
         ("4", MicrowaveCavityState.Cooking),
-        ("8", MicrowaveCavityState.Paused),
+        ("8", MicrowaveCavityState.PreheatReached),
+        ("12", MicrowaveCavityState.DelayedStart),
         ("13", MicrowaveCavityState.Completed),
         ("9", None),
     ],
@@ -311,7 +312,7 @@ async def test_real_appliance_snapshots(
         ),
         (
             "WAITING",
-            MicrowaveCavityState.Paused,
+            MicrowaveCavityState.PreheatReached,
             MicrowaveDoorStatus.Closed,
             "running",
             91.0,
@@ -440,3 +441,50 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_turntable_enabled() is True
     assert mwo.get_display_temperature_unit() == "C"
     assert mwo.get_cycle_count() == 1
+
+
+async def test_delay_time_remaining(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    mwo = _microwave(appliances_manager)
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[mwo.said]
+    payload["attributes"]["Mwo_OperationStatusState"]["value"] = "12"
+    payload["attributes"]["Mwo_TimeStatusDelayTimeRemaining"] = {
+        "value": "54",
+        "updateTime": 1,
+    }
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_cavity_state() == MicrowaveCavityState.DelayedStart
+    assert mwo.get_delay_time_remaining() == 54
+
+
+async def test_captured_midi_steam_tourmaline_v2_fixture(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    """Fixture captured with tools/capture_fixtures.py from an idle W9."""
+    mwo = _add_midi_microwave(
+        appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
+    )
+    with open(DATA_DIR / "data_microwave_859991569230-ab7d8258.json") as f:
+        payload = json.load(f)
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
+    assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
+    assert mwo.get_delay_time_remaining() == 0
+    assert mwo.get_cook_time_remaining() == 0
+    assert mwo.get_cycle_count() == 69

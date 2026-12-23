@@ -14,6 +14,8 @@ from ..microwave import (
 from ..microwave import (
     Microwave as MicrowaveABC,
 )
+from ..oven import KitchenTimer as BaseKitchenTimer
+from ..oven import KitchenTimerOperations, KitchenTimerState
 from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance, gated_set
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
@@ -52,6 +54,36 @@ _HOOD_LIGHT_COLOR_MAP: dict[str, HoodLightColor] = {
     "naturalWhite": HoodLightColor.NaturalWhite,
     "coolWhite": HoodLightColor.CoolWhite,
 }
+
+
+class KitchenTimer(BaseKitchenTimer):
+    """Placeholder: the kitchen timer is not implemented on the AWS IoT API."""
+
+    @override
+    def get_total_time(self) -> int | None:
+        return None
+
+    @override
+    def get_remaining_time(self) -> int | None:
+        return None
+
+    @override
+    def get_state(self) -> KitchenTimerState | None:
+        return None
+
+    @override
+    async def set_timer(
+        self,
+        timer_time: int,
+        operation: KitchenTimerOperations = KitchenTimerOperations.Start,
+    ) -> CommandResult:
+        LOGGER.error("Kitchen timer is not supported on the AWS IoT API")
+        return CommandResult(CommandStatus.FAILED)
+
+    @override
+    async def cancel_timer(self) -> CommandResult:
+        LOGGER.error("Kitchen timer is not supported on the AWS IoT API")
+        return CommandResult(CommandStatus.FAILED)
 
 
 class Microwave(MicrowaveABC, Appliance):
@@ -134,6 +166,31 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     def get_mwo_power_level(self) -> int | None:
         return self._get_path_int("primaryCavity", "mwoPowerLevel")
+
+    # The AWS IoT state reports none of these
+    @override
+    def get_cook_power_watts(self) -> int | None:
+        return None
+
+    @override
+    def get_cook_time_remaining(self) -> int | None:
+        return None
+
+    @override
+    def get_cook_time_elapsed(self) -> int | None:
+        return None
+
+    @override
+    def get_cycle_count(self) -> int | None:
+        return None
+
+    @override
+    def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
+        return KitchenTimer()
+
+    @override
+    def get_delay_time_remaining(self) -> int | None:
+        return None
 
     @override
     def get_cook_timer_state(self) -> str | None:
