@@ -8,7 +8,7 @@ import aiohttp
 from ..appliance import Appliance as BaseAppliance
 from ..auth import Auth
 from ..backendselector import BackendSelector
-from ..types import ApplianceInfo, CommandResult, CommandStatus
+from ..types import ApplianceAlert, ApplianceInfo, CommandResult, CommandStatus
 from .capabilities import CapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
@@ -27,6 +27,15 @@ ATTR_ONLINE = "Online"
 
 SETVAL_VALUE_OFF = "0"
 SETVAL_VALUE_ON = "1"
+
+# Attributes that carry alerts and messages for the user rather than readings
+# or settings: those with "AlertStatus" in their name (notifications, fault
+# codes) and these.
+ALERT_ATTRIBUTES = frozenset({"Mwo_DisplaySetZonedMessage"})
+
+
+def is_alert_attribute(attribute: str) -> bool:
+    return "AlertStatus" in attribute or attribute in ALERT_ATTRIBUTES
 
 
 class Appliance[Profile: CapabilityProfile = Any](BaseAppliance):
@@ -135,13 +144,26 @@ class Appliance[Profile: CapabilityProfile = Any](BaseAppliance):
         """Return the raw data dict for the appliance."""
         return self._data_dict if self._data_dict else None
 
-    def update_attributes(self, attrs: dict[str, Any], timestamp: int):
+    def update_attributes(
+        self,
+        attrs: dict[str, Any],
+        timestamp: int,
+        processed: dict[str, Any] | None = None,
+    ):
+        """Apply attribute changes from the event socket.
+
+        ``processed`` is the message's processedValueMap: the backend's
+        decoded value names, and the previous values under
+        "previousValueMap". Alerts are read from it.
+        """
         for attr, val in attrs.items():
             if self.has_attribute(attr):
                 self._set_attribute(attr, str(val), timestamp)
 
         for callback in self._attr_changed:
             callback()
+
+        self._notify_alerts(_changed_alerts(attrs, processed or {}))
 
     def _set_attribute(self, attribute: str, value: str, timestamp: int):
         LOGGER.debug("Updating attribute %s with %s (%s)", attribute, value, timestamp)
@@ -186,3 +208,30 @@ def _parse_reply_status(reply: str) -> str | None:
     if not isinstance(parsed, dict) or "status" not in parsed:
         return None
     return str(parsed["status"])
+
+
+def _changed_alerts(
+    attrs: dict[str, Any], processed: dict[str, Any]
+) -> list[ApplianceAlert]:
+    """The alert attributes in attrs, with their decoded and previous values.
+
+    A full resync repeats unchanged values; those are left out by comparing
+    with the previous values the backend sends along.
+    """
+    previous = processed.get("previousValueMap") or {}
+    alerts: list[ApplianceAlert] = []
+    for attr, val in attrs.items():
+        if not is_alert_attribute(attr):
+            continue
+        if attr in previous and str(previous[attr]) == str(val):
+            continue
+        decoded = processed.get(attr)
+        alerts.append(
+            ApplianceAlert(
+                attribute=attr,
+                value=str(val),
+                decoded=None if decoded is None else str(decoded),
+                previous=None if attr not in previous else str(previous[attr]),
+            )
+        )
+    return alerts

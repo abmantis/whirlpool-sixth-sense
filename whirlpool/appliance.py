@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any
 
-from .types import ApplianceInfo
+from .types import ApplianceAlert, ApplianceInfo
 
 LOGGER = logging.getLogger(__name__)
 
@@ -17,6 +17,7 @@ class Appliance(ABC):
     ):
         self.appliance_info = appliance_info
         self._attr_changed: list[Callable] = []
+        self._alert_callbacks: list[Callable[[list[ApplianceAlert]], None]] = []
 
     def __repr__(self):
         return f"<{self.__class__.__name__}> {self.said} | {self.name}"
@@ -58,3 +59,29 @@ class Appliance(ABC):
             LOGGER.debug("Unregistered attr callback")
         except ValueError:
             LOGGER.error("Attr callback not found")
+
+    def register_alert_callback(
+        self, callback: Callable[[list[ApplianceAlert]], None]
+    ) -> None:
+        """Register a callback for the alerts and display messages that change.
+
+        It receives the alerts one event changes, e.g. the oven's
+        "PreheatComplete" notification or a fault code.
+        """
+        self._alert_callbacks.append(callback)
+
+    def unregister_alert_callback(
+        self, callback: Callable[[list[ApplianceAlert]], None]
+    ) -> None:
+        """Unregister an alert callback."""
+        if callback in self._alert_callbacks:
+            self._alert_callbacks.remove(callback)
+
+    def _notify_alerts(self, alerts: list[ApplianceAlert]) -> None:
+        if not alerts:
+            return
+        for callback in list(self._alert_callbacks):
+            try:
+                callback(alerts)
+            except Exception:
+                LOGGER.exception("Error in alert callback")
