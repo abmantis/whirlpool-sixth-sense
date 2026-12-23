@@ -14,7 +14,8 @@ from ..microwave import (
 from ..microwave import (
     Microwave as MicrowaveABC,
 )
-from ..oven import KitchenTimer
+from ..oven import KitchenTimer as BaseKitchenTimer
+from ..oven import KitchenTimerOperations, KitchenTimerState
 from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance, gated_set
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
@@ -53,6 +54,36 @@ _HOOD_LIGHT_COLOR_MAP: dict[str, HoodLightColor] = {
     "naturalWhite": HoodLightColor.NaturalWhite,
     "coolWhite": HoodLightColor.CoolWhite,
 }
+
+
+class KitchenTimer(BaseKitchenTimer):
+    """Placeholder: the kitchen timer is not implemented on the AWS IoT API."""
+
+    @override
+    def get_total_time(self) -> int | None:
+        return None
+
+    @override
+    def get_remaining_time(self) -> int | None:
+        return None
+
+    @override
+    def get_state(self) -> KitchenTimerState | None:
+        return None
+
+    @override
+    async def set_timer(
+        self,
+        timer_time: int,
+        operation: KitchenTimerOperations = KitchenTimerOperations.Start,
+    ) -> CommandResult:
+        LOGGER.error("Kitchen timer is not supported on the AWS IoT API")
+        return CommandResult(CommandStatus.FAILED)
+
+    @override
+    async def cancel_timer(self) -> CommandResult:
+        LOGGER.error("Kitchen timer is not supported on the AWS IoT API")
+        return CommandResult(CommandStatus.FAILED)
 
 
 class Microwave(MicrowaveABC, Appliance):
@@ -155,19 +186,7 @@ class Microwave(MicrowaveABC, Appliance):
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
-        raise NotImplementedError()
-
-    @override
-    def get_preheating(self) -> bool | None:
-        return None
-
-    @override
-    def get_preheat_reached(self) -> bool | None:
-        return None
-
-    @override
-    def get_delayed_start(self) -> bool | None:
-        return None
+        return KitchenTimer()
 
     @override
     def get_delay_time_remaining(self) -> int | None:
