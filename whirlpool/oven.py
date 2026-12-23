@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .cycle import Cycle
 from .types import CommandResult
 
 
@@ -163,6 +164,37 @@ class Oven(Appliance, ABC):
 
         These are the modes the official app offers for the model. Standby is
         not included, since it is not a cook mode that can be started.
+        """
+        pass
+
+    @abstractmethod
+    def get_cycles(self, cavity: Cavity = Cavity.Upper) -> tuple[Cycle, ...] | None:
+        """The cycles the cavity offers, or None when unknown.
+
+        Unlike get_supported_cook_modes, these include the cycles started
+        with something other than a cook mode, such as a food program.
+        """
+        pass
+
+    @abstractmethod
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        cavity: Cavity = Cavity.Upper,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        preheat: bool | None = None,
+        broil_level: str | None = None,
+        operation_type: CookOperation = CookOperation.Start,
+    ) -> CommandResult:
+        """Start (or modify) one of the cycles get_cycles lists.
+
+        The cycle is given, or found by key or name. target_temp is in degrees
+        Celsius; broil_level is a raw value or its name in the data model,
+        e.g. "BroilLevelHigh". Required values left out take the data model's
+        default. Raises ValueError for an unknown cycle or a value it does not
+        take.
         """
         pass
 

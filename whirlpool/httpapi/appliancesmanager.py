@@ -18,6 +18,7 @@ from .capabilities import (
     CapabilityProfile,
     cavity_names,
     download_data_models,
+    parse_microwave_capability_profile,
     parse_oven_capability_profile,
 )
 from .dryer import Dryer
@@ -149,7 +150,7 @@ class AppliancesManager:
             Aircon: (self._aircons, lambda _: None),
             Dryer: (self._dryers, lambda _: None),
             Washer: (self._washers, lambda _: None),
-            Microwave: (self._microwaves, lambda _: None),
+            Microwave: (self._microwaves, parse_microwave_capability_profile),
             Oven: (self._ovens, parse_oven_capability_profile),
             Refrigerator: (self._refrigerators, lambda _: None),
             Appliance: (self._unsupported_appliances, lambda _: None),
