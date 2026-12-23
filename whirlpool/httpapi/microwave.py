@@ -72,9 +72,8 @@ COOK_TIMER_IN_CYCLE = {"1", "2"}
 # Cook timer states that mean no cycle is in progress
 COOK_TIMER_NOT_IN_CYCLE = {"0", "3"}
 
-# Same values as the AWS IoT microwave, so callers don't need per-backend handling
 COOK_TIMER_STATE_MAP = {
-    "0": "stopped",
+    "0": "idle",
     "1": "running",
     "2": "paused",
     "3": "completed",

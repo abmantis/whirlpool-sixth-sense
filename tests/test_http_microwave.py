@@ -213,7 +213,7 @@ async def test_door_open_state_uses_cook_timer(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "stopped",
+            "idle",
             0,
             0,
             False,
@@ -223,7 +223,7 @@ async def test_door_open_state_uses_cook_timer(
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "stopped",
+            "idle",
             0,
             0,
             True,
@@ -320,14 +320,14 @@ async def test_real_appliance_snapshots(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "stopped",
+            "idle",
             None,
         ),
         (
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "stopped",
+            "idle",
             None,
         ),
         (
@@ -362,7 +362,7 @@ async def test_real_appliance_snapshots(
             "INTERRUPTED",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "stopped",
+            "idle",
             None,
         ),
     ],
@@ -455,7 +455,7 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
     assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
-    assert mwo.get_cook_timer_state() == "stopped"
+    assert mwo.get_cook_timer_state() == "idle"
     assert mwo.get_cook_time_remaining() == 0
     assert mwo.get_cavity_light() is False
     assert mwo.get_turntable_enabled() is True

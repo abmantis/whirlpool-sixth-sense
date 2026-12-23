@@ -93,7 +93,7 @@ async def test_attributes(manager: AppliancesManager):
     assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
     assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
     assert mwo.get_cavity_light() is False
-    assert mwo.get_cook_timer_state() == "stopped"
+    assert mwo.get_cook_timer_state() == "idle"
     assert mwo.get_hood_fan_speed() == HoodFanSpeed.Off
     assert mwo.get_hood_light_level() == HoodLightLevel.Off
     assert mwo.get_hood_light_color() is None
