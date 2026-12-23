@@ -1,0 +1,612 @@
+{
+  "_id": "2d62e557",
+  "applianceId": "2d62e557",
+  "lastFullSyncTime": 1640067187240,
+  "lastModified": 1797960692281,
+  "attributes": {
+    "XCat_ApplianceInfoSetSerialNumber": {
+      "value": "REDACTED",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CycleSetDonenessAdjust": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Sys_DisplaySetZonedMessage": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_DstOffset": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_DisplaySetLightOn": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Generic_UtilityID": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetPreheatOn": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Generic_SmartID": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_AlertStatusCustomerFaultCodeNotification": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "KitchenTimer01_StatusTimeRemaining": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetCleanOvenMode": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_DisplaySetImageFolderUrl": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "ISPReasonCode": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_TimeStatusPreheatTimeRemaining": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetFrozenBakeFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "ISP_PART_NUMBER": {
+      "value": "W00000000",
+      "updateTime": 1797959436000
+    },
+    "sys-parser-type": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_CycleRecentCycles": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Generic_EnergyProfileSetting": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_DisplaySetLanguage": {
+      "value": "17",
+      "updateTime": 1797959437787
+    },
+    "version": {
+      "value": "1",
+      "updateTime": 1797959436641
+    },
+    "XCat_PersistentInfoVersion": {
+      "value": "22",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_TimeSetDelayTime": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_OpStatusCleanOven": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "SetDNSNames": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetEasySteamFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Relational_to_Appliance": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetBreadProof": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Relational_ArrayOpen": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_EnvelopeAction": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_EntityName": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_OdometerStatusTotalHours": {
+      "value": "46827",
+      "updateTime": 1797959889683
+    },
+    "Sys_DisplaySetBrightnessPercent": {
+      "value": "50",
+      "updateTime": 1797959437787
+    },
+    "Relational_EntityId": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Generic_ISPBundleAttributes": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_AlertStatusMeatProbePluggedIn": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_PersistentInfoSaid": {
+      "value": "2d62e557",
+      "updateTime": 1797959437787
+    },
+    "Sys_DisplayStatusBroilDisplayType": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "XCat_trid": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_RemoteSetRemoteControlEnable": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CustomCycleSetId": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "uid": {
+      "value": "REDACTED",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetSteamPercent": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "PushTrigger": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CulinaryCtrSetId": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetSteamBakeFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_RemoteSetRebootAppliance": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "Sys_OperationSetControlLock": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_DisplaySetCycleCompleteMessage": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_WifiStatusIspCheck": {
+      "value": "1",
+      "updateTime": 1797959437787
+    },
+    "XCat_trid_result": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetDoneness": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_OpStatusState": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "isp-set-download-timeout-minutes": {
+      "value": "[12]",
+      "updateTime": 1797959436000
+    },
+    "OvenUpperCavity_OpStatusWaterTankLevel": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "KitchenTimer01_SetTimeSet": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_WifiSetRebootWifiCommModule": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "Generic_RatePlanID": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_OperationSetGreaseFilter": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "XCat_PersistentInfoMacAddress": {
+      "value": "REDACTED",
+      "updateTime": 1797959437787
+    },
+    "Sys_OperationSetKeyPressToneVolume": {
+      "value": "1",
+      "updateTime": 1797959437787
+    },
+    "XCat_DateTimeSetDateTimeSet": {
+      "value": "2026-12-22T18:10:36",
+      "updateTime": 1797959437787
+    },
+    "M2MSubList": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_EntityClose": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_TimeSetCookTimeSet": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetEasyConvectFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_OdometerStatusCycleCount": {
+      "value": "1126",
+      "updateTime": 1797959437787
+    },
+    "Relational_EnvelopeClose": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Online": {
+      "value": "1",
+      "updateTime": 1797959436009
+    },
+    "MAC_Address": {
+      "value": "REDACTED",
+      "updateTime": 1797959436000
+    },
+    "OvenUpperCavity_TimeStatusDelayTimeRemaining": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetMultiRackFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Generic_Zip": {
+      "value": "REDACTED",
+      "updateTime": 1640067187240
+    },
+    "ISPStep": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_ArrayClose": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_AlertStatusCustomerFaultCode": {
+      "value": "00,00",
+      "updateTime": 1797959437787
+    },
+    "Sys_OperationSetSabbathModeEnabled": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_OpStatusRawTemp": {
+      "value": "200",
+      "updateTime": 1797960691751
+    },
+    "XCat_TimeZoneId": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Relational_EnvelopeOpen": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_OperationSetAlertToneVolume": {
+      "value": "4",
+      "updateTime": 1797959437787
+    },
+    "Sys_OperationSetMaxCurrentLimit": {
+      "value": "2",
+      "updateTime": 1797959437787
+    },
+    "XCat_WifiSetDeprovisionWifiCommModule": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CycleSetConvectSlowRoastTime": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_TimeSetCookTimeOperations": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Sys_OperationSetEcoModeEnabled": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CycleSetBroilLevel": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetMeatProbeTargetTemp": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "GetSubscribeListVersion": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetConvectBakeFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Sys_AlertStatusNotification": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_OpStatusWaterTankAction": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleStatusOdometer": {
+      "value": "1126",
+      "updateTime": 1797959438443
+    },
+    "ModelNumber": {
+      "value": "859991569260",
+      "updateTime": 1797959436000
+    },
+    "XCat_OdometerStatusRunningHours": {
+      "value": "273",
+      "updateTime": 1797959437787
+    },
+    "XCat_DateTimeSetDateFormat": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CycleSetSteamLevel": {
+      "value": "1",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetFrozenCustomFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "ApplianceVersionNumber": {
+      "value": "0",
+      "updateTime": 1797959436000
+    },
+    "ProjectReleaseNumber": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "ccuri": {
+      "value": "API144_COOKING_V22",
+      "updateTime": 1797959436000
+    },
+    "Sys_DisplaySetAutoShutOff": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetSlowCookingFood": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_DisplStatusMeatProbeDisplayTemp": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_RemoteSetRemoteDiagnosticsEnable": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "SerialNumber": {
+      "value": "REDACTED",
+      "updateTime": 1797959436000
+    },
+    "XCat_UtcOffset": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_WifiSetDisableWifiCommModule": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "KitchenTimer01_SetOperations": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_WifiStatusRssiAntennaDiversity": {
+      "value": "-52",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_OpSetOperations": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_DisplaySetZonedMessage": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_AlertStatusControlLockChangedByAppliance": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_OpStatusCookTimeState": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetTargetTemp": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_DisplStatusDisplayTemp": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_DateTimeMode": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "XCat_WifiSetPublishApplianceState": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "Sys_DisplaySetEnable24Hour": {
+      "value": "1",
+      "updateTime": 1797959437787
+    },
+    "OvenUpperCavity_CycleSetMode": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "SAID": {
+      "value": "2d62e557",
+      "updateTime": 1797959436000
+    },
+    "XCat_WifiSetIspFirmwareDescriptionUrl": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Sys_DisplaySetTempUnits": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "Relational_CycleMyCreation": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "Generic_ApplianceVersionNumber": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_OpStatusDoorLocked": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "XCat_ApplianceInfoSetModelNumber": {
+      "value": "859991569260",
+      "updateTime": 1797959437787
+    },
+    "XCat_WifiSetIspAuthorized": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "XCat_InServiceDate": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "KitchenTimer01_StatusState": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_TimeStatusCycleTimeElapsed": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CulinaryCtrSetQuantity": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_OpSetSabbathModeActive": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_TimeStatusCookTimeRemaining": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetBrowning": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CustomCycleSetStep": {
+      "value": "0",
+      "updateTime": 1797490872993
+    },
+    "Sys_OperationSetCharcoalFilter": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "Sys_OperationSetQuietModeEnabled": {
+      "value": "0",
+      "updateTime": 1797959437787
+    },
+    "ISP_WIFI_VERSION": {
+      "value": "15.0.0",
+      "updateTime": 1797959436000
+    },
+    "M2MSubscribeListVersion": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CulinaryCtrSetVersion": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_CycleSetSousVide": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetExtraCookingTime": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_OpStatusDoorOpen": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "OvenUpperCavity_CycleSetCommonMode": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "TimeZoneId": {
+      "value": "Europe/Rome",
+      "updateTime": 1797959436643
+    },
+    "ISP_WIFI_PART_NUMBER": {
+      "value": "W11381669",
+      "updateTime": 1797959436000
+    },
+    "Relational_EntityOpen": {
+      "value": "0",
+      "updateTime": 1640067187240
+    },
+    "OvenUpperCavity_OpSetCookTimeCompleteAction": {
+      "value": "0",
+      "updateTime": 1797959438443
+    },
+    "Mwo_AlertStatusNotification": {
+      "value": "0",
+      "updateTime": 1797365009145
+    },
+    "GetApplianceVersionNumber": {
+      "value": "0",
+      "updateTime": 1640067187240
+    }
+  }
+}
