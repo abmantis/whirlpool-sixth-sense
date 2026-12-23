@@ -1,19 +1,4 @@
-"""Microwave on the HTTP (legacy) API.
-
-Built-in microwaves such as the W9 MWO (``ddm_cooking_bi_mwo_*`` data models)
-report the same attribute layout as the HTTP ovens, but with the ``Mwo_``
-prefix instead of ``OvenUpperCavity_``. The status codes below were captured
-on a real W9 MWO (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_TOURMALINE_V2) while
-starting, pausing (door opened), resuming and finishing a cycle; codes 1 and 8
-come from the W11I MW161 (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_INDIGO_V2, #191). Recipes,
-hood light color and quiet mode are not exposed by this API, so those parts of
-the contract report unsupported.
-
-Over-the-range microwaves (e.g. Whirlpool WMH78019HZ, #243) also have a hood fan
-and a cooktop light. Built-in microwaves can report the ``Hood_*`` attributes
-too (as "0"), so hood support comes from the capability profile, not from the
-attributes.
-"""
+"""Microwave on the HTTP (legacy) API."""
 
 import logging
 from typing import override
