@@ -239,3 +239,7 @@ class Dryer(BaseDryer, Appliance):
     def get_wrinkle_shield(self) -> WrinkleShield | None:
         raw = self._get_path_str("dryer", "wrinkleShield")
         return _WRINKLE_SHIELD_MAP.get(raw) if raw is not None else None
+
+    @override
+    def get_remote_control_enabled(self) -> bool | None:
+        raise NotImplementedError()

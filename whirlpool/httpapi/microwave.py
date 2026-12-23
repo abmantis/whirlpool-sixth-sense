@@ -16,6 +16,7 @@ from ..microwave import (
 )
 from ..types import CommandResult, CommandStatus
 from .appliance import Appliance
+from .capabilities import MicrowaveCapabilityProfile
 from .oven import KitchenTimer
 
 LOGGER = logging.getLogger(__name__)
@@ -75,7 +76,7 @@ COOK_TIMER_STATE_MAP = {
 TEMP_UNITS_MAP = {"0": "C"}
 
 
-class Microwave(BaseMicrowave, Appliance):
+class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     @override
     def get_cavity_state(self) -> MicrowaveCavityState | None:
         state_raw = self._get_attribute(ATTR_STATUS_STATE)

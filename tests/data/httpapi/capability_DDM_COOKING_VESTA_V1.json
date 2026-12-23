@@ -1,0 +1,3437 @@
+{
+  "_id": "DDM_COOKING_VESTA_V1",
+  "_rev": "9-e6f96cc2abcc343b80c88ebf8f628860",
+  "ddm": {
+    "_id": "DDM_COOKING_VESTA_V1",
+    "ddmName": "DDM_COOKING_VESTA_V1",
+    "modelNo": "WFE975H0HV,YWFE975H0HV,WFE975H0HZ,YWFE975H0HZ,WFG975H0HV,WFG975H0HZ,WFG975H0HZ0,WFG975H0HV0,YWFE975H0HZ0,YWFE975H0HV0,WFE975H0HZ0,WFE975H0HV0,WFGA75H0H0,WFG975H0H0,YWFEA75H0H0,WFEA75H0H0,YWFE975H0H0,WFE975H0H0, YWFE975H0HZ1, YWFE975H0HV1,WFG975H0HV1,YWFE975H0HZ2,YWFE975H0HV2,WFG775H0HW5,WFG775H0HZ5,WFG775H0HV5,WFG775H0HB5,WFG975H0HZ5,WFG975H0HV5,WFE975H0HZ4,WFG975H0HZ1,WFE975H0HV4,YWFE975H0HZ4,YWFE975H0HV4,YWFE975H0HZ5,YWFE975H0HV5,WFG975H0HZ6,WFG975H0HZ,WFG975H0HZ",
+    "createdAt": null,
+    "createdBy": "MANIKP",
+    "brandName": "Whirlpool",
+    "category": "Cooking",
+    "version": "1",
+    "ccuriVersion": "20",
+    "ccURI": "API144_COOKING_V20"
+  },
+  "dataModel": {
+    "attributes": [
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoVersion",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "Version",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoVersion",
+        "Default": "0",
+        "Key": "0x01010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoSaid",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Said",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoSaid",
+        "Default": "0",
+        "Key": "0x01010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoMacAddress",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MacAddress",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoMacAddress",
+        "Default": "0",
+        "Key": "0x01010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Instance": "XCat_WifiStatus",
+        "IsTimeSeries": false,
+        "DataType": "IntegerSigned8Bit",
+        "AttributeName": "RssiAntennaDiversity",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "-128",
+          "Max": "127"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Default": "-99",
+        "Key": "0x01020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiStatusIspCheck",
+        "Instance": "XCat_WifiStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "IspCheck",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_WifiStatusIspCheck",
+        "Default": "0",
+        "Key": "0x01020006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "online",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "online",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "online",
+        "Default": false,
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusEnergyConsumption",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "EnergyConsumption",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusEnergyConsumption",
+        "Default": "0",
+        "Key": "0x01030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusEnergyMeasurementResults",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "EnergyMeasurementResults",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusEnergyMeasurementResults",
+        "Default": "0",
+        "Key": "0x01030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusRealTimePower",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RealTimePower",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusRealTimePower",
+        "Default": "0",
+        "Key": "0x01030003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusRealTimeVoltage",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RealTimeVoltage",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusRealTimeVoltage",
+        "Default": "0",
+        "Key": "0x01030004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusPowerOutage",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PowerOutage",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusPowerOutage",
+        "Default": "0",
+        "Key": "0x01030006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusRunningHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RunningHours",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusRunningHours",
+        "Default": "0",
+        "Key": "0x01050001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusTotalHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TotalHours",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusTotalHours",
+        "Default": "0",
+        "Key": "0x01050002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusCycleCount",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CycleCount",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusCycleCount",
+        "Default": "0",
+        "Key": "0x01050003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModelNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Default": "0",
+        "Key": "0x01060001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SerialNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Default": "0",
+        "Key": "0x01060002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_DateTimeSetDateTimeSet",
+        "Instance": "XCat_DateTimeSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "DateTimeSet",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_DateTimeSetDateTimeSet",
+        "Default": "0",
+        "Key": "0x01070001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_RemoteSetRemoteControlEnable",
+        "Instance": "XCat_RemoteSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RemoteControlEnable",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_RemoteSetRemoteControlEnable",
+        "Default": "0",
+        "Key": "0x01080001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_RemoteSetRemoteDiagnosticsEnable",
+        "Instance": "XCat_RemoteSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "RemoteDiagnosticsEnable",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_RemoteSetRemoteDiagnosticsEnable",
+        "Default": "0",
+        "EnumValues": {
+          "0": "DisableAutoTest",
+          "1": "EnableAutoTest"
+        },
+        "Key": "0x01080002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_RemoteSetRebootAppliance",
+        "Instance": "XCat_RemoteSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "RebootAppliance",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_RemoteSetRebootAppliance",
+        "Default": "0",
+        "EnumValues": {
+          "0": "CancelResetRequest",
+          "1": "ResetRequest",
+          "2": "ExecuteReset"
+        },
+        "Key": "0x01080003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PublishApplianceState",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Default": "0",
+        "Key": "0x01090001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RebootWifiCommModule",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Default": "0",
+        "Key": "0x01090002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DeprovisionWifiCommModule",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Default": "0",
+        "Key": "0x01090003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerSetEnergyMeasurementStart",
+        "Instance": "XCat_PowerSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "EnergyMeasurementStart",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_PowerSetEnergyMeasurementStart",
+        "Default": "0",
+        "Key": "0x010A0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerSetRealTimePowerPublishTiming",
+        "Instance": "XCat_PowerSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "RealTimePowerPublishTiming",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_PowerSetRealTimePowerPublishTiming",
+        "Default": "0",
+        "Key": "0x010A0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerSetRealTimePowerPublishStart",
+        "Instance": "XCat_PowerSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RealTimePowerPublishStart",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_PowerSetRealTimePowerPublishStart",
+        "Default": "0",
+        "Key": "0x010A0003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ConfigSetApplianceCapability",
+        "Instance": "XCat_ConfigSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ApplianceCapability",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_ConfigSetApplianceCapability",
+        "Default": "0",
+        "Key": "0x010C0004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplayStatusBroilDisplayType",
+        "Instance": "Sys_DisplayStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BroilDisplayType",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_DisplayStatusBroilDisplayType",
+        "Default": "0",
+        "EnumValues": {
+          "1": "HighMediumLow"
+        },
+        "Key": "0x02010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": true,
+        "DataType": "String",
+        "AttributeName": "CustomerFaultCode",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Default": "0",
+        "Key": "0x02020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusRemoteDiagnosticsResults",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "RemoteDiagnosticsResults",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusRemoteDiagnosticsResults",
+        "Default": "0",
+        "EnumValues": {
+          "0": "DiagnosticsFail",
+          "1": "DiagnosticsPass"
+        },
+        "Key": "0x02020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusNotification",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Notification",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusNotification",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "PreheatMinus25",
+          "2": "PreheatComplete"
+        },
+        "Key": "0x02020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetLanguage",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Language",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetLanguage",
+        "Default": "0",
+        "EnumValues": {
+          "0": "English",
+          "1": "CanadianFrench",
+          "2": "LatinAmericanSpanish"
+        },
+        "Key": "0x02030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetTempUnits",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "TempUnits",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetTempUnits",
+        "Default": "0",
+        "EnumValues": {
+          "0": "DegreesC",
+          "1": "DegreesF"
+        },
+        "Key": "0x02030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetAutoShutOff",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "AutoShutOff",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetAutoShutOff",
+        "Default": "0",
+        "Key": "0x02030003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetEnable24Hour",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Enable24Hour",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetEnable24Hour",
+        "Default": "0",
+        "Key": "0x02030006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetImage",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Image",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetImage",
+        "Default": "0",
+        "Key": "0x02030008"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetZonedMessage",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ZonedMessage",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetZonedMessage",
+        "Default": "0",
+        "Key": "0x0203000B"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetCycleCompleteMessage",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "CycleCompleteMessage",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetCycleCompleteMessage",
+        "Default": "0",
+        "Key": "0x0203000C"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetControlLock",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "ControlLock",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetControlLock",
+        "Default": "0",
+        "Key": "0x02040002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetGlobalToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "GlobalToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetGlobalToneVolume",
+        "Default": "0",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeOn"
+        },
+        "Key": "0x02040003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetKeyPressToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "KeyPressToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetKeyPressToneVolume",
+        "Default": "0",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeOn"
+        },
+        "Key": "0x02040004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetEndOfCycleToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "EndOfCycleToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetEndOfCycleToneVolume",
+        "Default": "0",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeOn"
+        },
+        "Key": "0x02040006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetEndOfCycleReminderToneVolume",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "EndOfCycleReminderToneVolume",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetEndOfCycleReminderToneVolume",
+        "Default": "0",
+        "EnumValues": {
+          "0": "VolumeOff",
+          "1": "VolumeOn"
+        },
+        "Key": "0x02040007"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetSabbathModeEnabled",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "SabbathModeEnabled",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetSabbathModeEnabled",
+        "Default": "0",
+        "Key": "0x02040009"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetConvertTemp",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned16Bit",
+        "AttributeName": "ConvertTemp",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "-32768",
+          "Max": "32767"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_OperationSetConvertTemp",
+        "Default": "0",
+        "Key": "0x0204000B"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetConvertTime",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "ConvertTime",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "255"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_OperationSetConvertTime",
+        "Default": "0",
+        "Key": "0x0204000C"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OperationSetQuietModeEnabled",
+        "Instance": "Sys_OperationSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "QuietModeEnabled",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OperationSetQuietModeEnabled",
+        "Default": "0",
+        "Key": "0x02040012"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeStatusCookTimeRemaining",
+        "Instance": "OvenUpperCavity_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeRemaining",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_TimeStatusCookTimeRemaining",
+        "Default": "0",
+        "Key": "0x03010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeStatusCycleTimeElapsed",
+        "Instance": "OvenUpperCavity_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CycleTimeElapsed",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_TimeStatusCycleTimeElapsed",
+        "Default": "0",
+        "Key": "0x03010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+        "Instance": "OvenUpperCavity_TimeStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTimeRemaining",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+        "Default": "0",
+        "Key": "0x03010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_DisplStatusDisplayTemp",
+        "Instance": "OvenUpperCavity_DisplStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "DisplayTemp",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_DisplStatusDisplayTemp",
+        "Default": "0",
+        "Key": "0x03020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpStatusCookTimeState",
+        "Instance": "OvenUpperCavity_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CookTimeState",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_OpStatusCookTimeState",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Running",
+          "3": "Complete"
+        },
+        "Key": "0x03030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpStatusDoorOpen",
+        "Instance": "OvenUpperCavity_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DoorOpen",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_OpStatusDoorOpen",
+        "Default": "0",
+        "Key": "0x03030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpStatusState",
+        "Instance": "OvenUpperCavity_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "State",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_OpStatusState",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Preheating",
+          "2": "Steady",
+          "3": "Programming",
+          "4": "Delaying"
+        },
+        "Key": "0x03030003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleStatusOdometer",
+        "Instance": "OvenUpperCavity_CycleStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Odometer",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "OvenUpperCavity_CycleStatusOdometer",
+        "Default": "0",
+        "Key": "0x03040001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeSetCookTimeSet",
+        "Instance": "OvenUpperCavity_TimeSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeSet",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_TimeSetCookTimeSet",
+        "Default": "0",
+        "Key": "0x030D0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeSetCookTimeOperations",
+        "Instance": "OvenUpperCavity_TimeSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CookTimeOperations",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_TimeSetCookTimeOperations",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "Cancel",
+          "2": "Start",
+          "5": "SetOnDisplay"
+        },
+        "Key": "0x030D0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_TimeSetDelayTime",
+        "Instance": "OvenUpperCavity_TimeSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTime",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_TimeSetDelayTime",
+        "Default": "0",
+        "Key": "0x030D0003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_DisplaySetLightOn",
+        "Instance": "OvenUpperCavity_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "LightOn",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_DisplaySetLightOn",
+        "Default": "0",
+        "Key": "0x030E0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_DisplaySetZonedMessage",
+        "Instance": "OvenUpperCavity_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ZonedMessage",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_DisplaySetZonedMessage",
+        "Default": "0",
+        "Key": "0x030E0004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_DisplaySetCycleCompleteMessage",
+        "Instance": "OvenUpperCavity_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "CycleCompleteMessage",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_DisplaySetCycleCompleteMessage",
+        "Default": "0",
+        "Key": "0x030E0005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpSetCookTimeCompleteAction",
+        "Instance": "OvenUpperCavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CookTimeCompleteAction",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_OpSetCookTimeCompleteAction",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Unset",
+          "1": "StayOn",
+          "2": "KeepWarm",
+          "3": "TurnOff",
+          "4": "ProcessCmpltActionAutoAdvance",
+          "5": "ProcessCmpltActionWaitForNextCommand",
+          "6": "ProcessCmpltActionWaitForTimeExpire",
+          "7": "ProcessCmpltActionWaitForDoor",
+          "8": "ProcessCmpltActionWaitForEvent"
+        },
+        "Key": "0x030F0001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpSetOperations",
+        "Instance": "OvenUpperCavity_OpSet",
+        "IsTimeSeries": true,
+        "DataType": "enum",
+        "AttributeName": "Operations",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_OpSetOperations",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "Cancel",
+          "2": "Start",
+          "3": "SetOnDisplay",
+          "4": "Modify"
+        },
+        "Key": "0x030F0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_OpSetSabbathModeActive",
+        "Instance": "OvenUpperCavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "SabbathModeActive",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_OpSetSabbathModeActive",
+        "Default": "0",
+        "Key": "0x030F0003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleSetTargetTemp",
+        "Instance": "OvenUpperCavity_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TargetTemp",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CycleSetTargetTemp",
+        "Default": "0",
+        "Key": "0x03100001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleSetCommonMode",
+        "Instance": "OvenUpperCavity_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CommonMode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CycleSetCommonMode",
+        "Default": "0",
+        "EnumValues": {
+          "0": "CommonModeIdle",
+          "23": "CommonModeBreadProof",
+          "2": "CommonModeBake",
+          "24": "CommonModeKeepWarm",
+          "3": "CommonModeBakeRapid",
+          "5": "CommonModeSabbathBake",
+          "16": "CommonModeConvectRoast",
+          "6": "CommonModeConvectBake",
+          "8": "CommonModeBroil",
+          "9": "CommonModeConvectBroil"
+        },
+        "Key": "0x0310000C"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleSetFrozenBakeFood",
+        "Instance": "OvenUpperCavity_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "FrozenBakeFood",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CycleSetFrozenBakeFood",
+        "Default": "0",
+        "EnumValues": {
+          "0": "FrozenBakeFoodIdle",
+          "3": "FrozenBakeFoodNuggets",
+          "4": "FrozenBakeFoodLasagna",
+          "5": "FrozenBakeFoodPizza",
+          "6": "FrozenBakeFoodPie"
+        },
+        "Key": "0x03100012"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleSetBreadProof",
+        "Instance": "OvenUpperCavity_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "BreadProof",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CycleSetBreadProof",
+        "Default": "0",
+        "EnumValues": {},
+        "Key": "0x03100016"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CycleSetCleanOvenMode",
+        "Instance": "OvenUpperCavity_CycleSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "CleanOvenMode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CycleSetCleanOvenMode",
+        "Default": "0",
+        "EnumValues": {
+          "0": "CleanOvenIdle",
+          "8": "CleanOvenAre"
+        },
+        "Key": "0x03100018"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CustomCycleSetId",
+        "Instance": "OvenUpperCavity_CustomCycleSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Id",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "255"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CustomCycleSetId",
+        "Default": "0",
+        "Key": "0x03170001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "OvenUpperCavity_CustomCycleSetStep",
+        "Instance": "OvenUpperCavity_CustomCycleSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Step",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "255"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "OvenUpperCavity_CustomCycleSetStep",
+        "Default": "0",
+        "Key": "0x03170002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_StatusState",
+        "Instance": "KitchenTimer01_Status",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "State",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "KitchenTimer01_StatusState",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Idle",
+          "1": "Running",
+          "2": "Steady",
+          "3": "Completed",
+          "4": "Programming"
+        },
+        "Key": "0x08010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_StatusTimeRemaining",
+        "Instance": "KitchenTimer01_Status",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TimeRemaining",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "36000"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "KitchenTimer01_StatusTimeRemaining",
+        "Default": "0",
+        "Key": "0x08010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_SetTimeSet",
+        "Instance": "KitchenTimer01_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TimeSet",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "1",
+          "Max": "36000"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "KitchenTimer01_SetTimeSet",
+        "Default": "0",
+        "Key": "0x08050001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "KitchenTimer01_SetOperations",
+        "Instance": "KitchenTimer01_Set",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Operations",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "KitchenTimer01_SetOperations",
+        "Default": "0",
+        "EnumValues": {
+          "0": "None",
+          "1": "Cancel",
+          "2": "Start",
+          "3": "SetOnDisplay",
+          "4": "Modify"
+        },
+        "Key": "0x08050002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigTime_SetCookTimeMax",
+        "Instance": "ConfigTime_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeMax",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigTime_SetCookTimeMax",
+        "Default": "0",
+        "Key": "0x09010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigTime_SetCookTimeMin",
+        "Instance": "ConfigTime_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CookTimeMin",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigTime_SetCookTimeMin",
+        "Default": "0",
+        "Key": "0x09010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigTime_SetDelayTimeMax",
+        "Instance": "ConfigTime_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTimeMax",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigTime_SetDelayTimeMax",
+        "Default": "0",
+        "Key": "0x09010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigTime_SetDelayTimeMin",
+        "Instance": "ConfigTime_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "DelayTimeMin",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigTime_SetDelayTimeMin",
+        "Default": "0",
+        "Key": "0x09010004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigCavity_SetTempDefault",
+        "Instance": "ConfigCavity_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TempDefault",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigCavity_SetTempDefault",
+        "Default": "0",
+        "Key": "0x09020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigCavity_SetTempMax",
+        "Instance": "ConfigCavity_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TempMax",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigCavity_SetTempMax",
+        "Default": "0",
+        "Key": "0x09020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigCavity_SetTempMin",
+        "Instance": "ConfigCavity_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TempMin",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigCavity_SetTempMin",
+        "Default": "0",
+        "Key": "0x09020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigKitchenTimer_SetSelect",
+        "Instance": "ConfigKitchenTimer_Set",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Select",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "255"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigKitchenTimer_SetSelect",
+        "Default": "0",
+        "Key": "0x09040001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigKitchenTimer_SetMax",
+        "Instance": "ConfigKitchenTimer_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Max",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigKitchenTimer_SetMax",
+        "Default": "0",
+        "Key": "0x09040002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigKitchenTimer_SetMin",
+        "Instance": "ConfigKitchenTimer_Set",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Min",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigKitchenTimer_SetMin",
+        "Default": "0",
+        "Key": "0x09040003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ConfigDisplay_SetZoneMessageLength",
+        "Instance": "ConfigDisplay_Set",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ZoneMessageLength",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "ConfigDisplay_SetZoneMessageLength",
+        "Default": "0",
+        "Key": "0x09060001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CapabilityModeTemperatures",
+        "Instance": "Relational_Capability",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModeTemperatures",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CapabilityModeTemperatures",
+        "Default": "0",
+        "Key": "0xFD010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CapabilitySettings",
+        "Instance": "Relational_Capability",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Settings",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CapabilitySettings",
+        "Default": "0",
+        "Key": "0xFD010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CapabilityTimeTempConversion",
+        "Instance": "Relational_Capability",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "TimeTempConversion",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CapabilityTimeTempConversion",
+        "Default": "0",
+        "Key": "0xFD010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CapabilityTimeDefaults",
+        "Instance": "Relational_Capability",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "TimeDefaults",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CapabilityTimeDefaults",
+        "Default": "0",
+        "Key": "0xFD010004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CapabilityModeTimes",
+        "Instance": "Relational_Capability",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModeTimes",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CapabilityModeTimes",
+        "Default": "0",
+        "Key": "0xFD010005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CycleMyCreation",
+        "Instance": "Relational_Cycle",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MyCreation",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_CycleMyCreation",
+        "Default": "0",
+        "Key": "0xFD020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_CycleRecentCycles",
+        "Instance": "Relational_Cycle",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "RecentCycles",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Relational_CycleRecentCycles",
+        "Default": "0",
+        "Key": "0xFD020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeOpen",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EnvelopeOpen",
+        "Default": "0",
+        "Key": "0xFE010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeClose",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EnvelopeClose",
+        "Default": "0",
+        "Key": "0xFE010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EnvelopeAction",
+        "Instance": "Relational_Envelope",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Action",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EnvelopeAction",
+        "Default": "0",
+        "EnumValues": {
+          "0": "Create",
+          "1": "Get",
+          "2": "Update",
+          "3": "Delete",
+          "4": "Publish",
+          "5": "Start",
+          "6": "SetOnDisplay"
+        },
+        "Key": "0xFE010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityOpen",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityOpen",
+        "Default": "0",
+        "Key": "0xFE020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityClose",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityClose",
+        "Default": "0",
+        "Key": "0xFE020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityName",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Name",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityName",
+        "Default": "0",
+        "Key": "0xFE020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_EntityId",
+        "Instance": "Relational_Entity",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "Id",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "255"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_EntityId",
+        "Default": "0",
+        "Key": "0xFE020004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_ArrayOpen",
+        "Instance": "Relational_Array",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Open",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_ArrayOpen",
+        "Default": "0",
+        "Key": "0xFE030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_ArrayClose",
+        "Instance": "Relational_Array",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "Close",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_ArrayClose",
+        "Default": "0",
+        "Key": "0xFE030002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "PushTrigger",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned32Bit",
+        "AttributeName": "PushTrigger",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "-2147483648",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "PushTrigger",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Relational_to_Appliance",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Relational_to_Appliance",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Relational_to_Appliance",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "GetSubscribeListVersion",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "GetSubscribeListVersion",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "GetSubscribeListVersion",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "M2MSubList",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "M2MSubList",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "M2MSubList",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "M2MSubscribeListVersion",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "M2MSubscribeListVersion",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "M2MSubscribeListVersion",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "SetDNSNames",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SetDNSNames",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "SetDNSNames",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "sys-parser-type",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "sys-parser-type",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "sys-parser-type",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "MAC_Address",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MAC_Address",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "MAC_Address",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "uid",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "uid",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "uid",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ModelNumber",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModelNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "ModelNumber",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "SerialNumber",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SerialNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "SerialNumber",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ISPReasonCode",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ISPReasonCode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "ISPReasonCode",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "GetApplianceVersionNumber",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "GetApplianceVersionNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "GetApplianceVersionNumber",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "ProjectReleaseNumber",
+        "Instance": "",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ProjectReleaseNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "ProjectReleaseNumber",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusCustomerFaultCodeNotification",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "CustomerFaultCodeNotification",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_AlertStatusCustomerFaultCodeNotification",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusControlLockChangedByAppliance",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "ControlLockChangedByAppliance",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_AlertStatusControlLockChangedByAppliance",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_ApplianceVersionNumber",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "ApplianceVersionNumber",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_ApplianceVersionNumber",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_EnergyProfileSetting",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "EnergyProfileSetting",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_EnergyProfileSetting",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_ISPBundleAttributes",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ISPBundleAttributes",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_ISPBundleAttributes",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_RatePlanID",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "RatePlanID",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_RatePlanID",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_UtilityID",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "UtilityID",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_UtilityID",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_SmartID",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SmartID",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_SmartID",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_Zip",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Zip",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_Zip",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Generic_cc_uri",
+        "Instance": "Generic_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "cc_uri",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Generic_cc_uri",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_InServiceDate",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "InServiceDate",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_InServiceDate",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_trid_result",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "trid_result",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_trid_result",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_trid",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "trid",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_trid",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_online",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "online",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_online",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_UtcOffset",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned32Bit",
+        "AttributeName": "UtcOffset",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "-2147483648",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_UtcOffset",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_DstOffset",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerSigned32Bit",
+        "AttributeName": "DstOffset",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "-2147483648",
+          "Max": "2147483647"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_DstOffset",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_TimeZoneId",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "TimeZoneId",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_TimeZoneId",
+        "Default": "0",
+        "Key": "0x00000000"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_DateTimeMode",
+        "Instance": "XCat_",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "DateTimeMode",
+        "RangeValues": {
+          "StepSize": "1",
+          "Min": "0",
+          "Max": "65535"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_DateTimeMode",
+        "Default": "0",
+        "Key": "0x00000000"
+      }
+    ],
+    "id": "DDM_COOKING_VESTA_V1"
+  },
+  "personality": {
+    "capability": [
+      {
+        "Capability": {
+          "OvenUpperCavity": {
+            "SetCycle": {
+              "Default": "OvenUpperCavity_CycleSetCommonModeCommonModeBake",
+              "CookingMethods": {
+                "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPizza": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                      "FrozenBakeFoodPizza"
+                    ]
+                  },
+                  "Name": "Pizza"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeBreadProof": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeBreadProof"
+                    ]
+                  },
+                  "Name": "Bread Proof"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeBroil": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeBroil"
+                    ]
+                  },
+                  "Name": "Broil"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBroil": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeConvectBroil"
+                    ]
+                  },
+                  "Name": "Convect Broil"
+                },
+                "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPie": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                      "FrozenBakeFoodPie"
+                    ]
+                  },
+                  "Name": "Pie"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeKeepWarm": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeKeepWarm"
+                    ]
+                  },
+                  "Name": "Keep Warm"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBake": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeConvectBake"
+                    ]
+                  },
+                  "Name": "Convect Bake"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeConvectRoast": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeConvectRoast"
+                    ]
+                  },
+                  "Name": "Convect Roast"
+                },
+                "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodNuggets": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                      "FrozenBakeFoodNuggets"
+                    ]
+                  },
+                  "Name": "Nuggets"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeBake": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeBake"
+                    ]
+                  },
+                  "Name": "Bake"
+                },
+                "OvenUpperCavity_CycleSetCommonModeCommonModeBakeRapid": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetCommonMode": [
+                      "CommonModeBakeRapid"
+                    ]
+                  },
+                  "Name": "Bake Rapid"
+                },
+                "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodLasagna": {
+                  "Attributes": {
+                    "OvenUpperCavity_CycleSetFrozenBakeFood": [
+                      "FrozenBakeFoodLasagna"
+                    ]
+                  },
+                  "Name": "Lasagna"
+                }
+              }
+            },
+            "CapabilityData": {
+              "OvenUpperCavity_CycleSetCommonModeCommonModeBreadProof": {
+                "Required": {},
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeBroil": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 2044,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 2600
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPie": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 2044
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 600,
+                      "Max": 10800,
+                      "Step": 60,
+                      "Default": 600
+                    }
+                  }
+                },
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeKeepWarm": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 628,
+                      "Max": 878,
+                      "StepF": 5,
+                      "Default": 767
+                    }
+                  }
+                },
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeConvectRoast": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1767
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeBakeRapid": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1767
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodLasagna": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1767
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 1200,
+                      "Max": 10800,
+                      "Step": 60,
+                      "Default": 1200
+                    }
+                  }
+                },
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPizza": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 2044
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 600,
+                      "Max": 7200,
+                      "Step": 60,
+                      "Default": 600
+                    }
+                  }
+                },
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBroil": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 1489,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 2044
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBake": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1628
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodNuggets": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 2044
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 600,
+                      "Max": 3600,
+                      "Step": 60,
+                      "Default": 600
+                    }
+                  }
+                },
+                "Optional": {}
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeBake": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1767
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              },
+              "OvenUpperCavity_CycleSetCommonModeCommonModeSabbathBake": {
+                "Required": {
+                  "OvenUpperCavity_CycleSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 5,
+                      "Min": 767,
+                      "Max": 2600,
+                      "StepF": 5,
+                      "Default": 1767
+                    }
+                  }
+                },
+                "Optional": {
+                  "OvenUpperCavity_TimeSetDelayTime": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 32400,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  },
+                  "OvenUpperCavity_TimeSetCookTimeSet": {
+                    "Range": {
+                      "Min": 0,
+                      "Max": 43200,
+                      "Step": 60,
+                      "Default": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "AttributesMapping": {
+          "OvenUpperCavity": {
+            "DoorOpen": "OvenUpperCavity_OpStatusDoorOpen",
+            "CavityLight": "OvenUpperCavity_DisplaySetLightOn",
+            "CookTimeCompleteAction": "OvenUpperCavity_OpSetCookTimeCompleteAction",
+            "DelayTimeRemaining": "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+            "CavityActualTemp": "OvenUpperCavity_DisplStatusDisplayTemp",
+            "EnergyConsumption": "XCat_PowerStatusEnergyConsumption",
+            "TimeElapsed": "OvenUpperCavity_TimeStatusCycleTimeElapsed",
+            "CavityTargetTemp": "OvenUpperCavity_CycleSetTargetTemp",
+            "CookTimeRemaining": "OvenUpperCavity_TimeStatusCookTimeRemaining",
+            "DisplaySetZonedMessage": "OvenUpperCavity_DisplaySetZonedMessage",
+            "CycleName": [
+              "OvenUpperCavity_CycleSetFrozenBakeFood",
+              "OvenUpperCavity_CycleSetCommonMode"
+            ],
+            "CookTimeSetTime": "OvenUpperCavity_TimeSetCookTimeSet",
+            "CustomCycleStep": "OvenUpperCavity_CustomCycleSetStep",
+            "DelayTimeSetTime": "OvenUpperCavity_TimeSetDelayTime",
+            "CustomCycleSetId": "OvenUpperCavity_CustomCycleSetId",
+            "OpStatusState": "OvenUpperCavity_OpStatusState",
+            "SabbathModeEnabled": "Sys_OperationSetSabbathModeEnabled",
+            "CookTimerState": "OvenUpperCavity_OpStatusCookTimeState",
+            "SabbathModeActive": "OvenUpperCavity_OpSetSabbathModeActive"
+          },
+          "Common": {
+            "ControlLock": "Sys_OperationSetControlLock",
+            "TimeZone": "XCat_TimeZoneId",
+            "TempDisplayUnits": "Sys_DisplaySetTempUnits",
+            "SoundKeyPress": "Sys_OperationSetKeyPressToneVolume",
+            "QuietMode": "Sys_OperationSetQuietModeEnabled",
+            "DateAndTime": "XCat_DateTimeSetDateTimeSet",
+            "Online": "Online",
+            "RemoteEnabledStatus": "XCat_RemoteSetRemoteControlEnable"
+          }
+        },
+        "CycleOrder": {
+          "OvenUpperCavity": [
+            "Cooking Methods",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeBake",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeBreadProof",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeBroil",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBake",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeConvectBroil",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeConvectRoast",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeKeepWarm",
+            "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodLasagna",
+            "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodNuggets",
+            "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPie",
+            "OvenUpperCavity_CycleSetFrozenBakeFoodFrozenBakeFoodPizza",
+            "OvenUpperCavity_CycleSetCommonModeCommonModeBakeRapid"
+          ]
+        },
+        "CavityOrder": [
+          "OvenUpperCavity"
+        ],
+        "Features": {
+          "OvenUpperCavity": {
+            "LightOnOff": {
+              "Visible": true,
+              "StateAttributes": {
+                "State": "OvenUpperCavity_DisplaySetLightOn"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "SetOven": {
+              "StatusAttributes": [
+                "OvenUpperCavity_CycleSetCommonMode",
+                "OvenUpperCavity_CycleSetFrozenBakeFood",
+                "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+                "OvenUpperCavity_TimeSetCookTimeSet",
+                "OvenUpperCavity_TimeStatusCookTimeRemaining",
+                "OvenUpperCavity_DisplStatusDisplayTemp",
+                "OvenUpperCavity_CycleSetTargetTemp"
+              ],
+              "Visible": true,
+              "SendCommandAttributes": [
+                "OvenUpperCavity_CycleSetCommonMode",
+                "OvenUpperCavity_CycleSetFrozenBakeFood",
+                "OvenUpperCavity_TimeSetCookTimeSet",
+                "OvenUpperCavity_TimeSetDelayTime",
+                "OvenUpperCavity_DisplStatusDisplayTemp",
+                "OvenUpperCavity_CycleSetTargetTemp",
+                "OvenUpperCavity_OpSetOperations"
+              ],
+              "StateAttributes": {
+                "State": "OvenUpperCavity_OpStatusState"
+              },
+              "SetOperationsMapping": {
+                "EnvelopeAction": "Relational_EnvelopeAction",
+                "Operation": "OvenUpperCavity_OpSetOperations"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "EnergyHistory": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "CyclesHistory": {
+              "Visible": true,
+              "SendCommandAttributes": [
+                "OvenUpperCavity_CycleSetCommonMode",
+                "OvenUpperCavity_CycleSetFrozenBakeFood",
+                "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+                "OvenUpperCavity_TimeSetCookTimeSet",
+                "OvenUpperCavity_TimeStatusCookTimeRemaining",
+                "OvenUpperCavity_OpStatusCookTimeState",
+                "OvenUpperCavity_TimeSetDelayTime",
+                "OvenUpperCavity_DisplStatusDisplayTemp",
+                "OvenUpperCavity_CycleSetTargetTemp",
+                "OvenUpperCavity_OpSetOperations"
+              ],
+              "StateAttributes": {},
+              "SetOperationsMapping": {
+                "EnvelopeAction": "Relational_EnvelopeAction",
+                "Operation": "OvenUpperCavity_OpSetOperations"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "CycleShortcuts": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA",
+                "MX",
+                "CO",
+                "PA",
+                "CR",
+                "GT"
+              ]
+            },
+            "FavoriteCycles": {
+              "ReadOnly": false,
+              "StatusAttributes": [],
+              "Visible": true,
+              "SendCommandAttributes": [
+                "OvenUpperCavity_CycleSetCommonMode",
+                "OvenUpperCavity_CycleSetFrozenBakeFood",
+                "OvenUpperCavity_TimeStatusDelayTimeRemaining",
+                "OvenUpperCavity_TimeSetCookTimeSet",
+                "OvenUpperCavity_TimeStatusCookTimeRemaining",
+                "OvenUpperCavity_OpStatusCookTimeState",
+                "OvenUpperCavity_TimeSetDelayTime",
+                "OvenUpperCavity_DisplStatusDisplayTemp",
+                "OvenUpperCavity_CycleSetTargetTemp",
+                "OvenUpperCavity_OpSetOperations"
+              ],
+              "StateAttributes": {},
+              "SetOperationsMapping": {
+                "EnvelopeAction": "Relational_EnvelopeAction",
+                "Operation": "OvenUpperCavity_OpSetOperations"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            }
+          },
+          "Common": {
+            "ControlLock": {
+              "Visible": true,
+              "StateAttributes": {
+                "State": "Sys_OperationSetControlLock"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "ApplianceDocuments": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "CareTips": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "BuySupplies": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "FaultCodes": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "QuietMode": {
+              "Visible": true,
+              "StateAttributes": {
+                "State": "Sys_OperationSetQuietModeEnabled"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "DateAndTime": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA",
+                "MX",
+                "CO",
+                "PA",
+                "CR",
+                "GT",
+                "DO"
+              ]
+            },
+            "ExtendedServicePlans": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "ChangeTempUnits": {
+              "Visible": true,
+              "StateAttributes": {
+                "State": "Sys_DisplaySetTempUnits"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            },
+            "Scan2Cook": {
+              "Visible": true,
+              "SendCommandAttributes": [],
+              "SetOperationsMapping": {
+                "EnvelopeAction": "Relational_EnvelopeAction"
+              },
+              "AvailableIn": [
+                "US",
+                "CA"
+              ],
+              "Highlighted": true
+            },
+            "KitchenTimer": {
+              "StatusAttributes": [
+                "KitchenTimer01_StatusTimeRemaining"
+              ],
+              "Visible": true,
+              "SendCommandAttributes": [
+                "KitchenTimer01_SetTimeSet",
+                "KitchenTimer01_SetOperations"
+              ],
+              "StateAttributes": {
+                "State": "KitchenTimer01_StatusState"
+              },
+              "SetOperationsMapping": {
+                "Operation": "KitchenTimer01_SetOperations"
+              },
+              "AvailableIn": [
+                "US"
+              ]
+            },
+            "Notifications": {
+              "Visible": true,
+              "AvailableIn": [
+                "US",
+                "CA"
+              ]
+            }
+          }
+        },
+        "QueryParams": {
+          "OvenUpperCavity": {
+            "CycleHistory": {
+              "isLegacy": false,
+              "attributes": "OvenUpperCavity_CycleSetCommonMode,OvenUpperCavity_CycleSetFrozenBakeFood,OvenUpperCavity_CycleSetTargetTemp,OvenUpperCavity_TimeSetCookTimeSet",
+              "groupBy": "OvenUpperCavity_OpSetOperations"
+            },
+            "EnergyHistory": {
+              "isLegacy": false,
+              "attributes": "OvenUpperCavity_CycleSetCommonMode,OvenUpperCavity_CycleSetFrozenBakeFood,XCat_PowerStatusEnergyConsumption",
+              "groupBy": "XCat_PowerStatusEnergyConsumption"
+            }
+          },
+          "Common": {
+            "FaultCodeHistory": {
+              "isLegacy": false,
+              "attributes": "Sys_AlertStatusCustomerFaultCode",
+              "groupBy": "Sys_AlertStatusCustomerFaultCode"
+            },
+            "EnergyHistory": {
+              "isLegacy": false,
+              "attributes": "OvenUpperCavity_CycleSetCommonMode,OvenUpperCavity_CycleSetFrozenBakeFood,XCat_PowerStatusEnergyConsumption",
+              "groupBy": "XCat_PowerStatusEnergyConsumption"
+            }
+          }
+        },
+        "RelationalHexConversion": {
+          "EncodingVersion": 1
+        },
+        "Compatibility": {
+          "Scan2Cook": {
+            "CavityMapping": {
+              "OvenUpperCavity": "Oven"
+            },
+            "AttributesMapping": {
+              "OvenUpperCavity": {
+                "ConfigTime_SetCookTimeMin": "OvenUpperCavity_TimeSetCookTimeSet",
+                "ConfigCavity_SetTempDefault": "OvenUpperCavity_CycleSetTargetTemp"
+              }
+            }
+          },
+          "MultipliedByTen": true,
+          "TempExchangeUnits": "C"
+        },
+        "ApplianceRulesets": {
+          "OvenUpperCavity": {
+            "Runtime": [
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "OvenUpperCavity_OpStatusCookTimeState"
+                  },
+                  "binaryOperator": "or",
+                  "right": {
+                    "valueOperator": "in",
+                    "type": "value",
+                    "value": [
+                      1,
+                      2,
+                      5
+                    ],
+                    "key": "OvenUpperCavity_OpStatusState"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Disable Delay Option if Running",
+                "description": "Disable Delay",
+                "attributes": {
+                  "OvenUpperCavity_TimeSetDelayTime": false
+                }
+              },
+              {
+                "features": {
+                  "LightOnOff": true,
+                  "SetOven": true,
+                  "QuietMode": true,
+                  "DateAndTime": true,
+                  "Scan2Cook": true,
+                  "KitchenTimer": true
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "errorMessage": "error.error_code.control_lock_on",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Sys_OperationSetControlLock"
+                },
+                "ruleName": "Disable All Features When Control Lock is On",
+                "description": "Disable All Features",
+                "actions": {
+                  "ActionScan2CookStartCommand": true,
+                  "ActionScan2CookSetOnDisplayCommand": true,
+                  "ActionSetCycleSendCommand": true,
+                  "ActionSetCycleStartCommand": true,
+                  "ActionSetCycleCancelCommand": true
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 3,
+                    "key": "OvenUpperCavity_OpSetOperations"
+                  },
+                  "binaryOperator": "or",
+                  "right": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 3,
+                    "key": "OvenUpperCavity_OpStatusState"
+                  },
+                  "type": "operation"
+                },
+                "customTags": {
+                  "ProgrammingState": true
+                },
+                "ruleName": "To detect if Appliance is on Programming State",
+                "description": "To detect if Appliance is on Programming State"
+              },
+              {
+                "condition": {
+                  "valueOperator": "!=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "OvenUpperCavity_CycleSetFrozenBakeFood"
+                },
+                "customTags": {
+                  "AssistedCycleIsRunning": true
+                },
+                "ruleName": "To detect if Assisted cycles are running",
+                "description": "To detect if Assisted cycles are running"
+              },
+              {
+                "features": {
+                  "LightOnOff": false,
+                  "SetOven": false,
+                  "DateAndTime": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Online"
+                },
+                "ruleName": "Disable All Features When Appliance is Offline",
+                "description": "Disable Features When Offline",
+                "actions": {
+                  "ActionSetCycleSendCommand": false,
+                  "ActionSetCycleStartCommand": false,
+                  "ActionSetCycleModifyCommand": false,
+                  "ActionSetCycleCancelCommand": false
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "OvenUpperCavity_OpStatusCookTimeState"
+                  },
+                  "binaryOperator": "or",
+                  "right": {
+                    "left": {
+                      "valueOperator": "=",
+                      "type": "value",
+                      "value": 3,
+                      "key": "OvenUpperCavity_OpSetOperations"
+                    },
+                    "binaryOperator": "or",
+                    "right": {
+                      "valueOperator": "in",
+                      "type": "value",
+                      "value": [
+                        1,
+                        2,
+                        3,
+                        4
+                      ],
+                      "key": "OvenUpperCavity_OpStatusState"
+                    },
+                    "type": "operation"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Enable Cancel Button When the Machine is not IDLE",
+                "description": "Enable Cancel Button",
+                "actions": {
+                  "ActionSetCycleCancelCommand": true
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "valueOperator": "in",
+                    "type": "value",
+                    "value": [
+                      0,
+                      3
+                    ],
+                    "key": "OvenUpperCavity_OpStatusState"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Enable Start Button If Appliance is in IDLE and Remote Enabled",
+                "description": "Enable Start Button",
+                "actions": {
+                  "ActionSetCycleStartCommand": true
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 0,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 0,
+                    "key": "OvenUpperCavity_OpStatusState"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Enable Send to appliance if Remote Control is Disabled",
+                "description": "Send to Appliance",
+                "actions": {
+                  "ActionSetCycleSendCommand": true
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "left": {
+                      "valueOperator": "in",
+                      "type": "value",
+                      "value": [
+                        1,
+                        2,
+                        4
+                      ],
+                      "key": "OvenUpperCavity_OpStatusState"
+                    },
+                    "binaryOperator": "or",
+                    "right": {
+                      "valueOperator": "=",
+                      "type": "value",
+                      "value": 1,
+                      "key": "OvenUpperCavity_OpStatusCookTimeState"
+                    },
+                    "type": "operation"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Enable Modify Button When Running",
+                "description": "Enable Modify",
+                "attributes": {
+                  "OvenUpperCavity_CycleSetCommonMode": false,
+                  "OvenUpperCavity_CycleSetFrozenBakeFood": false
+                },
+                "actions": {
+                  "ActionSetCycleModifyCommand": true
+                }
+              },
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "left": {
+                      "valueOperator": "!=",
+                      "type": "value",
+                      "value": 0,
+                      "key": "OvenUpperCavity_CycleSetFrozenBakeFood"
+                    },
+                    "binaryOperator": "or",
+                    "right": {
+                      "left": {
+                        "valueOperator": "=",
+                        "type": "value",
+                        "value": 23,
+                        "key": "OvenUpperCavity_CycleSetCommonMode"
+                      },
+                      "binaryOperator": "or",
+                      "right": {
+                        "valueOperator": "!=",
+                        "type": "value",
+                        "value": 0,
+                        "key": "OvenUpperCavity_CustomCycleSetId"
+                      },
+                      "type": "operation"
+                    },
+                    "type": "operation"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Disable Modify Button for Frozen, Breadproof and Recipe Cycles",
+                "description": "Disable Modify",
+                "attributes": {
+                  "OvenUpperCavity_CycleSetCommonMode": false,
+                  "OvenUpperCavity_CycleSetFrozenBakeFood": false
+                },
+                "actions": {
+                  "ActionSetCycleModifyCommand": false
+                }
+              }
+            ],
+            "UserSelection": [
+              {
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 0,
+                    "key": "OvenUpperCavity_TimeSetCookTimeSet"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "valueOperator": ">",
+                    "type": "value",
+                    "value": 0,
+                    "key": "OvenUpperCavity_TimeSetDelayTime"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Disable Start and Send When the Cooktime=0 and DelayTime is > 0",
+                "description": "Delay is Not allowed for Untimed CYcle",
+                "actions": {
+                  "ActionSetCycleSendCommand": false,
+                  "ActionSetCycleStartCommand": false
+                }
+              }
+            ]
+          },
+          "Common": {
+            "Runtime": [
+              {
+                "features": {
+                  "LightOnOff": true,
+                  "SetOven": true,
+                  "QuietMode": true,
+                  "DateAndTime": true,
+                  "Scan2Cook": true,
+                  "KitchenTimer": true
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "errorMessage": "error.error_code.control_lock_on",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Sys_OperationSetControlLock"
+                },
+                "ruleName": "Disable All Features When Control Lock is On",
+                "description": "Disable All Features",
+                "actions": {
+                  "ActionKitchenTimerCancel": true,
+                  "ActionScan2CookStartCommand": true,
+                  "ActionKitchenTimerModify": true,
+                  "ActionKitchenTimerStart": true,
+                  "ActionScan2CookSetOnDisplayCommand": true,
+                  "ActionSetCycleSendCommand": true,
+                  "ActionSetCycleStartCommand": true,
+                  "ActionSetCycleCancelCommand": true
+                }
+              },
+              {
+                "features": {
+                  "LightOnOff": false,
+                  "QuietMode": false,
+                  "DateAndTime": false,
+                  "Scan2Cook": false,
+                  "KitchenTimer": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 0,
+                  "key": "Online"
+                },
+                "ruleName": "Disable All Features When Appliance is Offline",
+                "description": "Disable Features When Offline",
+                "actions": {
+                  "ActionKitchenTimerCancel": false,
+                  "ActionScan2CookStartCommand": false,
+                  "ActionKitchenTimerModify": false,
+                  "ActionKitchenTimerStart": false,
+                  "ActionScan2CookSetOnDisplayCommand": false,
+                  "ActionSetCycleSendCommand": false,
+                  "ActionSetCycleStartCommand": false,
+                  "ActionSetCycleCancelCommand": false
+                }
+              },
+              {
+                "features": {
+                  "ControlLock": false
+                },
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "left": {
+                      "valueOperator": "in",
+                      "type": "value",
+                      "value": [
+                        1,
+                        2,
+                        4
+                      ],
+                      "key": "OvenUpperCavity_OpStatusState"
+                    },
+                    "binaryOperator": "or",
+                    "right": {
+                      "valueOperator": "=",
+                      "type": "value",
+                      "value": 1,
+                      "key": "OvenUpperCavity_OpStatusCookTimeState"
+                    },
+                    "type": "operation"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Disable Control Lock When Machine is Not in IDLE",
+                "description": "Disable Control Lock"
+              },
+              {
+                "condition": {
+                  "valueOperator": "in",
+                  "type": "value",
+                  "value": [
+                    1,
+                    3
+                  ],
+                  "key": "KitchenTimer01_StatusState"
+                },
+                "ruleName": "Disable the Kitchen timer Start and Update option when Kitchen Timer is running or Completed on Appliance",
+                "description": "Enable Update Kitchen timer",
+                "actions": {
+                  "ActionKitchenTimerCancel": true,
+                  "ActionKitchenTimerModify": false,
+                  "ActionKitchenTimerStart": false
+                }
+              },
+              {
+                "features": {
+                  "ControlLock": false,
+                  "Scan2Cook": false
+                },
+                "condition": {
+                  "left": {
+                    "valueOperator": "=",
+                    "type": "value",
+                    "value": 1,
+                    "key": "XCat_RemoteSetRemoteControlEnable"
+                  },
+                  "binaryOperator": "and",
+                  "right": {
+                    "left": {
+                      "valueOperator": "in",
+                      "type": "value",
+                      "value": [
+                        1,
+                        2,
+                        4
+                      ],
+                      "key": "OvenUpperCavity_OpStatusState"
+                    },
+                    "binaryOperator": "or",
+                    "right": {
+                      "valueOperator": "=",
+                      "type": "value",
+                      "value": 1,
+                      "key": "OvenUpperCavity_OpStatusCookTimeState"
+                    },
+                    "type": "operation"
+                  },
+                  "type": "operation"
+                },
+                "ruleName": "Disable S2C/R2C and Control Lock if Cycle is Running",
+                "description": "Disable S2C/R2C and CL",
+                "actions": {
+                  "ActionScan2CookStartCommand": false,
+                  "ActionScan2CookSetOnDisplayCommand": false
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "ruleSet": null,
+    "id": "DDM_COOKING_VESTA_V1",
+    "rev": null
+  },
+  "alerts": {
+    "_id": "DDM_COOKING_VESTA_V1",
+    "alerts": [
+      {
+        "ApplianceAlerts": [
+          {
+            "alertId": 9,
+            "name": "PreHeatComplete",
+            "attribute": "Sys_AlertStatusNotification",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": true
+          },
+          {
+            "alertId": 10,
+            "name": "CookTimerComplete",
+            "attribute": "OvenUpperCavity_OpStatusCookTimeState",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": true
+          },
+          {
+            "alertId": 11,
+            "name": "CookTimerChange",
+            "attribute": "OvenUpperCavity_TimeSetCookTimeSet",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": false
+          },
+          {
+            "alertId": 16,
+            "name": "KitchenTimerComplete",
+            "attribute": "KitchenTimer01_StatusState",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": true
+          },
+          {
+            "alertId": 17,
+            "name": "KitchenTimerChange",
+            "attribute": "KitchenTimer01_SetTimeSet",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": false
+          },
+          {
+            "alertId": 656,
+            "name": "ControlStatus",
+            "attribute": "Sys_OperationSetControlLock",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": true,
+            "autodisable": false,
+            "visible": true,
+            "enable": false
+          },
+          {
+            "alertId": 576,
+            "name": "RemoteStatus",
+            "attribute": "XCat_RemoteSetRemoteControlEnable",
+            "type": "push",
+            "category": "Cooking",
+            "autodelete": false,
+            "autodisarm": false,
+            "autodisable": false,
+            "visible": true,
+            "enable": false
+          }
+        ]
+      }
+    ]
+  },
+  "thirdParty": {
+    "_id": "DDM_COOKING_VESTA_V1",
+    "thirdPartyServices": [
+      {
+        "name": "Replenishment",
+        "enabled": false,
+        "serviceProvider": [
+          {
+            "name": "ADRS",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          },
+          {
+            "name": "Wallmart",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          },
+          {
+            "name": "Whirlpool",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          }
+        ]
+      },
+      {
+        "name": "Thermostat",
+        "enabled": true,
+        "serviceProvider": [
+          {
+            "name": "Nest",
+            "enabled": true,
+            "config": [
+              {
+                "Key": "AwayOvenWarning",
+                "Type": "home_away",
+                "commandName": "",
+                "commandValue": ""
+              }
+            ],
+            "endPointKey": null
+          }
+        ]
+      },
+      {
+        "name": "Energy Management",
+        "enabled": false,
+        "serviceProvider": [
+          {
+            "name": "National Grid",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          },
+          {
+            "name": "Genability",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          }
+        ]
+      },
+      {
+        "name": "Voice Integration",
+        "enabled": false,
+        "serviceProvider": [
+          {
+            "name": "Amazon Alexa",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          },
+          {
+            "name": "Google Home",
+            "enabled": false,
+            "config": {},
+            "endPointKey": null
+          }
+        ]
+      },
+      {
+        "name": "localizeDateTime",
+        "enabled": true,
+        "serviceProvider": [
+          {
+            "name": "WCloud",
+            "enabled": true,
+            "config": "",
+            "endPointKey": null
+          }
+        ]
+      }
+    ]
+  }
+}

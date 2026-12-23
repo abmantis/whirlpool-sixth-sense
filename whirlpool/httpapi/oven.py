@@ -17,6 +17,7 @@ from ..oven import (
 )
 from ..types import CommandResult
 from .appliance import Appliance
+from .capabilities import OvenCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -47,24 +48,50 @@ ATTRVAL_CAVITY_OPERATION_MODIFY = "4"
 ATTRVAL_CAVITY_OPERATION_PAUSE = "5"
 
 ATTRVAL_COOK_MODE_STANDBY = "0"
+ATTRVAL_COOK_MODE_FAST_PREHEAT = "1"
 ATTRVAL_COOK_MODE_BAKE = "2"
+ATTRVAL_COOK_MODE_SABBATH_BAKE = "5"
 ATTRVAL_COOK_MODE_CONVECT_BAKE = "6"
 ATTRVAL_COOK_MODE_BROIL = "8"
 ATTRVAL_COOK_MODE_CONVECT_BROIL = "9"
+ATTRVAL_COOK_MODE_TRUE_CONVECT = "14"
 ATTRVAL_COOK_MODE_CONVECT_ROAST = "16"
+ATTRVAL_COOK_MODE_FROZEN_BAKE = "18"
+ATTRVAL_COOK_MODE_FROZEN_CUSTOM = "19"
+ATTRVAL_COOK_MODE_CONVENIENCE_FOOD = "20"
+ATTRVAL_COOK_MODE_MULTI_RACK = "21"
+ATTRVAL_COOK_MODE_SLOW_COOK = "22"
+ATTRVAL_COOK_MODE_BREAD_PROOF = "23"
 ATTRVAL_COOK_MODE_KEEP_WARM = "24"
+ATTRVAL_COOK_MODE_ECO_FORCED_AIR = "25"
+ATTRVAL_COOK_MODE_DEFROST = "26"
+ATTRVAL_COOK_MODE_EXTRA_BROWNING = "27"
+ATTRVAL_COOK_MODE_CLEAN_OVEN = "30"
 ATTRVAL_COOK_MODE_AIR_FRY = "41"
 
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
 COOK_MODE_MAP = {
     CookMode.Standby: ATTRVAL_COOK_MODE_STANDBY,
+    CookMode.FastPreheat: ATTRVAL_COOK_MODE_FAST_PREHEAT,
     CookMode.Bake: ATTRVAL_COOK_MODE_BAKE,
+    CookMode.SabbathBake: ATTRVAL_COOK_MODE_SABBATH_BAKE,
     CookMode.ConvectBake: ATTRVAL_COOK_MODE_CONVECT_BAKE,
     CookMode.Broil: ATTRVAL_COOK_MODE_BROIL,
     CookMode.ConvectBroil: ATTRVAL_COOK_MODE_CONVECT_BROIL,
+    CookMode.TrueConvect: ATTRVAL_COOK_MODE_TRUE_CONVECT,
     CookMode.ConvectRoast: ATTRVAL_COOK_MODE_CONVECT_ROAST,
+    CookMode.FrozenBake: ATTRVAL_COOK_MODE_FROZEN_BAKE,
+    CookMode.FrozenCustom: ATTRVAL_COOK_MODE_FROZEN_CUSTOM,
+    CookMode.ConvenienceFood: ATTRVAL_COOK_MODE_CONVENIENCE_FOOD,
+    CookMode.MultiRack: ATTRVAL_COOK_MODE_MULTI_RACK,
+    CookMode.SlowCook: ATTRVAL_COOK_MODE_SLOW_COOK,
+    CookMode.BreadProof: ATTRVAL_COOK_MODE_BREAD_PROOF,
     CookMode.KeepWarm: ATTRVAL_COOK_MODE_KEEP_WARM,
+    CookMode.EcoForcedAir: ATTRVAL_COOK_MODE_ECO_FORCED_AIR,
+    CookMode.Defrost: ATTRVAL_COOK_MODE_DEFROST,
+    CookMode.ExtraBrowning: ATTRVAL_COOK_MODE_EXTRA_BROWNING,
+    CookMode.CleanOven: ATTRVAL_COOK_MODE_CLEAN_OVEN,
     CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
 }
 
@@ -160,7 +187,16 @@ class KitchenTimer(BaseKitchenTimer):
         )
 
 
-class Oven(BaseOven, Appliance):
+class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
+    @override
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        if self.capability_profile is None:
+            return None
+        modes = self.capability_profile.cook_modes.get(cavity)
+        return None if modes is None else set(modes)
+
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
         return self.attr_value_to_bool(
@@ -268,6 +304,11 @@ class Oven(BaseOven, Appliance):
 
     @override
     def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
+        profile = self.capability_profile
+        if profile is not None and profile.cavities:
+            return cavity in profile.cavities
+        # Fallback to checking the cavity state: it is usually absent in single-cavity
+        # ovens (but not always)
         cavity_state = self.get_cavity_state(cavity=cavity)
         return cavity_state is not None and cavity_state != CavityState.NotPresent
 
