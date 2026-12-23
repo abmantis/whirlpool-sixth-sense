@@ -42,13 +42,13 @@ ATTR_SET_OPERATIONS = ATTR_PREFIX + "OperationSetOperations"
 ATTR_DELAY_TIME_REMAINING = ATTR_PREFIX + "TimeStatusDelayTimeRemaining"
 
 ATTRVAL_STATE_IDLE = "0"
-ATTRVAL_STATE_STARTING = "1"  # starting / preheating
+ATTRVAL_STATE_PREHEATING = "1"
 ATTRVAL_STATE_PROGRAMMING = "2"  # cycle being set up, a few seconds before start
 ATTRVAL_STATE_COOKING = "4"
 # Door open, with or without a cycle in progress: see get_cavity_state()
 ATTRVAL_STATE_DOOR_OPEN = "7"
-# Waiting for the user, e.g. preheat target reached
-ATTRVAL_STATE_WAITING = "8"
+# Preheat target reached, waiting for the user ("WaitAddFood" in the data model)
+ATTRVAL_STATE_PREHEAT_REACHED = "8"
 # Cycle started with a delay, waiting for its start time
 ATTRVAL_STATE_DELAYED_START = "12"
 ATTRVAL_STATE_COMPLETED = "13"  # shown for a few seconds at the end of a cycle
@@ -56,10 +56,11 @@ ATTRVAL_OPERATION_CANCEL = "1"  # same code as the HTTP oven cavity
 
 CAVITY_STATE_MAP = {
     ATTRVAL_STATE_IDLE: MicrowaveCavityState.Idle,
-    ATTRVAL_STATE_STARTING: MicrowaveCavityState.Cooking,
+    ATTRVAL_STATE_PREHEATING: MicrowaveCavityState.Preheating,
     ATTRVAL_STATE_PROGRAMMING: MicrowaveCavityState.Idle,
     ATTRVAL_STATE_COOKING: MicrowaveCavityState.Cooking,
-    ATTRVAL_STATE_WAITING: MicrowaveCavityState.Paused,
+    ATTRVAL_STATE_PREHEAT_REACHED: MicrowaveCavityState.PreheatReached,
+    ATTRVAL_STATE_DELAYED_START: MicrowaveCavityState.DelayedStart,
     ATTRVAL_STATE_COMPLETED: MicrowaveCavityState.Completed,
 }
 
@@ -196,24 +197,6 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
         return KitchenTimer(appliance=self, timer_id=timer_id)
-
-    def _state_is(self, value: str) -> bool | None:
-        state_raw = self._get_attribute(ATTR_STATUS_STATE)
-        if state_raw is None:
-            return None
-        return state_raw == value
-
-    @override
-    def get_preheating(self) -> bool | None:
-        return self._state_is(ATTRVAL_STATE_STARTING)
-
-    @override
-    def get_preheat_reached(self) -> bool | None:
-        return self._state_is(ATTRVAL_STATE_WAITING)
-
-    @override
-    def get_delayed_start(self) -> bool | None:
-        return self._state_is(ATTRVAL_STATE_DELAYED_START)
 
     @override
     def get_delay_time_remaining(self) -> int | None:
