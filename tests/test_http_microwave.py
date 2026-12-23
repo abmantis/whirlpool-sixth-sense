@@ -173,21 +173,31 @@ async def test_cavity_state_values(
         ("1", MicrowaveCavityState.Paused),
         ("2", MicrowaveCavityState.Paused),
         ("3", MicrowaveCavityState.Idle),
+        ("99", None),
+        (None, None),
     ],
 )
 async def test_door_open_state_uses_cook_timer(
     appliances_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
-    cook_timer_raw: str,
-    expected: MicrowaveCavityState,
+    cook_timer_raw: str | None,
+    expected: MicrowaveCavityState | None,
 ):
-    """State 7 means the door is open; only a cycle in progress is paused."""
+    """State 7 means the door is open; only a cycle in progress is paused.
+
+    With a missing or unknown cook timer state it can't tell paused from idle.
+    """
     mwo = _microwave(appliances_manager)
     with open(DATA_DIR / "mock_data.json") as f:
         payload = json.load(f)[mwo.said]
     payload["attributes"]["Mwo_OperationStatusState"]["value"] = "7"
-    payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = cook_timer_raw
+    if cook_timer_raw is None:
+        del payload["attributes"]["Mwo_OperationStatusCookTimeState"]
+    else:
+        payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = (
+            cook_timer_raw
+        )
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -203,7 +213,7 @@ async def test_door_open_state_uses_cook_timer(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            "stopped",
             0,
             0,
             False,
@@ -213,7 +223,7 @@ async def test_door_open_state_uses_cook_timer(
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            "stopped",
             0,
             0,
             True,
@@ -290,6 +300,11 @@ async def test_real_appliance_snapshots(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == cavity
     assert mwo.get_door_status() == door
+    # The W11I reports the Hood_* attributes (as "0") but has no hood
+    assert mwo.supports_hood_fan() is False
+    assert mwo.supports_hood_light_level() is False
+    assert mwo.get_hood_fan_speed() is None
+    assert mwo.get_hood_light_level() is None
     assert mwo.get_cook_timer_state() == timer
     assert mwo.get_cook_time_remaining() == remaining
     assert mwo.get_cook_power_watts() == watts
@@ -301,12 +316,18 @@ async def test_real_appliance_snapshots(
 @pytest.mark.parametrize(
     ["snapshot", "cavity", "door", "timer", "display_temp"],
     [
-        ("IDLE", MicrowaveCavityState.Idle, MicrowaveDoorStatus.Closed, "idle", None),
+        (
+            "IDLE",
+            MicrowaveCavityState.Idle,
+            MicrowaveDoorStatus.Closed,
+            "stopped",
+            None,
+        ),
         (
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            "stopped",
             None,
         ),
         (
@@ -341,7 +362,7 @@ async def test_real_appliance_snapshots(
             "INTERRUPTED",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            "stopped",
             None,
         ),
     ],
@@ -434,7 +455,7 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
     assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
-    assert mwo.get_cook_timer_state() == "idle"
+    assert mwo.get_cook_timer_state() == "stopped"
     assert mwo.get_cook_time_remaining() == 0
     assert mwo.get_cavity_light() is False
     assert mwo.get_turntable_enabled() is True

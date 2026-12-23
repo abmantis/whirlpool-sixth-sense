@@ -1,4 +1,19 @@
-"""Microwave on the HTTP (legacy) API."""
+"""Microwave on the HTTP (legacy) API.
+
+Built-in microwaves such as the W9 MWO (``ddm_cooking_bi_mwo_*`` data models)
+report the same attribute layout as the HTTP ovens, but with the ``Mwo_``
+prefix instead of ``OvenUpperCavity_``. The status codes below were captured
+on a real W9 MWO (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_TOURMALINE_V2) while
+starting, pausing (door opened), resuming and finishing a cycle; codes 1 and 8
+come from the W11I MW161 (DDM_COOKING_BI_MWO_SELF_CLEAN_STEAM_INDIGO_V2, #191). Recipes,
+hood light color and quiet mode are not exposed by this API, so those parts of
+the contract report unsupported.
+
+Over-the-range microwaves (e.g. Whirlpool WMH78019HZ, #243) also have a hood fan
+and a cooktop light. Built-in microwaves can report the ``Hood_*`` attributes
+too (as "0"), so hood support comes from the capability profile, not from the
+attributes.
+"""
 
 import logging
 from typing import override
@@ -16,7 +31,11 @@ from ..microwave import (
 )
 from ..types import CommandResult, CommandStatus
 from .appliance import Appliance
-from .capabilities import MicrowaveCapabilityProfile
+from .capabilities import (
+    ATTR_HOOD_FAN_SPEED,
+    ATTR_HOOD_LIGHT,
+    MicrowaveCapabilityProfile,
+)
 from .oven import KitchenTimer
 
 LOGGER = logging.getLogger(__name__)
@@ -64,9 +83,12 @@ CAVITY_STATE_MAP = {
 # the cook timer tells a paused cycle from an idle microwave. "1" (running) is
 # included because the timer can lag behind the door opening.
 COOK_TIMER_IN_CYCLE = {"1", "2"}
+# Cook timer states that mean no cycle is in progress
+COOK_TIMER_NOT_IN_CYCLE = {"0", "3"}
 
+# Same values as the AWS IoT microwave, so callers don't need per-backend handling
 COOK_TIMER_STATE_MAP = {
-    "0": "idle",
+    "0": "stopped",
     "1": "running",
     "2": "paused",
     "3": "completed",
@@ -76,17 +98,35 @@ COOK_TIMER_STATE_MAP = {
 TEMP_UNITS_MAP = {"0": "C"}
 
 
+def _raw_value[T](values: dict[str, T], wanted: T) -> str | None:
+    return next((raw for raw, value in values.items() if value is wanted), None)
+
+
 class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
+    @property
+    def _hood_fan_speeds(self) -> dict[str, HoodFanSpeed]:
+        profile = self.capability_profile
+        return profile.hood_fan_speeds if profile else {}
+
+    @property
+    def _hood_light_levels(self) -> dict[str, HoodLightLevel]:
+        profile = self.capability_profile
+        return profile.hood_light_levels if profile else {}
+
     @override
     def get_cavity_state(self) -> MicrowaveCavityState | None:
         state_raw = self._get_attribute(ATTR_STATUS_STATE)
         if state_raw is None:
             return None
         if state_raw == ATTRVAL_STATE_DOOR_OPEN:
-            in_cycle = self._get_attribute(ATTR_COOK_TIME_STATE) in COOK_TIMER_IN_CYCLE
-            return (
-                MicrowaveCavityState.Paused if in_cycle else MicrowaveCavityState.Idle
-            )
+            timer_raw = self._get_attribute(ATTR_COOK_TIME_STATE)
+            if timer_raw in COOK_TIMER_IN_CYCLE:
+                return MicrowaveCavityState.Paused
+            if timer_raw in COOK_TIMER_NOT_IN_CYCLE:
+                return MicrowaveCavityState.Idle
+            # Missing or unknown timer state: can't tell paused from idle
+            LOGGER.debug("Unknown cook timer state with door open: %s", timer_raw)
+            return None
         state = CAVITY_STATE_MAP.get(state_raw)
         if state is None:
             LOGGER.debug("Unknown microwave state: %s", state_raw)
@@ -196,12 +236,26 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
 
     @override
     def get_hood_light_level(self) -> HoodLightLevel | None:
-        return None
+        if not self.supports_hood_light_level():
+            return None
+        level_raw = self._get_attribute(ATTR_HOOD_LIGHT)
+        if level_raw is None:
+            return None
+        level = self._hood_light_levels.get(level_raw)
+        if level is None:
+            LOGGER.debug("Unknown hood light level: %s", level_raw)
+        return level
 
     @override
     async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
-        LOGGER.error("Hood light is not supported on the HTTP API")
-        return CommandResult(CommandStatus.FAILED)
+        if not self.supports_hood_light_level():
+            LOGGER.error("This microwave has no hood light")
+            return CommandResult(CommandStatus.FAILED)
+        level_raw = _raw_value(self._hood_light_levels, level)
+        if level_raw is None:
+            LOGGER.error("Unsupported hood light level: %s", level)
+            return CommandResult(CommandStatus.FAILED)
+        return await self.send_attributes({ATTR_HOOD_LIGHT: level_raw})
 
     @override
     def get_hood_light_color(self) -> HoodLightColor | None:
@@ -214,12 +268,26 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
 
     @override
     def get_hood_fan_speed(self) -> HoodFanSpeed | None:
-        return None
+        if not self.supports_hood_fan():
+            return None
+        speed_raw = self._get_attribute(ATTR_HOOD_FAN_SPEED)
+        if speed_raw is None:
+            return None
+        speed = self._hood_fan_speeds.get(speed_raw)
+        if speed is None:
+            LOGGER.debug("Unknown hood fan speed: %s", speed_raw)
+        return speed
 
     @override
     async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
-        LOGGER.error("Hood fan is not supported on the HTTP API")
-        return CommandResult(CommandStatus.FAILED)
+        if not self.supports_hood_fan():
+            LOGGER.error("This microwave has no hood fan")
+            return CommandResult(CommandStatus.FAILED)
+        speed_raw = _raw_value(self._hood_fan_speeds, speed)
+        if speed_raw is None:
+            LOGGER.error("Unsupported hood fan speed: %s", speed)
+            return CommandResult(CommandStatus.FAILED)
+        return await self.send_attributes({ATTR_HOOD_FAN_SPEED: speed_raw})
 
     @override
     def get_remote_start_enabled(self) -> bool | None:
@@ -256,11 +324,11 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
 
     @override
     def supports_hood_fan(self) -> bool:
-        return False
+        return bool(self._hood_fan_speeds)
 
     @override
     def supports_hood_light_level(self) -> bool:
-        return False
+        return bool(self._hood_light_levels)
 
     @override
     def supports_hood_light_color(self) -> bool:
