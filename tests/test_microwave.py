@@ -610,6 +610,19 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is True
         assert mw.supports_hood_light_level() is True
         assert mw.supports_hood_light_color() is True
+        assert mw.get_hood_fan_speeds() == {
+            HoodFanSpeed.Off,
+            HoodFanSpeed.Low,
+            HoodFanSpeed.Medium,
+            HoodFanSpeed.High,
+            HoodFanSpeed.Boost,
+        }
+        assert mw.get_hood_light_levels() == {
+            HoodLightLevel.Off,
+            HoodLightLevel.Low,
+            HoodLightLevel.Medium,
+            HoodLightLevel.High,
+        }
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False
@@ -621,6 +634,8 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is False
         assert mw.supports_hood_light_level() is False
         assert mw.supports_hood_light_color() is False
+        assert mw.get_hood_fan_speeds() == set()
+        assert mw.get_hood_light_levels() == set()
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False

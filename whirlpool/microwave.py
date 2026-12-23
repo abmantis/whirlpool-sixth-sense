@@ -111,6 +111,10 @@ class Microwave(Appliance, ABC):
     def get_cook_timer_time_complete(self) -> int | None: ...
 
     @abstractmethod
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        """Return the hood light levels the model offers, empty if it has none."""
+
+    @abstractmethod
     def get_hood_light_level(self) -> HoodLightLevel | None: ...
 
     @abstractmethod
@@ -121,6 +125,10 @@ class Microwave(Appliance, ABC):
 
     @abstractmethod
     async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult: ...
+
+    @abstractmethod
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        """Return the hood fan speeds the model offers, empty if it has none."""
 
     @abstractmethod
     def get_hood_fan_speed(self) -> HoodFanSpeed | None: ...

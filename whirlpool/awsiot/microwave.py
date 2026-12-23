@@ -149,9 +149,17 @@ class Microwave(MicrowaveABC, Appliance):
         return self._get_path_int("primaryCavity", "cookTimer", "timeComplete")
 
     @override
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        return set(self.capability_profile.hood_fan_speeds)
+
+    @override
     def get_hood_fan_speed(self) -> HoodFanSpeed | None:
         raw = self._get_path_str("hoodFan", "userFanSpeed")
         return _HOOD_FAN_MAP.get(raw) if raw is not None else None
+
+    @override
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        return set(self.capability_profile.hood_light_levels)
 
     @override
     def get_hood_light_level(self) -> HoodLightLevel | None:

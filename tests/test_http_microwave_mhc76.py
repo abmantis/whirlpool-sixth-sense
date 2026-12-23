@@ -99,6 +99,18 @@ async def test_attributes(manager: AppliancesManager):
     assert mwo.get_hood_light_color() is None
     assert mwo.supports_hood_fan() is True
     assert mwo.supports_hood_light_level() is True
+    assert mwo.get_hood_fan_speeds() == {
+        HoodFanSpeed.Off,
+        HoodFanSpeed.Low,
+        HoodFanSpeed.Medium,
+        HoodFanSpeed.High,
+        HoodFanSpeed.Boost,
+    }
+    assert mwo.get_hood_light_levels() == {
+        HoodLightLevel.Off,
+        HoodLightLevel.Low,
+        HoodLightLevel.High,
+    }
     assert mwo.supports_hood_light_color() is False
 
 
@@ -108,6 +120,8 @@ async def test_builtin_microwave_has_no_hood(manager: AppliancesManager):
     assert w9.get_hood_light_level() is None
     assert w9.supports_hood_fan() is False
     assert w9.supports_hood_light_level() is False
+    assert w9.get_hood_fan_speeds() == set()
+    assert w9.get_hood_light_levels() == set()
 
 
 @pytest.mark.parametrize(

@@ -233,6 +233,10 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return False
 
     @override
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        return set(self._hood_light_levels.values())
+
+    @override
     def get_hood_light_level(self) -> HoodLightLevel | None:
         if not self.supports_hood_light_level():
             return None
@@ -261,6 +265,10 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult:
         LOGGER.error("Hood light color is not supported on the HTTP API")
         return CommandResult(CommandStatus.FAILED)
+
+    @override
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        return set(self._hood_fan_speeds.values())
 
     @override
     def get_hood_fan_speed(self) -> HoodFanSpeed | None:
