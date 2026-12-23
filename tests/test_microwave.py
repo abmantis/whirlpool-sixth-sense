@@ -504,6 +504,17 @@ async def test_set_hood_fan_speed_publishes_when_supported(
     assert payload["payload"]["value"] == "high"
 
 
+async def test_set_unsupported_hood_fan_speed_raises_and_sends_nothing(
+    aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+) -> None:
+    manager, broker = aws_manager
+    mwo = manager.microwaves[0]
+    before = len(broker.published)
+    with pytest.raises(ValueError, match="hood fan speed 'medHigh' is not supported"):
+        await mwo.set_hood_fan_speed(HoodFanSpeed.MediumHigh)
+    assert len(broker.published) == before
+
+
 async def test_set_hood_light_level_publishes_when_supported(
     aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
 ) -> None:

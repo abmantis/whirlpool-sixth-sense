@@ -22,6 +22,7 @@ HOOD_FAN_SPEEDS = {
     "o": HoodFanSpeed.Off,
     "l": HoodFanSpeed.Low,
     "m": HoodFanSpeed.Medium,
+    "mh": HoodFanSpeed.MediumHigh,
     "h": HoodFanSpeed.High,
     "b": HoodFanSpeed.Boost,
 }
@@ -153,6 +154,7 @@ async def show_microwave_menu(mw: Microwave) -> None:
             o: Off
             l: Low
             m: Medium
+            mh: Medium-high
             h: High
             b: Boost
             """

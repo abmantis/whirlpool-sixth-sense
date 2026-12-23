@@ -103,8 +103,8 @@ async def test_attributes(manager: AppliancesManager):
         HoodFanSpeed.Off,
         HoodFanSpeed.Low,
         HoodFanSpeed.Medium,
+        HoodFanSpeed.MediumHigh,
         HoodFanSpeed.High,
-        HoodFanSpeed.Boost,
     }
     assert mwo.get_hood_light_levels() == {
         HoodLightLevel.Off,
@@ -130,9 +130,8 @@ async def test_builtin_microwave_has_no_hood(manager: AppliancesManager):
         ("0", "0", HoodFanSpeed.Off, HoodLightLevel.Off),
         ("2", "2", HoodFanSpeed.Low, HoodLightLevel.Low),
         ("4", "0", HoodFanSpeed.Medium, HoodLightLevel.Off),
-        # The panel's medium-high and high speeds
-        ("5", "0", HoodFanSpeed.High, HoodLightLevel.Off),
-        ("6", "0", HoodFanSpeed.Boost, HoodLightLevel.Off),
+        ("5", "0", HoodFanSpeed.MediumHigh, HoodLightLevel.Off),
+        ("6", "0", HoodFanSpeed.High, HoodLightLevel.Off),
         ("4", "4", HoodFanSpeed.Medium, HoodLightLevel.High),
     ],
 )
@@ -174,12 +173,12 @@ async def test_hood_states(
         ),
         (
             Microwave.set_hood_fan_speed,
-            {"speed": HoodFanSpeed.High},
+            {"speed": HoodFanSpeed.MediumHigh},
             {"Hood_OperationSetExhaustFanSpeed": "5"},
         ),
         (
             Microwave.set_hood_fan_speed,
-            {"speed": HoodFanSpeed.Boost},
+            {"speed": HoodFanSpeed.High},
             {"Hood_OperationSetExhaustFanSpeed": "6"},
         ),
         (
@@ -236,7 +235,9 @@ async def test_unsupported_hood_values_send_nothing(
     aiointercept_mock: aiointercept,
 ):
     mwo = _microwave(manager)
-    # No medium step on the cooktop light, and no light color on this model
+    # No boost fan speed, medium cooktop light step or light color on this model
+    with pytest.raises(ValueError, match="hood fan speed 'boost' is not supported"):
+        await mwo.set_hood_fan_speed(HoodFanSpeed.Boost)
     with pytest.raises(ValueError, match="hood light level 'med' is not supported"):
         await mwo.set_hood_light_level(HoodLightLevel.Medium)
     assert (
@@ -282,20 +283,6 @@ def test_hood_attributes_without_the_feature_mean_no_hood() -> None:
     profile = parse_microwave_capability_profile(data_model)
     assert profile.hood_fan_speeds == {}
     assert profile.hood_light_levels == {}
-
-
-def test_three_speed_hood_keeps_high() -> None:
-    data_model = _data_model()
-    for attribute in data_model["dataModel"]["attributes"]:
-        if attribute["M2MAttributeName"] == "Hood_OperationSetExhaustFanSpeed":
-            del attribute["EnumValues"]["5"]
-
-    assert parse_microwave_capability_profile(data_model).hood_fan_speeds == {
-        "0": HoodFanSpeed.Off,
-        "2": HoodFanSpeed.Low,
-        "4": HoodFanSpeed.Medium,
-        "6": HoodFanSpeed.High,
-    }
 
 
 @pytest.mark.parametrize(

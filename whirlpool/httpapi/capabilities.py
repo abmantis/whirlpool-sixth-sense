@@ -38,13 +38,8 @@ HOOD_FAN_SPEED_NAMES = {
     "Off": HoodFanSpeed.Off,
     "Low": HoodFanSpeed.Low,
     "Medium": HoodFanSpeed.Medium,
+    "MediumHigh": HoodFanSpeed.MediumHigh,
     "High": HoodFanSpeed.High,
-}
-# HoodFanSpeed has no medium-high step, so on four-speed hoods the top two
-# speeds move up one to stay distinct.
-HOOD_FAN_SPEED_NAMES_WITH_MEDIUM_HIGH = HOOD_FAN_SPEED_NAMES | {
-    "MediumHigh": HoodFanSpeed.High,
-    "High": HoodFanSpeed.Boost,
 }
 HOOD_LIGHT_LEVEL_NAMES = {
     "Off": HoodLightLevel.Off,
@@ -273,16 +268,12 @@ def parse_microwave_capability_profile(
     fan_speeds: dict[str, HoodFanSpeed] = {}
     light_levels: dict[str, HoodLightLevel] = {}
     if "HoodFan" in features:
-        raw_speeds = _attribute_enum_values(data_model, ATTR_HOOD_FAN_SPEED)
-        speed_names = (
-            HOOD_FAN_SPEED_NAMES_WITH_MEDIUM_HIGH
-            if "MediumHigh" in raw_speeds.values()
-            else HOOD_FAN_SPEED_NAMES
-        )
         fan_speeds = {
-            raw: speed_names[name]
-            for raw, name in raw_speeds.items()
-            if name in speed_names
+            raw: HOOD_FAN_SPEED_NAMES[name]
+            for raw, name in _attribute_enum_values(
+                data_model, ATTR_HOOD_FAN_SPEED
+            ).items()
+            if name in HOOD_FAN_SPEED_NAMES
         }
     if "HoodLight" in features:
         light_levels = {

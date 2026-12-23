@@ -214,6 +214,10 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     @gated_set(supports_hood_fan, "hood fan")
     async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
+        if speed not in self.capability_profile.hood_fan_speeds:
+            raise ValueError(
+                f"hood fan speed {speed.value!r} is not supported by {self.said}"
+            )
         await self._send_command("set", {"addressee": "hoodFan", "value": speed.value})
         return CommandResult(CommandStatus.OK)
 

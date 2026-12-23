@@ -31,6 +31,7 @@ class HoodFanSpeed(Enum):
     Off = "off"
     Low = "low"
     Medium = "med"
+    MediumHigh = "medHigh"
     High = "high"
     Boost = "boost"
 
