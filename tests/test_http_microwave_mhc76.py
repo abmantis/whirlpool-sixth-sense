@@ -237,9 +237,8 @@ async def test_unsupported_hood_values_send_nothing(
 ):
     mwo = _microwave(manager)
     # No medium step on the cooktop light, and no light color on this model
-    assert (
+    with pytest.raises(ValueError, match="hood light level 'med' is not supported"):
         await mwo.set_hood_light_level(HoodLightLevel.Medium)
-    ).status is CommandStatus.FAILED
     assert (
         await mwo.set_hood_light_color(HoodLightColor.WarmWhite)
     ).status is CommandStatus.FAILED

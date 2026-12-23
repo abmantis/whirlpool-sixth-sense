@@ -252,8 +252,9 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
         level_raw = _raw_value(self._hood_light_levels, level)
         if level_raw is None:
-            LOGGER.error("Unsupported hood light level: %s", level)
-            return CommandResult(CommandStatus.FAILED)
+            raise ValueError(
+                f"hood light level {level.value!r} is not supported by {self.said}"
+            )
         return await self.send_attributes({ATTR_HOOD_LIGHT: level_raw})
 
     @override
@@ -286,8 +287,9 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
     async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
         speed_raw = _raw_value(self._hood_fan_speeds, speed)
         if speed_raw is None:
-            LOGGER.error("Unsupported hood fan speed: %s", speed)
-            return CommandResult(CommandStatus.FAILED)
+            raise ValueError(
+                f"hood fan speed {speed.value!r} is not supported by {self.said}"
+            )
         return await self.send_attributes({ATTR_HOOD_FAN_SPEED: speed_raw})
 
     @override

@@ -161,7 +161,10 @@ async def show_microwave_menu(mw: Microwave) -> None:
             if speed is None:
                 print("Invalid fan speed")
                 continue
-            await mw.set_hood_fan_speed(speed)
+            try:
+                await mw.set_hood_fan_speed(speed)
+            except ValueError as err:
+                print(f"Invalid fan speed: {err}")
         elif choice == "h":
             print(
                 """Hood light levels:
@@ -177,7 +180,10 @@ async def show_microwave_menu(mw: Microwave) -> None:
             if level is None:
                 print("Invalid light level")
                 continue
-            await mw.set_hood_light_level(level)
+            try:
+                await mw.set_hood_light_level(level)
+            except ValueError as err:
+                print(f"Invalid light level: {err}")
         elif choice == "c":
             print(
                 """Hood light colors:
