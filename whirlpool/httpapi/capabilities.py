@@ -14,6 +14,7 @@ import aiohttp
 
 from ..auth import Auth
 from ..backendselector import BackendSelector
+from ..cycle import Cycle, CycleParameter
 from ..oven import Cavity, CookMode
 
 LOGGER = logging.getLogger(__name__)
@@ -28,6 +29,7 @@ OVEN_CAVITY_PREFIX_MAP = {
     Cavity.Lower: "OvenLowerCavity",
 }
 OVEN_ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
+MICROWAVE_CAVITY = "MwoCavity"
 
 
 @dataclass(frozen=True)
@@ -47,7 +49,9 @@ class WasherCapabilityProfile:
 
 @dataclass(frozen=True)
 class MicrowaveCapabilityProfile:
-    pass
+    """The cycles the data model lists for the microwave cavity."""
+
+    cycles: tuple[Cycle, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -67,6 +71,7 @@ class OvenCapabilityProfile:
 
     cavities: frozenset[Cavity] = frozenset()
     cook_modes: dict[Cavity, frozenset[CookMode]] = field(default_factory=dict)
+    cycles: dict[Cavity, tuple[Cycle, ...]] = field(default_factory=dict)
 
 
 type CapabilityProfile = (
@@ -199,4 +204,211 @@ def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityP
         for cavity, prefix in OVEN_CAVITY_PREFIX_MAP.items()
         if prefix in names_in_model
     )
-    return OvenCapabilityProfile(cavities=cavities, cook_modes=cook_modes)
+    cycles = {
+        cavity: found
+        for cavity, prefix in OVEN_CAVITY_PREFIX_MAP.items()
+        if (found := parse_cycles(data_model, prefix))
+    }
+    return OvenCapabilityProfile(
+        cavities=cavities, cook_modes=cook_modes, cycles=cycles
+    )
+
+
+def _enum_values(data_model: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """Raw value by name for each enum attribute, e.g. {"Mwo_ModeSetCook":
+    {"Idle": "0", "Manual": "1"}}."""
+    enums: dict[str, dict[str, str]] = {}
+    for attribute in _entries(data_model.get("dataModel"), "attributes"):
+        name = attribute.get("M2MAttributeName")
+        values = attribute.get("EnumValues")
+        if isinstance(name, str) and isinstance(values, dict):
+            enums[name] = {str(v): str(k) for k, v in values.items()}
+    return enums
+
+
+def _raw(value: Any, attribute: str, enums: dict[str, dict[str, str]]) -> str:
+    """The raw attribute value for a value the data model gives by name."""
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return enums.get(attribute, {}).get(str(value), str(value))
+
+
+def _number(value: Any) -> float:
+    """A number from the data model, as an int when it is a whole one."""
+    if isinstance(value, bool):
+        raise TypeError(value)
+    number = float(value)
+    return int(number) if number.is_integer() else number
+
+
+def _parse_parameter(
+    attribute: str,
+    spec: Any,
+    required: bool,
+    enums: dict[str, dict[str, str]],
+) -> CycleParameter | None:
+    if not isinstance(spec, dict):
+        return None
+    default = spec.get("Default")
+    if isinstance(default, dict):  # Map defaults are {"Value": ..., "Display": ...}
+        default = default.get("Value")
+    raw_default = None if default is None else _raw(default, attribute, enums)
+    for key, temperature in (("TempRange", True), ("Range", False)):
+        bounds = spec.get(key)
+        if not isinstance(bounds, dict):
+            continue
+        try:
+            minimum = _number(bounds["Min"])
+            maximum = _number(bounds["Max"])
+            # Temperature limits are in tenths of a degree, the step in degrees
+            step = (
+                _number(bounds.get("StepC", 1)) * 10
+                if temperature
+                else _number(bounds.get("Step", 1))
+            )
+        except KeyError, TypeError, ValueError:
+            return None
+        if isinstance(bounds.get("Default"), (int, float)):
+            raw_default = _raw(bounds["Default"], attribute, enums)
+        unit = bounds.get("Display_Units")
+        return CycleParameter(
+            attribute=attribute,
+            required=required,
+            default=raw_default,
+            minimum=minimum,
+            maximum=maximum,
+            step=step or 1,
+            temperature=temperature,
+            display_unit=unit if isinstance(unit, str) else None,
+        )
+    labels: dict[str, str] = {}
+    if isinstance(spec.get("List"), list):
+        values = [_raw(v, attribute, enums) for v in spec["List"]]
+    elif isinstance(spec.get("Enumeration"), list):
+        values = []
+        for name in spec["Enumeration"]:
+            raw = _raw(name, attribute, enums)
+            values.append(raw)
+            labels[raw] = str(name)
+    elif isinstance(spec.get("Bool"), list):
+        values = [_raw(bool(v), attribute, enums) for v in spec["Bool"]]
+    elif isinstance(spec.get("Map"), list):
+        values = []
+        for entry in spec["Map"]:
+            if isinstance(entry, dict) and "Value" in entry:
+                raw = _raw(entry["Value"], attribute, enums)
+                values.append(raw)
+                labels[raw] = str(entry.get("Display", raw))
+    else:
+        return None
+    return CycleParameter(
+        attribute=attribute,
+        required=required,
+        default=raw_default,
+        values=tuple(values),
+        labels=labels,
+    )
+
+
+def _parse_cycle(
+    key: str,
+    leaf: dict[str, Any],
+    category: tuple[str, ...],
+    data: Any,
+    enums: dict[str, dict[str, str]],
+) -> Cycle | None:
+    attributes: dict[str, str] = {}
+    for attribute, values in leaf["Attributes"].items():
+        if isinstance(values, list) and len(values) == 1:
+            attributes[attribute] = _raw(values[0], attribute, enums)
+    if not attributes:
+        return None
+    data = data if isinstance(data, dict) else {}
+    parameters: dict[str, CycleParameter] = {}
+    for section, required in (("Required", True), ("Optional", False)):
+        specs = data.get(section)
+        if not isinstance(specs, dict):
+            continue
+        for attribute, spec in specs.items():
+            parameter = _parse_parameter(attribute, spec, required, enums)
+            if parameter is not None:
+                parameters[attribute] = parameter
+    non_editable = data.get("NonEditable")
+    fixed = (
+        {a: _raw(v, a, enums) for a, v in non_editable.items()}
+        if isinstance(non_editable, dict)
+        else {}
+    )
+    precondition = data.get("Precondition")
+    preconditions = (
+        {a: bool(v) for a, v in precondition.items() if isinstance(v, bool)}
+        if isinstance(precondition, dict)
+        else {}
+    )
+    return Cycle(
+        key=key,
+        name=str(leaf["Name"]),
+        category=category,
+        attributes=attributes,
+        parameters=parameters,
+        fixed=fixed,
+        preconditions=preconditions,
+    )
+
+
+def _collect_cycles(
+    node: Any,
+    category: tuple[str, ...],
+    data: dict[str, Any],
+    enums: dict[str, dict[str, str]],
+    cycles: list[Cycle],
+) -> None:
+    """Add the cycles under a SetCycle node to `cycles`, depth first."""
+    if not isinstance(node, dict):
+        return
+    for key, child in node.items():
+        if not isinstance(child, dict):
+            continue
+        if "Name" in child and isinstance(child.get("Attributes"), dict):
+            cycle = _parse_cycle(key, child, category, data.get(key), enums)
+            if cycle is not None:
+                cycles.append(cycle)
+        else:
+            _collect_cycles(child, (*category, key), data, enums, cycles)
+
+
+def parse_cycles(data_model: dict[str, Any], cavity: str) -> tuple[Cycle, ...]:
+    """The cycles a data model lists for a cavity, e.g. "OvenUpperCavity".
+
+    Each leaf of the cavity's SetCycle tree is a cycle: its Name and the
+    Attributes that select it, by enum name. CapabilityData, keyed like the
+    leaf, says which values the cycle takes. Leaves that don't select a
+    single value per attribute are left out.
+    """
+    enums = _enum_values(data_model)
+    cycles: list[Cycle] = []
+    for entry in _entries(data_model.get("personality"), "capability"):
+        capability = entry.get("Capability")
+        if not isinstance(capability, dict):
+            continue
+        cavity_capability = capability.get(cavity)
+        if not isinstance(cavity_capability, dict):
+            continue
+        data = cavity_capability.get("CapabilityData")
+        _collect_cycles(
+            cavity_capability.get("SetCycle"),
+            (),
+            data if isinstance(data, dict) else {},
+            enums,
+            cycles,
+        )
+    return tuple(cycles)
+
+
+def parse_microwave_capability_profile(
+    data_model: dict[str, Any],
+) -> MicrowaveCapabilityProfile:
+    """Extract microwave capabilities from a data model."""
+    return MicrowaveCapabilityProfile(cycles=parse_cycles(data_model, MICROWAVE_CAVITY))
