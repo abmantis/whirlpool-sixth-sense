@@ -224,6 +224,10 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     @gated_set(supports_hood_light_level, "hood light")
     async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
+        if level not in self.capability_profile.hood_light_levels:
+            raise ValueError(
+                f"hood light level {level.value!r} is not supported by {self.said}"
+            )
         await self._send_command(
             "set", {"addressee": "hoodLight", "value": level.value}
         )

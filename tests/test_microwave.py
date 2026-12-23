@@ -527,6 +527,28 @@ async def test_set_hood_light_level_publishes_when_supported(
     assert payload["payload"]["value"] == "low"
 
 
+async def test_set_unsupported_hood_light_level_raises_and_sends_nothing(
+    connect_aws_manager: ConnectAwsManager,
+    fake_paho_broker: FakePahoBroker,
+) -> None:
+    # Same levels as the YWMMF7330RZ00 (#202)
+    profile = {
+        **MWO_CAPABILITY_PROFILE,
+        "hoodLight": {"enumeration": ["off", "high", "low"], "default": "off"},
+    }
+    manager = await connect_aws_manager([THING], {MWO_CAP_PART: profile})
+    mwo = manager.microwaves[0]
+    assert mwo.get_hood_light_levels() == {
+        HoodLightLevel.Off,
+        HoodLightLevel.Low,
+        HoodLightLevel.High,
+    }
+    before = len(fake_paho_broker.published)
+    with pytest.raises(ValueError, match="hood light level 'med' is not supported"):
+        await mwo.set_hood_light_level(HoodLightLevel.Medium)
+    assert len(fake_paho_broker.published) == before
+
+
 async def test_set_hood_light_color_publishes_when_supported(
     aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
 ) -> None:
