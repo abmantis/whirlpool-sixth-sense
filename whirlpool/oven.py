@@ -35,6 +35,15 @@ class CookMode(Enum):
     AirFry = 41
 
 
+class CleanOvenMode(Enum):
+    Idle = 0
+    Standard = 1
+    Mid = 2
+    Express = 5
+    Steam = 7
+    Are = 8
+
+
 # todo: figure out/plug in the other enums
 class CookOperation(Enum):
     Cancel = 1
@@ -99,6 +108,20 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        pass
+
+    @abstractmethod
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        pass
+
+    @abstractmethod
+    def get_clean_oven_mode(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> CleanOvenMode | None:
+        pass
+
+    @abstractmethod
     def get_display_brightness_percent(self) -> int | None:
         pass
 
@@ -108,6 +131,14 @@ class Oven(Appliance, ABC):
 
     @abstractmethod
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        pass
+
+    @abstractmethod
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        pass
+
+    @abstractmethod
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
         pass
 
     @abstractmethod

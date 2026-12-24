@@ -4,6 +4,7 @@ from typing import override
 from ..oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimerOperations,
@@ -26,10 +27,15 @@ ATTR_CONTROL_LOCK = "Sys_OperationSetControlLock"
 ATTR_SABBATH_MODE = "Sys_OperationSetSabbathModeEnabled"
 
 ATTR_POSTFIX_DOOR_OPEN_STATUS = "OpStatusDoorOpen"
+ATTR_POSTFIX_DOOR_LOCKED_STATUS = "OpStatusDoorLocked"
+ATTR_POSTFIX_CLEAN_OVEN_STATUS = "OpStatusCleanOven"
+ATTR_POSTFIX_CLEAN_OVEN_MODE = "CycleSetCleanOvenMode"
 ATTR_POSTFIX_LIGHT_STATUS = "DisplaySetLightOn"
 ATTR_POSTFIX_TARGET_TEMP = "CycleSetTargetTemp"
 ATTR_POSTFIX_TEMP = "DisplStatusDisplayTemp"
 ATTR_POSTFIX_COOK_TIME = "TimeStatusCycleTimeElapsed"
+ATTR_POSTFIX_COOK_TIME_REMAINING = "TimeStatusCookTimeRemaining"
+ATTR_POSTFIX_PREHEAT_TIME_REMAINING = "TimeStatusPreheatTimeRemaining"
 ATTR_POSTFIX_STATUS_STATE = "OpStatusState"
 ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
@@ -69,6 +75,13 @@ ATTRVAL_COOK_MODE_EXTRA_BROWNING = "27"
 ATTRVAL_COOK_MODE_CLEAN_OVEN = "30"
 ATTRVAL_COOK_MODE_AIR_FRY = "41"
 
+ATTRVAL_CLEAN_OVEN_MODE_IDLE = "0"
+ATTRVAL_CLEAN_OVEN_MODE_STANDARD = "1"
+ATTRVAL_CLEAN_OVEN_MODE_MID = "2"
+ATTRVAL_CLEAN_OVEN_MODE_EXPRESS = "5"
+ATTRVAL_CLEAN_OVEN_MODE_STEAM = "7"
+ATTRVAL_CLEAN_OVEN_MODE_ARE = "8"
+
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
 COOK_MODE_MAP = {
@@ -93,6 +106,15 @@ COOK_MODE_MAP = {
     CookMode.ExtraBrowning: ATTRVAL_COOK_MODE_EXTRA_BROWNING,
     CookMode.CleanOven: ATTRVAL_COOK_MODE_CLEAN_OVEN,
     CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
+}
+
+CLEAN_OVEN_MODE_MAP = {
+    CleanOvenMode.Idle: ATTRVAL_CLEAN_OVEN_MODE_IDLE,
+    CleanOvenMode.Standard: ATTRVAL_CLEAN_OVEN_MODE_STANDARD,
+    CleanOvenMode.Mid: ATTRVAL_CLEAN_OVEN_MODE_MID,
+    CleanOvenMode.Express: ATTRVAL_CLEAN_OVEN_MODE_EXPRESS,
+    CleanOvenMode.Steam: ATTRVAL_CLEAN_OVEN_MODE_STEAM,
+    CleanOvenMode.Are: ATTRVAL_CLEAN_OVEN_MODE_ARE,
 }
 
 COOK_OPERATION_MAP = {
@@ -214,6 +236,38 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
         )
 
     @override
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(
+                CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_DOOR_LOCKED_STATUS
+            )
+        )
+
+    @override
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return self.attr_value_to_bool(
+            self._get_attribute(
+                CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_CLEAN_OVEN_STATUS
+            )
+        )
+
+    @override
+    def get_clean_oven_mode(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> CleanOvenMode | None:
+        mode_raw = self._get_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_CLEAN_OVEN_MODE
+        )
+        if mode_raw is None:
+            LOGGER.debug("Clean oven mode attribute missing for cavity %s", cavity)
+            return None
+        for k, v in CLEAN_OVEN_MODE_MAP.items():
+            if v == mode_raw:
+                return k
+        LOGGER.error("Unknown clean oven mode: %s", mode_raw)
+        return None
+
+    @override
     def get_display_brightness_percent(self) -> int | None:
         brightness = self._get_attribute(ATTR_DISPLAY_BRIGHTNESS)
         return int(brightness) if brightness is not None else None
@@ -228,6 +282,18 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_TIME
         )
         return int(time) if time is not None else None
+
+    @override
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_COOK_TIME_REMAINING
+        )
+
+    @override
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return self._get_int_attribute(
+            CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_PREHEAT_TIME_REMAINING
+        )
 
     @override
     def get_control_locked(self) -> bool | None:
