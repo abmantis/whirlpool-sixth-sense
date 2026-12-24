@@ -12,6 +12,7 @@ from whirlpool.backendselector import BackendSelector
 from whirlpool.oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimerState,
@@ -37,6 +38,11 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven1.get_target_temp(Cavity.Upper) == 176.6
     assert oven1.get_cavity_state(Cavity.Upper) == CavityState.Preheating
     assert oven1.get_cook_mode(Cavity.Upper) == CookMode.Bake
+    assert oven1.get_door_locked(Cavity.Upper) is False
+    assert oven1.get_clean_oven_status(Cavity.Upper) is False
+    assert oven1.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Idle
+    assert oven1.get_cook_time_remaining(Cavity.Upper) == 1200
+    assert oven1.get_preheat_time_remaining(Cavity.Upper) == 300
     assert oven1.get_preheat(Cavity.Upper) is False
     timer1 = oven1.get_kitchen_timer()
     assert timer1.get_total_time() == 300
@@ -78,6 +84,11 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven3.get_target_temp(Cavity.Upper) is None
     assert oven3.get_cavity_state(Cavity.Upper) == CavityState.Standby
     assert oven3.get_cook_mode(Cavity.Upper) == CookMode.Standby
+    assert oven3.get_door_locked(Cavity.Upper) is True
+    assert oven3.get_clean_oven_status(Cavity.Upper) is True
+    assert oven3.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Are
+    assert oven3.get_cook_time_remaining(Cavity.Upper) == 0
+    assert oven3.get_preheat_time_remaining(Cavity.Upper) == 0
 
 
 @pytest.mark.parametrize(
@@ -268,34 +279,3 @@ async def test_cavity_state_missing_attribute_no_error(
     caplog.clear()
     assert oven.get_cavity_state(Cavity.Upper) is None
     assert not caplog.records
-
-
-async def test_extended_oven_getters(
-    appliances_manager: AppliancesManager,
-    backend_selector: BackendSelector,
-    aiointercept_mock: aiointercept,
-):
-    oven = appliances_manager.ovens[0]
-    with open(DATA_DIR / "mock_data.json") as f:
-        payload = json.load(f)[oven.said]
-
-    payload["attributes"].update(
-        {
-            "OvenUpperCavity_OpStatusDoorLocked": {"value": "1"},
-            "OvenUpperCavity_OpStatusCleanOven": {"value": "0"},
-            "OvenUpperCavity_CycleSetCleanOvenMode": {"value": "2"},
-            "OvenUpperCavity_TimeStatusCookTimeRemaining": {"value": "1200"},
-            "OvenUpperCavity_TimeStatusPreheatTimeRemaining": {"value": "300"},
-        }
-    )
-
-    aiointercept_mock.get(
-        backend_selector.get_appliance_data_url(oven.said), payload=payload
-    )
-    assert await oven.fetch_data()
-
-    assert oven.get_door_locked(Cavity.Upper) is True
-    assert oven.get_clean_oven_status(Cavity.Upper) is False
-    assert oven.get_clean_oven_mode(Cavity.Upper) == 2
-    assert oven.get_cook_time_remaining(Cavity.Upper) == 1200
-    assert oven.get_preheat_time_remaining(Cavity.Upper) == 300

@@ -3,6 +3,7 @@ from typing import override
 from ..oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimer,
@@ -38,7 +39,9 @@ class Oven(BaseOven, Appliance):
         raise NotImplementedError()
 
     @override
-    def get_clean_oven_mode(self, cavity: Cavity = Cavity.Upper) -> int | None:
+    def get_clean_oven_mode(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> CleanOvenMode | None:
         raise NotImplementedError()
 
     @override

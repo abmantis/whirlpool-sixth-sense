@@ -4,6 +4,7 @@ from typing import override
 from ..oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimerOperations,
@@ -60,6 +61,13 @@ ATTRVAL_COOK_MODE_CONVECT_ROAST = "16"
 ATTRVAL_COOK_MODE_KEEP_WARM = "24"
 ATTRVAL_COOK_MODE_AIR_FRY = "41"
 
+ATTRVAL_CLEAN_OVEN_MODE_IDLE = "0"
+ATTRVAL_CLEAN_OVEN_MODE_STANDARD = "1"
+ATTRVAL_CLEAN_OVEN_MODE_MID = "2"
+ATTRVAL_CLEAN_OVEN_MODE_EXPRESS = "5"
+ATTRVAL_CLEAN_OVEN_MODE_STEAM = "7"
+ATTRVAL_CLEAN_OVEN_MODE_ARE = "8"
+
 CAVITY_PREFIX_MAP = {Cavity.Upper: "OvenUpperCavity", Cavity.Lower: "OvenLowerCavity"}
 
 COOK_MODE_MAP = {
@@ -71,6 +79,15 @@ COOK_MODE_MAP = {
     CookMode.ConvectRoast: ATTRVAL_COOK_MODE_CONVECT_ROAST,
     CookMode.KeepWarm: ATTRVAL_COOK_MODE_KEEP_WARM,
     CookMode.AirFry: ATTRVAL_COOK_MODE_AIR_FRY,
+}
+
+CLEAN_OVEN_MODE_MAP = {
+    CleanOvenMode.Idle: ATTRVAL_CLEAN_OVEN_MODE_IDLE,
+    CleanOvenMode.Standard: ATTRVAL_CLEAN_OVEN_MODE_STANDARD,
+    CleanOvenMode.Mid: ATTRVAL_CLEAN_OVEN_MODE_MID,
+    CleanOvenMode.Express: ATTRVAL_CLEAN_OVEN_MODE_EXPRESS,
+    CleanOvenMode.Steam: ATTRVAL_CLEAN_OVEN_MODE_STEAM,
+    CleanOvenMode.Are: ATTRVAL_CLEAN_OVEN_MODE_ARE,
 }
 
 COOK_OPERATION_MAP = {
@@ -199,10 +216,20 @@ class Oven(BaseOven, Appliance):
         )
 
     @override
-    def get_clean_oven_mode(self, cavity: Cavity = Cavity.Upper) -> int | None:
-        return self._get_int_attribute(
+    def get_clean_oven_mode(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> CleanOvenMode | None:
+        mode_raw = self._get_attribute(
             CAVITY_PREFIX_MAP[cavity] + "_" + ATTR_POSTFIX_CLEAN_OVEN_MODE
         )
+        if mode_raw is None:
+            LOGGER.debug("Clean oven mode attribute missing for cavity %s", cavity)
+            return None
+        for k, v in CLEAN_OVEN_MODE_MAP.items():
+            if v == mode_raw:
+                return k
+        LOGGER.error("Unknown clean oven mode: %s", mode_raw)
+        return None
 
     @override
     def get_display_brightness_percent(self) -> int | None:
