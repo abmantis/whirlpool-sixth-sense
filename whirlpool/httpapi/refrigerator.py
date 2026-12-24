@@ -4,6 +4,7 @@ from typing import override
 from ..refrigerator import Refrigerator as BaseRefrigerator
 from ..types import CommandResult
 from .appliance import Appliance
+from .capabilities import RefrigeratorCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -20,7 +21,7 @@ TEMP_MAP = {
 }
 
 
-class Refrigerator(BaseRefrigerator, Appliance):
+class Refrigerator(BaseRefrigerator, Appliance[RefrigeratorCapabilityProfile]):
     @override
     def get_offset_temp(self) -> int | None:
         reversed_temp_map = {v: k for k, v in TEMP_MAP.items()}

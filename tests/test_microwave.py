@@ -504,6 +504,17 @@ async def test_set_hood_fan_speed_publishes_when_supported(
     assert payload["payload"]["value"] == "high"
 
 
+async def test_set_unsupported_hood_fan_speed_raises_and_sends_nothing(
+    aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+) -> None:
+    manager, broker = aws_manager
+    mwo = manager.microwaves[0]
+    before = len(broker.published)
+    with pytest.raises(ValueError, match="hood fan speed 'medHigh' is not supported"):
+        await mwo.set_hood_fan_speed(HoodFanSpeed.MediumHigh)
+    assert len(broker.published) == before
+
+
 async def test_set_hood_light_level_publishes_when_supported(
     aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
 ) -> None:
@@ -514,6 +525,28 @@ async def test_set_hood_light_level_publishes_when_supported(
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodLight"
     assert payload["payload"]["value"] == "low"
+
+
+async def test_set_unsupported_hood_light_level_raises_and_sends_nothing(
+    connect_aws_manager: ConnectAwsManager,
+    fake_paho_broker: FakePahoBroker,
+) -> None:
+    # Same levels as the YWMMF7330RZ00 (#202)
+    profile = {
+        **MWO_CAPABILITY_PROFILE,
+        "hoodLight": {"enumeration": ["off", "high", "low"], "default": "off"},
+    }
+    manager = await connect_aws_manager([THING], {MWO_CAP_PART: profile})
+    mwo = manager.microwaves[0]
+    assert mwo.get_hood_light_levels() == {
+        HoodLightLevel.Off,
+        HoodLightLevel.Low,
+        HoodLightLevel.High,
+    }
+    before = len(fake_paho_broker.published)
+    with pytest.raises(ValueError, match="hood light level 'med' is not supported"):
+        await mwo.set_hood_light_level(HoodLightLevel.Medium)
+    assert len(fake_paho_broker.published) == before
 
 
 async def test_set_hood_light_color_publishes_when_supported(
@@ -610,6 +643,19 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is True
         assert mw.supports_hood_light_level() is True
         assert mw.supports_hood_light_color() is True
+        assert mw.get_hood_fan_speeds() == {
+            HoodFanSpeed.Off,
+            HoodFanSpeed.Low,
+            HoodFanSpeed.Medium,
+            HoodFanSpeed.High,
+            HoodFanSpeed.Boost,
+        }
+        assert mw.get_hood_light_levels() == {
+            HoodLightLevel.Off,
+            HoodLightLevel.Low,
+            HoodLightLevel.Medium,
+            HoodLightLevel.High,
+        }
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False
@@ -621,6 +667,8 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is False
         assert mw.supports_hood_light_level() is False
         assert mw.supports_hood_light_color() is False
+        assert mw.get_hood_fan_speeds() == set()
+        assert mw.get_hood_light_levels() == set()
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False

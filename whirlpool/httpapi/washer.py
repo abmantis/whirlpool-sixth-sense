@@ -4,6 +4,7 @@ from typing import override
 from ..washer import MachineState
 from ..washer import Washer as BaseWasher
 from .appliance import Appliance
+from .capabilities import WasherCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -17,7 +18,9 @@ ATTR_CYCLE_STATUS_MACHINE_STATE = "Cavity_CycleStatusMachineState"
 ATTR_CYCLE_STATUS_TIME_REMAINING = "Cavity_TimeStatusEstTimeRemaining"
 
 ATTR_DISPENSE_1_LEVEL = "WashCavity_OpStatusBulkDispense1Level"
+ATTR_DISPENSE_2_LEVEL = "WashCavity_OpStatusBulkDispense2Level"
 ATTR_DOOR_OPEN = "Cavity_OpStatusDoorOpen"
+ATTR_REMOTE_CONTROL_ENABLE = "XCat_RemoteSetRemoteControlEnable"
 
 ATTRVAL_MACHINE_STATE_STANDBY = "0"
 ATTRVAL_MACHINE_STATE_SETTING = "1"
@@ -62,7 +65,7 @@ MACHINE_STATE_MAP = {
 }
 
 
-class Washer(BaseWasher, Appliance):
+class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
     @override
     def get_machine_state(self) -> MachineState | None:
         state_raw = self._get_attribute(ATTR_CYCLE_STATUS_MACHINE_STATE)
@@ -99,9 +102,17 @@ class Washer(BaseWasher, Appliance):
         return self._get_int_attribute(ATTR_DISPENSE_1_LEVEL)
 
     @override
+    def get_dispense_2_level(self) -> int | None:
+        return self._get_int_attribute(ATTR_DISPENSE_2_LEVEL)
+
+    @override
     def get_door_open(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_DOOR_OPEN))
 
     @override
     def get_time_remaining(self) -> int | None:
         return self._get_int_attribute(ATTR_CYCLE_STATUS_TIME_REMAINING)
+
+    @override
+    def get_remote_control_enabled(self) -> bool | None:
+        return self.attr_value_to_bool(self._get_attribute(ATTR_REMOTE_CONTROL_ENABLE))

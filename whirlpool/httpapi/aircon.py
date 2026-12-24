@@ -5,6 +5,7 @@ from ..aircon import Aircon as BaseAircon
 from ..aircon import FanSpeed, Mode
 from ..types import CommandResult
 from .appliance import Appliance
+from .capabilities import AirconCapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ FANSPEED_MAP = {
 }
 
 
-class Aircon(BaseAircon, Appliance):
+class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
     @override
     def get_current_temp(self) -> float | None:
         raw_temp = self._get_int_attribute(ATTR_DISPLAY_TEMP)

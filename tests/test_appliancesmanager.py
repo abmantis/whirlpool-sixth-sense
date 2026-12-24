@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import Sequence
 from contextlib import suppress
 from typing import Any
@@ -6,8 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 from aiointercept import aiointercept
+from yarl import URL
 
-from tests import ACCOUNT_ID
+from tests import ACCOUNT_ID, DATA_DIR
 from tests.awsiot.mocks import MWO_SAID
 from whirlpool.appliance import Appliance
 from whirlpool.appliancesmanager import AppliancesManager
@@ -51,6 +53,77 @@ async def test_appliances_from_both_backends_are_merged(
     assert saids(appliances_manager.unsupported_appliances) == ["SAIDUNSUPPORTED1"]
     # Microwaves come from both backends: HTTP API first, then AWS IoT
     assert saids(appliances_manager.microwaves) == ["SAIDMWO1", MWO_SAID]
+
+
+async def test_capabilities_override_model_names(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+) -> None:
+    with open(
+        DATA_DIR / "capability_DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1.json"
+    ) as aircon_cap_file:
+        aircon = json.load(aircon_cap_file)
+    with open(
+        DATA_DIR / "capability_DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2.json"
+    ) as oven_cap_file:
+        oven = json.load(oven_cap_file)
+    with open(DATA_DIR / "mock_data.json") as data_file:
+        saids = set(json.load(data_file))
+    manager = unconnected_manager
+    url = URL(backend_selector.device_data_model_url)
+    aiointercept_mock.post(
+        url,
+        payload={
+            "SAIDUNSUPPORTED1": aircon,
+            "SAIDFRIDGE2": oven,
+            # Attributes alone must not override the model name.
+            "SAIDFRIDGE1": {"dataModel": aircon["dataModel"]},
+        },
+    )
+    assert await manager.connect()
+
+    requests = aiointercept_mock.requests[("POST", url)]
+    assert len(requests) == 1
+    assert set((await requests[0].json())["saIdList"]) == saids
+    assert not manager.unsupported_appliances
+    assert {a.said for a in manager.aircons} == {
+        "SAIDAIRCON1",
+        "SAIDAIRCON2",
+        "SAIDUNSUPPORTED1",
+    }
+    assert [a.said for a in manager.refrigerators] == ["SAIDFRIDGE1"]
+    assert next(
+        a for a in manager.ovens if a.said == "SAIDFRIDGE2"
+    ).get_supported_cook_modes()
+
+
+@pytest.mark.parametrize(
+    ("cavities", "group"),
+    [
+        (("DryCavity",), "dryers"),
+        (("WashCavity",), "washers"),
+        (("MwoCavity",), "microwaves"),
+        (("RefrigeratorCavity",), "refrigerators"),
+        (("OvenLowerCavity",), "ovens"),
+        (("OvenUpperCavity", "OvenLowerCavity"), "ovens"),
+    ],
+)
+async def test_appliance_type_from_capability_keys(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    cavities: tuple[str, ...],
+    group: str,
+) -> None:
+    said = "SAIDUNSUPPORTED1"
+    capability = {name: {} for name in cavities}
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url,
+        payload={said: {"personality": {"capability": [{"Capability": capability}]}}},
+    )
+    assert await unconnected_manager.connect()
+    assert any(a.said == said for a in getattr(unconnected_manager, group))
 
 
 async def wait_all_fetched_again(

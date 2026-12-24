@@ -9,6 +9,7 @@ from ..appliance import Appliance as BaseAppliance
 from ..auth import Auth
 from ..backendselector import BackendSelector
 from ..types import ApplianceInfo, CommandResult, CommandStatus
+from .capabilities import CapabilityProfile
 
 LOGGER = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ SETVAL_VALUE_OFF = "0"
 SETVAL_VALUE_ON = "1"
 
 
-class Appliance(BaseAppliance):
+class Appliance[Profile: CapabilityProfile = Any](BaseAppliance):
     """Whirlpool appliance class"""
 
     def __init__(
@@ -37,8 +38,10 @@ class Appliance(BaseAppliance):
         auth: Auth,
         session: aiohttp.ClientSession,
         appliance_info: ApplianceInfo,
-    ):
+        capability_profile: Profile | None = None,
+    ) -> None:
         super().__init__(appliance_info)
+        self.capability_profile = capability_profile
         self._backend_selector = backend_selector
         self._auth = auth
         self._session = session

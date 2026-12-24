@@ -173,21 +173,31 @@ async def test_cavity_state_values(
         ("1", MicrowaveCavityState.Paused),
         ("2", MicrowaveCavityState.Paused),
         ("3", MicrowaveCavityState.Idle),
+        ("99", None),
+        (None, None),
     ],
 )
 async def test_door_open_state_uses_cook_timer(
     appliances_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
-    cook_timer_raw: str,
-    expected: MicrowaveCavityState,
+    cook_timer_raw: str | None,
+    expected: MicrowaveCavityState | None,
 ):
-    """State 7 means the door is open; only a cycle in progress is paused."""
+    """State 7 means the door is open; only a cycle in progress is paused.
+
+    With a missing or unknown cook timer state it can't tell paused from idle.
+    """
     mwo = _microwave(appliances_manager)
     with open(DATA_DIR / "mock_data.json") as f:
         payload = json.load(f)[mwo.said]
     payload["attributes"]["Mwo_OperationStatusState"]["value"] = "7"
-    payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = cook_timer_raw
+    if cook_timer_raw is None:
+        del payload["attributes"]["Mwo_OperationStatusCookTimeState"]
+    else:
+        payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = (
+            cook_timer_raw
+        )
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -279,10 +289,8 @@ async def test_real_appliance_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991542270_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -292,6 +300,11 @@ async def test_real_appliance_snapshots(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == cavity
     assert mwo.get_door_status() == door
+    # The W11I reports the Hood_* attributes (as "0") but has no hood
+    assert mwo.supports_hood_fan() is False
+    assert mwo.supports_hood_light_level() is False
+    assert mwo.get_hood_fan_speed() is None
+    assert mwo.get_hood_light_level() is None
     assert mwo.get_cook_timer_state() == timer
     assert mwo.get_cook_time_remaining() == remaining
     assert mwo.get_cook_power_watts() == watts
@@ -303,7 +316,13 @@ async def test_real_appliance_snapshots(
 @pytest.mark.parametrize(
     ["snapshot", "cavity", "door", "timer", "display_temp"],
     [
-        ("IDLE", MicrowaveCavityState.Idle, MicrowaveDoorStatus.Closed, "idle", None),
+        (
+            "IDLE",
+            MicrowaveCavityState.Idle,
+            MicrowaveDoorStatus.Closed,
+            "idle",
+            None,
+        ),
         (
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
@@ -363,10 +382,8 @@ async def test_w11i_mw161_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_indigo_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991539470_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -427,8 +444,8 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     mwo = _add_midi_microwave(
         appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
     )
-    with open(DATA_DIR / "microwave_ddm_cooking_bi_midi_steam_tourmaline_v2.json") as f:
-        payload = json.load(f)["IDLE"]
+    with open(DATA_DIR / "data_microwave_859991569230.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
