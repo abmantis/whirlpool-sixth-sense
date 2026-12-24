@@ -20,6 +20,7 @@ from typing import Any
 
 import aiohttp
 
+from ..microwave import HoodFanSpeed, HoodLightLevel
 from .mqttclient import MqttClient
 
 LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,8 @@ class MicrowaveCapabilityProfile:
     supports_quiet_mode: bool
     supports_control_lock: bool
     supports_sabbath_mode: bool
+    hood_fan_speeds: frozenset[HoodFanSpeed] = frozenset()
+    hood_light_levels: frozenset[HoodLightLevel] = frozenset()
     recipes: dict[str, MicrowaveRecipeOptions] = field(default_factory=dict)
 
 
@@ -85,6 +88,12 @@ def _read_part_number(raw: dict[str, Any]) -> str:
 def _has_section(raw: dict[str, Any], name: str) -> bool:
     section = raw.get(name)
     return isinstance(section, dict) and bool(section)
+
+
+def _enumeration(raw: dict[str, Any], name: str) -> list[Any]:
+    section = raw.get(name)
+    values = section.get("enumeration") if isinstance(section, dict) else None
+    return values if isinstance(values, list) else []
 
 
 def _cavity_metas(raw: dict[str, Any]) -> list[dict[str, Any]]:
@@ -172,6 +181,16 @@ def parse_microwave_capability_profile(
         supports_quiet_mode=raw.get("quietMode") is True,
         supports_control_lock=raw.get("supportsHmiControlLockout") is True,
         supports_sabbath_mode=supports_sabbath_mode,
+        hood_fan_speeds=frozenset(
+            speed
+            for speed in HoodFanSpeed
+            if speed.value in _enumeration(raw, "hoodFan")
+        ),
+        hood_light_levels=frozenset(
+            level
+            for level in HoodLightLevel
+            if level.value in _enumeration(raw, "hoodLight")
+        ),
         recipes=_parse_recipes(raw),
     )
 

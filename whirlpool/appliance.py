@@ -1,11 +1,28 @@
+import functools
 import logging
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any
 
-from .types import ApplianceInfo
+from .types import ApplianceInfo, CommandResult, CommandStatus
 
 LOGGER = logging.getLogger(__name__)
+
+
+def gated_set(support_check, label):
+    """Gate a setter behind a capability check."""
+
+    def decorator(func):
+        @functools.wraps(func)
+        async def wrapper(self, *args, **kwargs):
+            if not support_check(self):
+                LOGGER.warning("Model %s has no %s", self.said, label)
+                return CommandResult(CommandStatus.FAILED)
+            return await func(self, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 class Appliance(ABC):

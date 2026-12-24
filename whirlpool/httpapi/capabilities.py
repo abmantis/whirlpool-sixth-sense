@@ -14,6 +14,7 @@ import aiohttp
 
 from ..auth import Auth
 from ..backendselector import BackendSelector
+from ..microwave import HoodFanSpeed, HoodLightLevel
 from ..oven import Cavity, CookMode
 
 LOGGER = logging.getLogger(__name__)
@@ -28,6 +29,24 @@ OVEN_CAVITY_PREFIX_MAP = {
     Cavity.Lower: "OvenLowerCavity",
 }
 OVEN_ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
+
+ATTR_HOOD_FAN_SPEED = "Hood_OperationSetExhaustFanSpeed"
+ATTR_HOOD_LIGHT = "Hood_OperationSetSurfaceLight"
+
+# Keyed by the names in the data model's EnumValues
+HOOD_FAN_SPEED_NAMES = {
+    "Off": HoodFanSpeed.Off,
+    "Low": HoodFanSpeed.Low,
+    "Medium": HoodFanSpeed.Medium,
+    "MediumHigh": HoodFanSpeed.MediumHigh,
+    "High": HoodFanSpeed.High,
+}
+HOOD_LIGHT_LEVEL_NAMES = {
+    "Off": HoodLightLevel.Off,
+    "Low": HoodLightLevel.Low,
+    "Medium": HoodLightLevel.Medium,
+    "High": HoodLightLevel.High,
+}
 
 
 @dataclass(frozen=True)
@@ -47,7 +66,14 @@ class WasherCapabilityProfile:
 
 @dataclass(frozen=True)
 class MicrowaveCapabilityProfile:
-    pass
+    """The capabilities the Microwave class currently uses.
+
+    Both dicts are keyed by raw attribute value, and are empty when the
+    microwave has no such hood control.
+    """
+
+    hood_fan_speeds: dict[str, HoodFanSpeed] = field(default_factory=dict)
+    hood_light_levels: dict[str, HoodLightLevel] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -200,3 +226,61 @@ def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityP
         if prefix in names_in_model
     )
     return OvenCapabilityProfile(cavities=cavities, cook_modes=cook_modes)
+
+
+def _visible_features(data_model: dict[str, Any]) -> set[str]:
+    """Names of the features the app shows, from any section."""
+    names: set[str] = set()
+    for entry in _entries(data_model.get("personality"), "capability"):
+        sections = entry.get("Features")
+        if not isinstance(sections, dict):
+            continue
+        for section in sections.values():
+            if isinstance(section, dict):
+                names.update(
+                    name
+                    for name, feature in section.items()
+                    if isinstance(feature, dict) and feature.get("Visible") is True
+                )
+    return names
+
+
+def _attribute_enum_values(
+    data_model: dict[str, Any], attribute: str
+) -> dict[str, str]:
+    """Raw values of an attribute and their names, e.g. {"2": "Low"}."""
+    for entry in _entries(data_model.get("dataModel"), "attributes"):
+        values = entry.get("EnumValues")
+        if entry.get("M2MAttributeName") == attribute and isinstance(values, dict):
+            return {raw: name for raw, name in values.items() if isinstance(name, str)}
+    return {}
+
+
+def parse_microwave_capability_profile(
+    data_model: dict[str, Any],
+) -> MicrowaveCapabilityProfile:
+    """Extract microwave capabilities from a data model.
+
+    The hood attributes alone don't mean there is a hood, so a hood control also
+    has to be listed as a visible feature.
+    """
+    features = _visible_features(data_model)
+    fan_speeds: dict[str, HoodFanSpeed] = {}
+    light_levels: dict[str, HoodLightLevel] = {}
+    if "HoodFan" in features:
+        fan_speeds = {
+            raw: HOOD_FAN_SPEED_NAMES[name]
+            for raw, name in _attribute_enum_values(
+                data_model, ATTR_HOOD_FAN_SPEED
+            ).items()
+            if name in HOOD_FAN_SPEED_NAMES
+        }
+    if "HoodLight" in features:
+        light_levels = {
+            raw: HOOD_LIGHT_LEVEL_NAMES[name]
+            for raw, name in _attribute_enum_values(data_model, ATTR_HOOD_LIGHT).items()
+            if name in HOOD_LIGHT_LEVEL_NAMES
+        }
+    return MicrowaveCapabilityProfile(
+        hood_fan_speeds=fan_speeds, hood_light_levels=light_levels
+    )
