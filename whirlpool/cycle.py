@@ -95,16 +95,19 @@ def cycle_attributes(
     preheat: bool | None = None,
     delay_seconds: int | None = None,
     broil_level: str | None = None,
+    current: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """The attributes that start `cycle`, without the start operation.
 
     target_temp is in degrees Celsius. broil_level is a raw value or the name
-    the data model gives it, e.g. "5" or "BroilLevelHigh". A required value
-    left out takes the data model's default. Raises ValueError for a value
-    the cycle does not take.
+    the data model gives it, e.g. "5" or "BroilLevelHigh". A value left out
+    keeps the raw value it has in `current`, if any; otherwise a required one
+    takes the data model's default. Raises ValueError for a value the cycle
+    does not take.
     """
     attrs = dict(cycle.attributes)
     attrs.update(cycle.fixed)
+    attrs.update(current or {})
     tenths = None if target_temp is None else round(target_temp * 10)
     given = {
         POSTFIX_COOK_TIME: _text(duration_seconds),

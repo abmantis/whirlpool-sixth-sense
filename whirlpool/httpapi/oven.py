@@ -1,7 +1,7 @@
 import logging
 from typing import override
 
-from ..cycle import Cycle, cycle_attributes
+from ..cycle import POSTFIX_COOK_TIME, POSTFIX_DELAY_TIME, Cycle, cycle_attributes
 from ..oven import (
     Cavity,
     CavityState,
@@ -37,6 +37,7 @@ ATTR_POSTFIX_TEMP = "DisplStatusDisplayTemp"
 ATTR_POSTFIX_COOK_TIME = "TimeStatusCycleTimeElapsed"
 ATTR_POSTFIX_COOK_TIME_REMAINING = "TimeStatusCookTimeRemaining"
 ATTR_POSTFIX_PREHEAT_TIME_REMAINING = "TimeStatusPreheatTimeRemaining"
+ATTR_POSTFIX_DELAY_TIME_REMAINING = "TimeStatusDelayTimeRemaining"
 ATTR_POSTFIX_STATUS_STATE = "OpStatusState"
 ATTR_POSTFIX_COOK_MODE = "CycleSetCommonMode"
 ATTR_POSTFIX_MEAT_PROBE_STATUS = "AlertStatusMeatProbePluggedIn"
@@ -226,6 +227,36 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             return None
         return self.capability_profile.cycles.get(cavity)
 
+    def _is_selected(self, cycle: Cycle) -> bool:
+        return all(
+            self._get_attribute(attribute) == value
+            for attribute, value in cycle.attributes.items()
+        )
+
+    def _get_current_values(self, cycle: Cycle, cavity: Cavity) -> dict[str, str]:
+        """The raw values of the running cycle's parameters, by attribute."""
+        prefix = CAVITY_PREFIX_MAP[cavity] + "_"
+        # The oven counts down from the times it is sent, so the current value
+        # of a time is what is left of it. The cook time only counts down once
+        # the oven is cooking.
+        sources = {
+            prefix + POSTFIX_DELAY_TIME: prefix + ATTR_POSTFIX_DELAY_TIME_REMAINING
+        }
+        if self.get_cavity_state(cavity) == CavityState.Cooking:
+            sources[prefix + POSTFIX_COOK_TIME] = (
+                prefix + ATTR_POSTFIX_COOK_TIME_REMAINING
+            )
+        values = {
+            attribute: self._get_attribute(sources.get(attribute, attribute))
+            for attribute in cycle.parameters
+        }
+        # The oven reports "0" for a value that isn't set
+        return {
+            attribute: value
+            for attribute, value in values.items()
+            if value is not None and value != "0"
+        }
+
     @override
     async def start_cycle(
         self,
@@ -246,6 +277,10 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             if found is None:
                 raise ValueError(f"Unknown cycle {cycle!r}")
             cycle = found
+        current = None
+        if operation_type == CookOperation.Modify and self._is_selected(cycle):
+            # The oven resets the values a modify leaves out
+            current = self._get_current_values(cycle, cavity)
         cavity_prefix = CAVITY_PREFIX_MAP[cavity] + "_"
         attrs = cycle_attributes(
             cycle,
@@ -254,6 +289,7 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             target_temp=target_temp,
             preheat=preheat,
             broil_level=broil_level,
+            current=current,
         )
         # Must come last: the oven applies the values above on the operation
         attrs[cavity_prefix + ATTR_POSTFIX_SET_OPERATION] = COOK_OPERATION_MAP[

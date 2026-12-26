@@ -223,9 +223,10 @@ class Oven(Appliance, ABC):
 
         The cycle is given, or found by key or name. target_temp is in degrees
         Celsius; broil_level is a raw value or its name in the data model,
-        e.g. "BroilLevelHigh". Required values left out take the data model's
-        default. Raises ValueError for an unknown cycle or a value it does not
-        take.
+        e.g. "BroilLevelHigh". Values left out keep their current value when
+        modifying the running cycle; otherwise the required ones take the data
+        model's default. Raises ValueError for an unknown cycle or a value it
+        does not take.
         """
         pass
 
