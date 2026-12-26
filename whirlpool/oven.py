@@ -208,6 +208,15 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
+    def get_cycle(self, cavity: Cavity = Cavity.Upper) -> Cycle | None:
+        """The cycle from get_cycles the cavity is running, or None.
+
+        Unlike get_cook_mode, this recognizes the cycles started with
+        something other than a cook mode, such as a food program.
+        """
+        pass
+
+    @abstractmethod
     async def start_cycle(
         self,
         cycle: Cycle | str,

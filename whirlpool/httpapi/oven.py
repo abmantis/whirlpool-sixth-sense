@@ -227,6 +227,12 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
             return None
         return self.capability_profile.cycles.get(cavity)
 
+    @override
+    def get_cycle(self, cavity: Cavity = Cavity.Upper) -> Cycle | None:
+        return next(
+            (c for c in self.get_cycles(cavity) or () if self._is_selected(c)), None
+        )
+
     def _is_selected(self, cycle: Cycle) -> bool:
         return all(
             self._get_attribute(attribute) == value

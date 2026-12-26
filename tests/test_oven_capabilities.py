@@ -513,6 +513,34 @@ async def test_start_cycle_rejects_unknown_cycles_and_values(
     assert ("POST", URL(url)) not in aiointercept_mock.requests
 
 
+@pytest.mark.parametrize(
+    ["reported", "expected"],
+    [
+        ({"CycleSetCommonMode": "0"}, None),
+        ({"CycleSetCommonMode": "2"}, "modeEMEABIOConventional"),
+        ({"CycleSetMultiRackFood": "2"}, "modeEMEABIOCook4Biscuits"),
+        ({"CycleSetFrozenBakeFood": "5"}, "modeEMEABIOFROZENBAKEPizzafrozen"),
+    ],
+)
+async def test_get_cycle(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    reported: dict[str, str],
+    expected: str | None,
+) -> None:
+    oven = await _oven_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    assert isinstance(oven, Oven)
+    oven.update_attributes({f"OvenUpperCavity_{k}": v for k, v in reported.items()}, 0)
+
+    cycle = oven.get_cycle()
+
+    assert (cycle.name if cycle else None) == expected
+    assert oven.get_cycle(Cavity.Lower) is None
+
+
 async def test_cycles_unknown_without_data_model(
     unconnected_manager: AppliancesManager,
     backend_selector: BackendSelector,
@@ -524,3 +552,4 @@ async def test_cycles_unknown_without_data_model(
     assert await unconnected_manager.connect()
     for oven in unconnected_manager.ovens:
         assert oven.get_cycles() is None
+        assert oven.get_cycle() is None

@@ -120,6 +120,10 @@ class Oven(BaseOven, Appliance):
         return None
 
     @override
+    def get_cycle(self, cavity: Cavity = Cavity.Upper) -> Cycle | None:
+        return None
+
+    @override
     async def start_cycle(
         self,
         cycle: Cycle | str,
