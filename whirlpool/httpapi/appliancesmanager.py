@@ -36,6 +36,8 @@ type ProfileParser = Callable[[dict[str, Any]], CapabilityProfile | None]
 # fetch data for every appliance to keep their events flowing.
 KEEPALIVE_INTERVAL_SECONDS = 10 * 60
 
+# RefrigeratorCavity is left out on purpose: the Refrigerator class only fits the
+# model matched by name in _type_from_model_name, not every fridge.
 _CAVITY_TYPES: dict[str, type[Appliance]] = {
     "AirConditionerCavity": Aircon,
     "DryCavity": Dryer,
@@ -43,7 +45,6 @@ _CAVITY_TYPES: dict[str, type[Appliance]] = {
     "MwoCavity": Microwave,
     "OvenUpperCavity": Oven,
     "OvenLowerCavity": Oven,
-    "RefrigeratorCavity": Refrigerator,
 }
 
 
