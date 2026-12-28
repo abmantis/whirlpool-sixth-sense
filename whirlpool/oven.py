@@ -175,7 +175,7 @@ class Oven(Appliance, ABC):
         pass
 
     @abstractmethod
-    def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
+    def get_oven_cavity_exists(self, cavity: Cavity) -> bool | None:
         pass
 
     @abstractmethod

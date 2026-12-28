@@ -62,8 +62,8 @@ class Washer(Appliance, ABC):
     def supports_dispense_level(self) -> bool:
         """Return whether ``get_dispense_1_level()`` is implemented.
 
-        When this is ``False``, ``get_dispense_1_level()`` raises
-        ``NotImplementedError``, so callers can skip the dispense level.
+        When this is ``False``, ``get_dispense_1_level()`` always returns ``None``,
+        so callers can skip the dispense level.
         """
         return True
 

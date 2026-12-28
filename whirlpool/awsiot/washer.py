@@ -82,7 +82,7 @@ class Washer(BaseWasher, Appliance):
 
     @override
     def get_dispense_1_level(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_door_open(self) -> bool | None:
@@ -124,8 +124,8 @@ class Washer(BaseWasher, Appliance):
 
     @override
     def get_remote_control_enabled(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_dispense_2_level(self) -> int | None:
-        raise NotImplementedError()
+        return None

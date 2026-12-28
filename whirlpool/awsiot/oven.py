@@ -6,11 +6,11 @@ from ..oven import (
     CleanOvenMode,
     CookMode,
     CookOperation,
-    KitchenTimer,
 )
 from ..oven import Oven as BaseOven
-from ..types import ApplianceInfo, CommandResult
+from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance
+from .microwave import KitchenTimer
 from .mqttclient import MqttClient
 
 
@@ -24,95 +24,95 @@ class Oven(BaseOven, Appliance):
 
     @override
     def get_meat_probe_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_door_opened(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_clean_oven_mode(
         self, cavity: Cavity = Cavity.Upper
     ) -> CleanOvenMode | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_display_brightness_percent(self) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     async def set_display_brightness_percent(self, pct: int) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_control_locked(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     async def set_control_locked(self, on: bool) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_light(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_temp(self, cavity: Cavity = Cavity.Upper) -> float | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_target_temp(self, cavity: Cavity = Cavity.Upper) -> float | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
-        raise NotImplementedError()
+        return None
 
     @override
-    def get_oven_cavity_exists(self, cavity: Cavity) -> bool:
-        raise NotImplementedError()
+    def get_oven_cavity_exists(self, cavity: Cavity) -> bool | None:
+        return None
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
-        raise NotImplementedError()
+        return KitchenTimer()
 
     @override
     def get_cook_mode(self, cavity: Cavity = Cavity.Upper) -> CookMode | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_supported_cook_modes(
         self, cavity: Cavity = Cavity.Upper
     ) -> set[CookMode] | None:
-        raise NotImplementedError()
+        return None
 
     @override
     async def set_cook(
@@ -126,16 +126,16 @@ class Oven(BaseOven, Appliance):
         operation_type: CookOperation = CookOperation.Start,
         preheat: bool | None = None,
     ) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_sabbath_mode(self) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     async def set_sabbath_mode(self, on: bool) -> CommandResult:
-        raise NotImplementedError()
+        return CommandResult(CommandStatus.FAILED)
