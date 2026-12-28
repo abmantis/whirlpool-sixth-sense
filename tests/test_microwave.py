@@ -1,6 +1,7 @@
 """Integration tests for the AWS IoT Microwave class."""
 
 import json
+import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,7 @@ from whirlpool.microwave import (
     HoodLightColor,
     HoodLightLevel,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
@@ -130,7 +132,7 @@ async def test_initial_state_populates_getters(
     assert mwo.get_active_recipe_id() is None
     assert mwo.get_recipe_execution_state() == "idle"
     assert mwo.get_mwo_power_level() == 0
-    assert mwo.get_cook_timer_state() == "stopped"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Idle
     assert mwo.get_cook_timer_total_seconds() == 0
     assert mwo.get_cook_timer_time_complete() is None
     assert mwo.get_hood_fan_speed() == HoodFanSpeed.Off
@@ -159,6 +161,7 @@ async def test_missing_fields_return_none(
     assert mwo.get_door_locked() is None
     assert mwo.get_display_temperature_unit() is None
     assert mwo.get_turntable_enabled() is None
+    assert mwo.get_cook_timer_state() is None
     assert mwo.get_cook_timer_time_complete() is None
     assert mwo.get_hood_fan_speed() is None
     assert mwo.get_hood_light_level() is None
@@ -232,6 +235,35 @@ async def test_cavity_state_values(
         },
     )
     assert mwo.get_cavity_state() == expected
+
+
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [
+        ("idle", MicrowaveCookTimerState.Idle),
+        ("running", MicrowaveCookTimerState.Running),
+        ("paused", MicrowaveCookTimerState.Paused),
+        ("completed", MicrowaveCookTimerState.Completed),
+        ("bogus", None),
+    ],
+)
+async def test_cook_timer_state_values(
+    aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+    caplog: pytest.LogCaptureFixture,
+    raw_state: str,
+    expected: MicrowaveCookTimerState | None,
+) -> None:
+    manager, broker = aws_manager
+    mwo = manager.microwaves[0]
+
+    await broker.inject(
+        f"dt/{MWO_MODEL}/{MWO_SAID}/state/update",
+        {"primaryCavity": {"cookTimer": {"state": raw_state}}},
+    )
+    with caplog.at_level(logging.DEBUG, logger="whirlpool.awsiot.microwave"):
+        assert mwo.get_cook_timer_state() == expected
+    logged = f"Unknown microwave cook timer state: {raw_state}" in caplog.messages
+    assert logged is (expected is None)
 
 
 async def test_cook_timer_time_complete_returns_timestamp(

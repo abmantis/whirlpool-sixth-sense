@@ -13,6 +13,7 @@ from whirlpool.httpapi.microwave import Microwave
 from whirlpool.microwave import (
     HoodFanSpeed,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
@@ -47,7 +48,7 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert mwo.get_turntable_enabled() is True
     assert mwo.get_mwo_power_level() is None
     assert mwo.get_cook_power_watts() == 900
-    assert mwo.get_cook_timer_state() == "running"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Running
     assert mwo.get_cook_timer_total_seconds() == 30
     assert mwo.get_cook_time_remaining() == 17
     assert mwo.get_cook_time_elapsed() == 14
@@ -214,7 +215,7 @@ async def test_door_open_state_uses_cook_timer(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             0,
             0,
             False,
@@ -224,7 +225,7 @@ async def test_door_open_state_uses_cook_timer(
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             0,
             0,
             True,
@@ -234,7 +235,7 @@ async def test_door_open_state_uses_cook_timer(
             "RUNNING",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             17,
             900,
             True,
@@ -244,7 +245,7 @@ async def test_door_open_state_uses_cook_timer(
             "PAUSED",
             MicrowaveCavityState.Paused,
             MicrowaveDoorStatus.Open,
-            "paused",
+            MicrowaveCookTimerState.Paused,
             12,
             900,
             True,
@@ -254,7 +255,7 @@ async def test_door_open_state_uses_cook_timer(
             "PAUSED_DOOR_CLOSED",
             MicrowaveCavityState.Paused,
             MicrowaveDoorStatus.Closed,
-            "paused",
+            MicrowaveCookTimerState.Paused,
             12,
             900,
             True,
@@ -264,7 +265,7 @@ async def test_door_open_state_uses_cook_timer(
             "COMPLETED",
             MicrowaveCavityState.Completed,
             MicrowaveDoorStatus.Closed,
-            "completed",
+            MicrowaveCookTimerState.Completed,
             2,
             900,
             True,
@@ -279,7 +280,7 @@ async def test_real_appliance_snapshots(
     snapshot: str,
     cavity: MicrowaveCavityState,
     door: MicrowaveDoorStatus,
-    timer: str,
+    timer: MicrowaveCookTimerState,
     remaining: int,
     watts: int,
     light: bool,
@@ -321,49 +322,49 @@ async def test_real_appliance_snapshots(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             None,
         ),
         (
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             None,
         ),
         (
             "WAITING",
             MicrowaveCavityState.PreheatReached,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             91.0,
         ),
         (
             "COOKING",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             105.0,
         ),
         (
             "COMPLETED",
             MicrowaveCavityState.Completed,
             MicrowaveDoorStatus.Closed,
-            "completed",
+            MicrowaveCookTimerState.Completed,
             105.0,
         ),
         (
             "EXTENDED",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             105.0,
         ),
         (
             "INTERRUPTED",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             None,
         ),
     ],
@@ -375,7 +376,7 @@ async def test_w11i_mw161_snapshots(
     snapshot: str,
     cavity: MicrowaveCavityState,
     door: MicrowaveDoorStatus,
-    timer: str,
+    timer: MicrowaveCookTimerState,
     display_temp: float | None,
 ):
     """W11I MW161 snapshots from #191 (data model ..._MWO_..._INDIGO_V2).
@@ -456,7 +457,7 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
     assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
-    assert mwo.get_cook_timer_state() == "idle"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Idle
     assert mwo.get_cook_time_remaining() == 0
     assert mwo.get_cavity_light() is False
     assert mwo.get_turntable_enabled() is True

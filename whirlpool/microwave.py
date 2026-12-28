@@ -21,6 +21,13 @@ class MicrowaveCavityState(Enum):
     TurningOff = "turningOff"
 
 
+class MicrowaveCookTimerState(Enum):
+    Idle = "idle"
+    Running = "running"
+    Paused = "paused"
+    Completed = "completed"
+
+
 class MicrowaveDoorStatus(Enum):
     Open = "open"
     Closed = "closed"
@@ -109,7 +116,7 @@ class Microwave(Appliance, ABC):
     def get_mwo_power_level(self) -> int | None: ...
 
     @abstractmethod
-    def get_cook_timer_state(self) -> str | None: ...
+    def get_cook_timer_state(self) -> MicrowaveCookTimerState | None: ...
 
     @abstractmethod
     def get_cook_timer_total_seconds(self) -> int | None: ...
