@@ -168,7 +168,6 @@ class Microwave(MicrowaveABC, Appliance):
     def get_mwo_power_level(self) -> int | None:
         return self._get_path_int("primaryCavity", "mwoPowerLevel")
 
-    # The AWS IoT state reports none of these
     @override
     def get_cook_power_watts(self) -> int | None:
         return None
