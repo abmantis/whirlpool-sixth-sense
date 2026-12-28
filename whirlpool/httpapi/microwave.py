@@ -9,6 +9,7 @@ from ..microwave import (
     HoodLightColor,
     HoodLightLevel,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
@@ -77,10 +78,10 @@ COOK_TIMER_IN_CYCLE = {"1", "2"}
 COOK_TIMER_NOT_IN_CYCLE = {"0", "3"}
 
 COOK_TIMER_STATE_MAP = {
-    "0": "idle",
-    "1": "running",
-    "2": "paused",
-    "3": "completed",
+    "0": MicrowaveCookTimerState.Idle,
+    "1": MicrowaveCookTimerState.Running,
+    "2": MicrowaveCookTimerState.Paused,
+    "3": MicrowaveCookTimerState.Completed,
 }
 
 # "1" is not mapped: it looks like a panel preference, values stay in Celsius
@@ -190,7 +191,7 @@ class Microwave(BaseMicrowave, Appliance[MicrowaveCapabilityProfile]):
         return self._get_int_attribute(ATTR_COOK_POWER_WATTS)
 
     @override
-    def get_cook_timer_state(self) -> str | None:
+    def get_cook_timer_state(self) -> MicrowaveCookTimerState | None:
         state_raw = self._get_attribute(ATTR_COOK_TIME_STATE)
         if state_raw is None:
             return None

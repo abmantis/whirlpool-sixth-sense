@@ -9,6 +9,7 @@ from ..microwave import (
     HoodLightColor,
     HoodLightLevel,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
@@ -31,6 +32,13 @@ _CAVITY_STATE_MAP: dict[str, MicrowaveCavityState] = {
     "paused": MicrowaveCavityState.Paused,
     "completed": MicrowaveCavityState.Completed,
     "turningOff": MicrowaveCavityState.TurningOff,
+}
+
+_COOK_TIMER_STATE_MAP: dict[str, MicrowaveCookTimerState] = {
+    "idle": MicrowaveCookTimerState.Idle,
+    "running": MicrowaveCookTimerState.Running,
+    "paused": MicrowaveCookTimerState.Paused,
+    "completed": MicrowaveCookTimerState.Completed,
 }
 
 _DOOR_STATUS_MAP: dict[str, MicrowaveDoorStatus] = {
@@ -194,8 +202,14 @@ class Microwave(MicrowaveABC, Appliance):
         return None
 
     @override
-    def get_cook_timer_state(self) -> str | None:
-        return self._get_path_str("primaryCavity", "cookTimer", "state")
+    def get_cook_timer_state(self) -> MicrowaveCookTimerState | None:
+        raw = self._get_path_str("primaryCavity", "cookTimer", "state")
+        if raw is None:
+            return None
+        state = _COOK_TIMER_STATE_MAP.get(raw)
+        if state is None:
+            LOGGER.debug("Unknown microwave cook timer state: %s", raw)
+        return state
 
     @override
     def get_cook_timer_total_seconds(self) -> int | None:
