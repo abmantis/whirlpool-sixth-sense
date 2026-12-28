@@ -212,17 +212,26 @@ async def test_set_cavity_light_publishes_expected_command(
     assert payload["payload"]["cavityLight"] is True
 
 
-async def test_unknown_cavity_state_maps_to_none(
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [("preheating", MicrowaveCavityState.Preheating), ("bogus", None)],
+)
+async def test_cavity_state_values(
     aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+    raw_state: str,
+    expected: MicrowaveCavityState | None,
 ) -> None:
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
 
     await broker.inject(
         f"dt/{MWO_MODEL}/{MWO_SAID}/state/update",
-        {**STATE, "primaryCavity": {**STATE["primaryCavity"], "cavityState": "bogus"}},
+        {
+            **STATE,
+            "primaryCavity": {**STATE["primaryCavity"], "cavityState": raw_state},
+        },
     )
-    assert mwo.get_cavity_state() is None
+    assert mwo.get_cavity_state() == expected
 
 
 async def test_cook_timer_time_complete_returns_timestamp(
