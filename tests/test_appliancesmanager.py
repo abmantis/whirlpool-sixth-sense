@@ -99,24 +99,26 @@ async def test_capabilities_override_model_names(
 
 
 @pytest.mark.parametrize(
-    ("cavities", "group"),
+    ("said", "cavities", "group"),
     [
-        (("DryCavity",), "dryers"),
-        (("WashCavity",), "washers"),
-        (("MwoCavity",), "microwaves"),
-        (("RefrigeratorCavity",), "refrigerators"),
-        (("OvenLowerCavity",), "ovens"),
-        (("OvenUpperCavity", "OvenLowerCavity"), "ovens"),
+        ("SAIDUNSUPPORTED1", ("DryCavity",), "dryers"),
+        ("SAIDUNSUPPORTED1", ("WashCavity",), "washers"),
+        ("SAIDUNSUPPORTED1", ("MwoCavity",), "microwaves"),
+        # Only the fridge model known to fit the Refrigerator class is supported
+        ("SAIDFRIDGE1", ("RefrigeratorCavity",), "refrigerators"),
+        ("SAIDUNSUPPORTED1", ("RefrigeratorCavity",), "unsupported_appliances"),
+        ("SAIDUNSUPPORTED1", ("OvenLowerCavity",), "ovens"),
+        ("SAIDUNSUPPORTED1", ("OvenUpperCavity", "OvenLowerCavity"), "ovens"),
     ],
 )
 async def test_appliance_type_from_capability_keys(
     unconnected_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
+    said: str,
     cavities: tuple[str, ...],
     group: str,
 ) -> None:
-    said = "SAIDUNSUPPORTED1"
     capability = {name: {} for name in cavities}
     aiointercept_mock.post(
         backend_selector.device_data_model_url,
