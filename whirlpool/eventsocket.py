@@ -154,7 +154,11 @@ class EventSocket:
                         match = DATA_MSG_MATCHER.findall(msg.data)
                         if not match:
                             continue
-                        self._msg_listener("{" + match[0] + "}")
+                        try:
+                            self._msg_listener("{" + match[0] + "}")
+                        except Exception:
+                            # Runs client callbacks, which must not kill this task.
+                            LOGGER.exception("Error handling event message")
             except (aiohttp.ClientError, TimeoutError, gaierror) as ex:
                 LOGGER.error("Websocket could not connect: %s", ex)
 
