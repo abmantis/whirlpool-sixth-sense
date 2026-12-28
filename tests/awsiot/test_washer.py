@@ -320,11 +320,10 @@ def test_dispense_level_is_not_supported(
 
 
 @pytest.mark.parametrize(("state", "capability", "model"), _DISPENSER_CASES)
-def test_dispense_level_raises(
+def test_dispense_level_is_none(
     state: dict[str, Any], capability: dict[str, Any], model: str
 ) -> None:
-    with pytest.raises(NotImplementedError):
-        _make_washer(state, capability, model).get_dispense_1_level()
+    assert _make_washer(state, capability, model).get_dispense_1_level() is None
 
 
 # An MTW7205RF1 top-load through one regularNormal cycle: each file is the

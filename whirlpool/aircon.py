@@ -58,7 +58,7 @@ class Aircon(Appliance, ABC):
         pass
 
     @abstractmethod
-    def get_sixthsense_mode(self) -> bool:
+    def get_sixthsense_mode(self) -> bool | None:
         pass
 
     @abstractmethod
