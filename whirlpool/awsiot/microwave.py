@@ -26,6 +26,7 @@ LOGGER = logging.getLogger(__name__)
 
 _CAVITY_STATE_MAP: dict[str, MicrowaveCavityState] = {
     "idle": MicrowaveCavityState.Idle,
+    "preheating": MicrowaveCavityState.Preheating,
     "cooking": MicrowaveCavityState.Cooking,
     "paused": MicrowaveCavityState.Paused,
     "completed": MicrowaveCavityState.Completed,
