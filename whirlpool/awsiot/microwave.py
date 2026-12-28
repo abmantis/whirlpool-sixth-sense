@@ -3,6 +3,7 @@
 import logging
 from typing import Any, override
 
+from ..appliance import gated_set
 from ..microwave import (
     HoodFanSpeed,
     HoodLightColor,
@@ -17,7 +18,7 @@ from ..microwave import (
 from ..oven import KitchenTimer as BaseKitchenTimer
 from ..oven import KitchenTimerOperations, KitchenTimerState
 from ..types import ApplianceInfo, CommandResult, CommandStatus
-from .appliance import Appliance, gated_set
+from .appliance import Appliance
 from .capabilities import MicrowaveCapabilityProfile, MicrowaveRecipeOptions
 from .mqttclient import MqttClient
 
@@ -205,9 +206,17 @@ class Microwave(MicrowaveABC, Appliance):
         return self._get_path_int("primaryCavity", "cookTimer", "timeComplete")
 
     @override
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        return set(self.capability_profile.hood_fan_speeds)
+
+    @override
     def get_hood_fan_speed(self) -> HoodFanSpeed | None:
         raw = self._get_path_str("hoodFan", "userFanSpeed")
         return _HOOD_FAN_MAP.get(raw) if raw is not None else None
+
+    @override
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        return set(self.capability_profile.hood_light_levels)
 
     @override
     def get_hood_light_level(self) -> HoodLightLevel | None:
@@ -262,12 +271,20 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     @gated_set(supports_hood_fan, "hood fan")
     async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult:
+        if speed not in self.capability_profile.hood_fan_speeds:
+            raise ValueError(
+                f"hood fan speed {speed.value!r} is not supported by {self.said}"
+            )
         await self._send_command("set", {"addressee": "hoodFan", "value": speed.value})
         return CommandResult(CommandStatus.OK)
 
     @override
     @gated_set(supports_hood_light_level, "hood light")
     async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult:
+        if level not in self.capability_profile.hood_light_levels:
+            raise ValueError(
+                f"hood light level {level.value!r} is not supported by {self.said}"
+            )
         await self._send_command(
             "set", {"addressee": "hoodLight", "value": level.value}
         )

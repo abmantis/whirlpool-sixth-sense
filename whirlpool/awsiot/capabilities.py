@@ -20,6 +20,7 @@ from typing import Any
 
 import aiohttp
 
+from ..microwave import HoodFanSpeed, HoodLightLevel
 from .mqttclient import MqttClient
 
 LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,8 @@ class MicrowaveCapabilityProfile:
     supports_quiet_mode: bool
     supports_control_lock: bool
     supports_sabbath_mode: bool
+    hood_fan_speeds: frozenset[HoodFanSpeed] = frozenset()
+    hood_light_levels: frozenset[HoodLightLevel] = frozenset()
     recipes: dict[str, MicrowaveRecipeOptions] = field(default_factory=dict)
 
 
@@ -85,6 +88,12 @@ def _read_part_number(raw: dict[str, Any]) -> str:
 def _has_section(raw: dict[str, Any], name: str) -> bool:
     section = raw.get(name)
     return isinstance(section, dict) and bool(section)
+
+
+def _enumeration(raw: dict[str, Any], name: str) -> list[Any]:
+    section = raw.get(name)
+    values = section.get("enumeration") if isinstance(section, dict) else None
+    return values if isinstance(values, list) else []
 
 
 def _cavity_metas(raw: dict[str, Any]) -> list[dict[str, Any]]:
@@ -172,15 +181,48 @@ def parse_microwave_capability_profile(
         supports_quiet_mode=raw.get("quietMode") is True,
         supports_control_lock=raw.get("supportsHmiControlLockout") is True,
         supports_sabbath_mode=supports_sabbath_mode,
+        hood_fan_speeds=frozenset(
+            speed
+            for speed in HoodFanSpeed
+            if speed.value in _enumeration(raw, "hoodFan")
+        ),
+        hood_light_levels=frozenset(
+            level
+            for level in HoodLightLevel
+            if level.value in _enumeration(raw, "hoodLight")
+        ),
         recipes=_parse_recipes(raw),
     )
 
 
 @dataclass(frozen=True)
 class LaundryCapabilityProfile:
-    """The parsed laundry capability file; only the part number for now."""
+    """The parsed laundry capability file.
+
+    `cycles` maps a wire cycle name (e.g. "normal", "timed40") to the options
+    that cycle declares, each pointing at the tuple of phases during which the
+    option may be changed. An option present with an empty tuple is offered by
+    the cycle but is never adjustable.
+    """
 
     part_number: str
+    cycles: dict[str, dict[str, tuple[str, ...]]] = field(default_factory=dict)
+
+    def option_phases(self, cycle: str, option: str) -> tuple[str, ...] | None:
+        """Phases in which `option` is changeable, or None if not offered."""
+        return self.cycles.get(cycle, {}).get(option)
+
+    def option_changeable(
+        self, cycle: str | None, option: str, phase: str | None
+    ) -> bool:
+        """Whether `option` can be changed in `cycle` during `phase`.
+
+        No phase reported reads as False: no file is known to list the phase
+        an idle appliance reports.
+        """
+        if cycle is None or phase is None:
+            return False
+        return phase in (self.option_phases(cycle, option) or ())
 
 
 def _has_cavity(raw: dict[str, Any], name: str) -> bool:
@@ -198,6 +240,40 @@ def has_washer_cavity(raw: dict[str, Any]) -> bool:
     return _has_cavity(raw, "washer")
 
 
+_OPTION_BUCKETS = ("requiredOptions", "optionalOptions", "nonEditableOptions")
+
+
+def _parse_cycle_options(
+    cavity: dict[str, Any],
+) -> dict[str, dict[str, tuple[str, ...]]]:
+    cycles = cavity.get("cycles")
+    if not isinstance(cycles, dict):
+        return {}
+
+    parsed: dict[str, dict[str, tuple[str, ...]]] = {}
+    for cycle_name, cycle in cycles.items():
+        if not isinstance(cycle, dict):
+            continue
+        options: dict[str, tuple[str, ...]] = {}
+        whr_options = cycle.get("whrOptions")
+        if isinstance(whr_options, dict):
+            for bucket in _OPTION_BUCKETS:
+                section = whr_options.get(bucket)
+                if not isinstance(section, dict):
+                    continue
+                for option_name, option in section.items():
+                    if not isinstance(option, dict):
+                        continue
+                    changeable = option.get("changeable")
+                    options[option_name] = (
+                        tuple(p for p in changeable if isinstance(p, str))
+                        if isinstance(changeable, list)
+                        else ()
+                    )
+        parsed[cycle_name] = options
+    return parsed
+
+
 def parse_laundry_capability_profile(
     raw: dict[str, Any], cavity_name: str
 ) -> LaundryCapabilityProfile:
@@ -209,7 +285,10 @@ def parse_laundry_capability_profile(
             f"Capability file declares no '{cavity_name}' cavity"
         )
 
-    return LaundryCapabilityProfile(part_number=_read_part_number(raw))
+    return LaundryCapabilityProfile(
+        part_number=_read_part_number(raw),
+        cycles=_parse_cycle_options(cavity),
+    )
 
 
 class CapabilityDownloader:

@@ -37,6 +37,7 @@ class HoodFanSpeed(Enum):
     Off = "off"
     Low = "low"
     Medium = "med"
+    MediumHigh = "medHigh"
     High = "high"
     Boost = "boost"
 
@@ -140,6 +141,10 @@ class Microwave(Appliance, ABC):
         """Seconds left before a delayed cycle starts."""
 
     @abstractmethod
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        """Return the hood light levels the model offers, empty if it has none."""
+
+    @abstractmethod
     def get_hood_light_level(self) -> HoodLightLevel | None: ...
 
     @abstractmethod
@@ -150,6 +155,10 @@ class Microwave(Appliance, ABC):
 
     @abstractmethod
     async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult: ...
+
+    @abstractmethod
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        """Return the hood fan speeds the model offers, empty if it has none."""
 
     @abstractmethod
     def get_hood_fan_speed(self) -> HoodFanSpeed | None: ...
