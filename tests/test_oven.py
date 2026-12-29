@@ -99,7 +99,6 @@ async def test_attributes(appliances_manager: AppliancesManager):
         ("2", CavityState.Cooking),
         ("3", CavityState.Programming),
         ("4", CavityState.Delaying),
-        ("4", CavityState.NotPresent),
         ("10", CavityState.PostCycleProgramming),
     ],
 )

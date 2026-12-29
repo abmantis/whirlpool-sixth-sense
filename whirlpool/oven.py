@@ -59,8 +59,6 @@ class CavityState(Enum):
     Cooking = 2
     Programming = 3
     Delaying = 4
-    # Alias of Delaying: ovens can also report 4 for a lower cavity they don't have
-    NotPresent = 4
     PostCycleProgramming = 10
 
 

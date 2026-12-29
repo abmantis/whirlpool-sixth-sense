@@ -377,10 +377,10 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
         profile = self.capability_profile
         if profile is not None and profile.cavities:
             return cavity in profile.cavities
-        # Fallback to checking the cavity state: it is usually absent in single-cavity
-        # ovens (but not always)
+        # Fallback to checking the cavity state: for a cavity the oven doesn't have, it
+        # is usually absent or Delaying (but not always)
         cavity_state = self.get_cavity_state(cavity=cavity)
-        return cavity_state is not None and cavity_state != CavityState.NotPresent
+        return cavity_state is not None and cavity_state != CavityState.Delaying
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
