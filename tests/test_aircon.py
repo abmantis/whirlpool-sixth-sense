@@ -52,6 +52,8 @@ async def test_attributes(appliances_manager: AppliancesManager):
         (Aircon.set_power_on, True, {"Sys_OpSetPowerOn": "1"}),
         (Aircon.set_power_on, False, {"Sys_OpSetPowerOn": "0"}),
         (Aircon.set_temp, 30, {"Sys_OpSetTargetTemp": "300"}),
+        # 71 F converted to C by Home Assistant
+        (Aircon.set_temp, (71 - 32) * 5 / 9, {"Sys_OpSetTargetTemp": "217"}),
         (Aircon.set_humidity, 45, {"Sys_OpSetTargetHumidity": "45"}),
         (Aircon.set_mode, Mode.Cool, {"Cavity_OpSetMode": "1"}),
         (Aircon.set_fanspeed, FanSpeed.Auto, {"Cavity_OpSetFanSpeed": "1"}),

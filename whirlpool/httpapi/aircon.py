@@ -92,7 +92,7 @@ class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
 
     @override
     async def set_temp(self, temp: float) -> CommandResult:
-        tempint = int(temp * 10)
+        tempint = round(temp * 10)
         return await self.send_attributes({SETTING_TEMP: str(tempint)})
 
     @override
