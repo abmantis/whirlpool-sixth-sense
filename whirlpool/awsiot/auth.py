@@ -22,6 +22,10 @@ class AuthException(Exception):
     """Custom exception for authentication errors."""
 
 
+class InitialIdentityUnauthorized(AuthException):
+    """Whirlpool rejected the initial request for a Cognito identity."""
+
+
 class Auth:
     """Handles AWS Cognito authentication for IoT access."""
 
@@ -30,6 +34,8 @@ class Auth:
         self._whirlpool_auth = whirlpool_auth
         self._session = session
         self._cognito_identity_id: str | None = None
+        # A failed renewal must not be mistaken for an optional first lookup.
+        self._had_identity = False
         self._cognito_token: str | None = None
         self._aws_credentials: dict[str, Any] | None = None
 
@@ -42,8 +48,8 @@ class Auth:
 
         The result is cached.
 
-        Returns:
-            Cognito identity ID or None if failed
+        Raises:
+            AuthException: If the identity could not be obtained.
         """
         if self._cognito_identity_id:
             return self._cognito_identity_id
@@ -65,10 +71,10 @@ class Auth:
         async with asyncio.timeout(30):
             async with self._session.get(WHIRLPOOL_COGNITO_URL, headers=headers) as r:
                 if r.status != 200:
-                    LOGGER.error("Failed to get Cognito identity ID: %s", r.status)
-                    raise AuthException(
-                        f"Failed to get Cognito identity ID: {r.status}"
-                    )
+                    message = f"Failed to get Cognito identity ID: {r.status}"
+                    if r.status == 401 and not r.history and not self._had_identity:
+                        raise InitialIdentityUnauthorized(message)
+                    raise AuthException(message)
 
                 data = await r.json()
                 self._cognito_identity_id = data.get("identityId")
@@ -76,6 +82,7 @@ class Auth:
                 LOGGER.debug("Cognito identity ID: %s", self._cognito_identity_id)
                 if not self._cognito_identity_id:
                     raise AuthException("No identity ID in response")
+                self._had_identity = True
                 return self._cognito_identity_id
 
     async def get_aws_credentials(self) -> dict[str, Any]:
