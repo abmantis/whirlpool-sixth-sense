@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from collections.abc import Sequence
 from contextlib import suppress
 from typing import Any
@@ -10,10 +11,11 @@ from aiointercept import aiointercept
 from yarl import URL
 
 from tests import ACCOUNT_ID, DATA_DIR
-from tests.awsiot.mocks import MWO_SAID
+from tests.awsiot.mocks import MWO_SAID, FakePahoBroker
 from whirlpool.appliance import Appliance
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
+from whirlpool.awsiot.auth import COGNITO_URL, WHIRLPOOL_COGNITO_URL
 from whirlpool.backendselector import BackendSelector
 from whirlpool.httpapi import appliancesmanager as http_appliancesmanager
 
@@ -53,6 +55,104 @@ async def test_appliances_from_both_backends_are_merged(
     assert saids(appliances_manager.unsupported_appliances) == ["SAIDUNSUPPORTED1"]
     # Microwaves come from both backends: HTTP API first, then AWS IoT
     assert saids(appliances_manager.microwaves) == ["SAIDMWO1", MWO_SAID]
+
+
+def _assert_aws_diagnostic(
+    caplog: pytest.LogCaptureFixture, level: int, status: int
+) -> None:
+    [record] = [
+        r
+        for r in caplog.records
+        if r.name.startswith("whirlpool.awsiot.") and r.levelno >= logging.WARNING
+    ]
+    assert record.levelno == level
+    assert str(status) in record.getMessage()
+    if level == logging.WARNING:
+        assert "HTTP" in record.getMessage()
+
+
+@pytest.mark.usefixtures("data_model_mock")
+@pytest.mark.parametrize(
+    ("endpoint", "status", "level"),
+    [
+        (WHIRLPOOL_COGNITO_URL, 401, logging.WARNING),
+        (WHIRLPOOL_COGNITO_URL, 403, logging.ERROR),
+        (WHIRLPOOL_COGNITO_URL, 500, logging.ERROR),
+        (COGNITO_URL, 401, logging.ERROR),
+    ],
+)
+async def test_aws_auth_failure_with_http_appliances(
+    unconnected_manager: AppliancesManager,
+    aiointercept_mock: aiointercept,
+    fake_paho_broker: FakePahoBroker,
+    caplog: pytest.LogCaptureFixture,
+    endpoint: str,
+    status: int,
+    level: int,
+) -> None:
+    if endpoint == WHIRLPOOL_COGNITO_URL:
+        aiointercept_mock.get(endpoint, status=status, repeat=True)
+    else:
+        aiointercept_mock.post(endpoint, status=status, repeat=True)
+
+    assert await unconnected_manager.connect()
+    assert unconnected_manager.aircons[0].get_current_temp() == 23
+    assert not fake_paho_broker.clients
+    if endpoint == WHIRLPOOL_COGNITO_URL:
+        assert ("POST", URL(COGNITO_URL)) not in aiointercept_mock.requests
+
+    _assert_aws_diagnostic(caplog, level, status)
+
+
+@pytest.mark.usefixtures("data_model_mock")
+@pytest.mark.parametrize("said", [None, "SAIDUNSUPPORTED1", "SAIDAIRCON1"])
+async def test_cognito_unauthorized_without_usable_http_data(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+    said: str | None,
+) -> None:
+    # No appliances, an unsupported appliance, or a supported one without data.
+    with open(DATA_DIR / "owned_appliances.json") as f:
+        owned = json.load(f)
+    for location in owned.values():
+        for key in ("legacyAppliance", "tsAppliance"):
+            location[key] = [a for a in location[key] if a["SAID"] == said]
+    if said == "SAIDAIRCON1":
+        aiointercept_mock.get(
+            backend_selector.get_appliance_data_url(said), payload={}, repeat=True
+        )
+    aiointercept_mock.get(
+        backend_selector.get_owned_appliances_url(ACCOUNT_ID),
+        payload={ACCOUNT_ID: owned},
+        repeat=True,
+    )
+    aiointercept_mock.get(
+        backend_selector.shared_appliances_url,
+        payload={"sharedAppliances": []},
+        repeat=True,
+    )
+    aiointercept_mock.get(WHIRLPOOL_COGNITO_URL, status=401, repeat=True)
+
+    assert await unconnected_manager.connect()
+    _assert_aws_diagnostic(caplog, logging.ERROR, 401)
+
+
+@pytest.mark.usefixtures("data_model_mock")
+async def test_cognito_unauthorized_during_refresh(
+    unconnected_manager: AppliancesManager,
+    aiointercept_mock: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    auth = unconnected_manager._aws_appliances_manager._aws_auth
+    credentials = await auth.get_aws_credentials()
+    credentials["Expiration"] = 0
+    aiointercept_mock.get(WHIRLPOOL_COGNITO_URL, status=401, repeat=True)
+
+    assert await unconnected_manager.connect()
+    assert unconnected_manager.aircons[0].get_current_temp() == 23
+    _assert_aws_diagnostic(caplog, logging.ERROR, 401)
 
 
 async def test_capabilities_override_model_names(
