@@ -2,10 +2,21 @@ import logging
 from typing import override
 
 from ..aircon import Aircon as BaseAircon
-from ..aircon import FanSpeed, Mode
+from ..aircon import Control, FanSpeed, Mode
 from ..types import CommandResult
 from .appliance import Appliance
-from .capabilities import AirconCapabilityProfile
+from .capabilities import (
+    SETTING_DISPLAY_BRIGHTNESS,
+    SETTING_ECO_MODE,
+    SETTING_FAN_SPEED,
+    SETTING_HORZ_LOUVER_SWING,
+    SETTING_MODE,
+    SETTING_QUIET_MODE,
+    SETTING_TURBO_MODE,
+    SETVAL_DISPLAY_BRIGHTNESS_OFF,
+    SETVAL_DISPLAY_BRIGHTNESS_ON,
+    AirconCapabilityProfile,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -18,13 +29,6 @@ SETTING_POWER = "Sys_OpSetPowerOn"
 SETTING_TEMP = "Sys_OpSetTargetTemp"
 SETTING_HUMIDITY = "Sys_OpSetTargetHumidity"
 SETTING_SLEEP_MODE = "Sys_OpSetSleepMode"
-SETTING_HORZ_LOUVER_SWING = "Cavity_OpSetHorzLouverSwing"
-SETTING_MODE = "Cavity_OpSetMode"
-SETTING_FAN_SPEED = "Cavity_OpSetFanSpeed"
-SETTING_TURBO_MODE = "Cavity_OpSetTurboMode"
-SETTING_ECO_MODE = "Sys_OpSetEcoModeEnabled"
-SETTING_QUIET_MODE = "Sys_OpSetQuietModeEnabled"
-SETTING_DISPLAY_BRIGHTNESS = "Sys_DisplaySetBrightness"
 
 ATTRVAL_MODE_COOL = "1"
 ATTRVAL_MODE_FAN = "2"
@@ -42,8 +46,6 @@ SETVAL_FAN_SPEED_AUTO = "1"
 SETVAL_FAN_SPEED_LOW = "2"
 SETVAL_FAN_SPEED_MEDIUM = "4"
 SETVAL_FAN_SPEED_HIGH = "6"
-SETVAL_DISPLAY_BRIGHTNESS_OFF = "0"
-SETVAL_DISPLAY_BRIGHTNESS_ON = "4"
 SETVAL_SLEEP_MODE_OFF = "0"
 SETVAL_SLEEP_MODE_ADULTS = "1"
 SETVAL_SLEEP_MODE_ELDERLY = "2"
@@ -68,6 +70,34 @@ FANSPEED_MAP = {
 
 
 class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
+    @override
+    def get_supported_modes(self) -> set[Mode] | None:
+        if self.capability_profile is None:
+            return None
+        # The setters use fixed wire values. Only report options they can send.
+        return {
+            mode
+            for raw, mode in self.capability_profile.modes.items()
+            if MODES_MAP[mode] == raw
+        } or None
+
+    @override
+    def get_supported_fan_speeds(self) -> set[FanSpeed] | None:
+        if self.capability_profile is None:
+            return None
+        return {
+            speed
+            for raw, speed in self.capability_profile.fan_speeds.items()
+            if FANSPEED_MAP[speed] == raw
+        } or None
+
+    @override
+    def get_supported_controls(self) -> set[Control] | None:
+        profile = self.capability_profile
+        if profile is None or profile.controls is None:
+            return None
+        return set(profile.controls)
+
     @override
     def get_current_temp(self) -> float | None:
         raw_temp = self._get_int_attribute(ATTR_DISPLAY_TEMP)

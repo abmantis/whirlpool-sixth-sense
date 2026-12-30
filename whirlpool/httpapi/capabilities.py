@@ -12,6 +12,7 @@ from typing import Any
 
 import aiohttp
 
+from ..aircon import Control, FanSpeed, Mode
 from ..auth import Auth
 from ..backendselector import BackendSelector
 from ..microwave import HoodFanSpeed, HoodLightLevel
@@ -23,6 +24,37 @@ DATA_MODEL_DOWNLOAD_RETRIES = 3
 # Seconds. Downloads happen while connecting, so keep a slow backend from
 # holding up startup for long.
 DATA_MODEL_DOWNLOAD_TIMEOUT = 10
+
+SETTING_HORZ_LOUVER_SWING = "Cavity_OpSetHorzLouverSwing"
+SETTING_MODE = "Cavity_OpSetMode"
+SETTING_FAN_SPEED = "Cavity_OpSetFanSpeed"
+SETTING_TURBO_MODE = "Cavity_OpSetTurboMode"
+SETTING_ECO_MODE = "Sys_OpSetEcoModeEnabled"
+SETTING_QUIET_MODE = "Sys_OpSetQuietModeEnabled"
+SETTING_DISPLAY_BRIGHTNESS = "Sys_DisplaySetBrightness"
+SETVAL_DISPLAY_BRIGHTNESS_OFF = "0"
+SETVAL_DISPLAY_BRIGHTNESS_ON = "4"
+
+AIRCON_CONTROLS = {
+    Control.TurboMode: ("TurboMode", SETTING_TURBO_MODE),
+    Control.EcoMode: ("EcoMode", SETTING_ECO_MODE),
+    Control.QuietMode: ("QuietMode", SETTING_QUIET_MODE),
+    Control.Display: ("Brightness", SETTING_DISPLAY_BRIGHTNESS),
+    Control.HorizontalSwing: ("Swing", SETTING_HORZ_LOUVER_SWING),
+}
+AIRCON_MODE_NAMES = {
+    "AcModeCooling": Mode.Cool,
+    "AcModeHeating": Mode.Heat,
+    "AcModeAir": Mode.Fan,
+    "AcModeSixthSenseAuto": Mode.SixthSense,
+}
+AIRCON_FAN_SPEED_NAMES = {
+    "Off": FanSpeed.Off,
+    "Automatic": FanSpeed.Auto,
+    "Low": FanSpeed.Low,
+    "Medium": FanSpeed.Medium,
+    "High": FanSpeed.High,
+}
 
 OVEN_CAVITY_PREFIX_MAP = {
     Cavity.Upper: "OvenUpperCavity",
@@ -51,7 +83,11 @@ HOOD_LIGHT_LEVEL_NAMES = {
 
 @dataclass(frozen=True)
 class AirconCapabilityProfile:
-    pass
+    """Static model options, with modes and speeds keyed by wire value."""
+
+    modes: dict[str, Mode] = field(default_factory=dict)
+    fan_speeds: dict[str, FanSpeed] = field(default_factory=dict)
+    controls: frozenset[Control] | None = None
 
 
 @dataclass(frozen=True)
@@ -146,7 +182,7 @@ async def download_data_models(
     return {}
 
 
-def _find_oven_cavity_cycle_values(node: Any, attribute: str) -> set[str]:
+def _find_cavity_cycle_values(node: Any, attribute: str) -> set[str]:
     """Collect the values the leaves of a SetCycle tree set on `attribute`."""
     values: set[str] = set()
     if not isinstance(node, dict):
@@ -158,7 +194,7 @@ def _find_oven_cavity_cycle_values(node: Any, attribute: str) -> set[str]:
             values.update(str(v) for v in cycle_values)
         return values
     for child in node.values():
-        values |= _find_oven_cavity_cycle_values(child, attribute)
+        values |= _find_cavity_cycle_values(child, attribute)
     return values
 
 
@@ -173,6 +209,111 @@ def cavity_names(data_model: dict[str, Any]) -> Iterator[str]:
         capability = entry.get("Capability")
         if isinstance(capability, dict):
             yield from capability
+
+
+def _aircon_state_attribute(option: Any) -> str | None:
+    match option:
+        case {"Visible": True, "StateAttributes": {"State": str() as name}}:
+            return name
+    return None
+
+
+def _on_off_payload(payload: Any, attribute: str) -> bool:
+    """Check that the app switches this attribute using the SDK's on/off values."""
+    match payload:
+        case {"Disabled": dict() as off, "Enabled": dict() as on}:
+            return off.get(attribute) == "0" and on.get(attribute) == "1"
+    return False
+
+
+def _aircon_controls(
+    common: dict[str, Any], writable: dict[str, dict[str, Any]]
+) -> frozenset[Control] | None:
+    """Return None if the model doesn't describe any of the known controls."""
+    controls: set[Control] = set()
+    described = False
+    for control, (feature, name) in AIRCON_CONTROLS.items():
+        option = common.get(feature)
+        if not isinstance(option, dict) or not isinstance(option.get("Visible"), bool):
+            continue
+        described = True
+        if not option["Visible"] or name not in writable:
+            continue
+        attribute = writable[name]
+        values = attribute.get("EnumValues")
+        if control is Control.HorizontalSwing:
+            # Both louvers can be listed while the app controls only one.
+            if (
+                _on_off_payload(option.get("Payload"), name)
+                and isinstance(values, dict)
+                and values.get("0") == "HorzLouverSwingOff"
+                and values.get("1") == "HorzLouverSwingFull"
+            ):
+                controls.add(control)
+            continue
+
+        if _aircon_state_attribute(option) != name:
+            continue
+        if control is Control.Display:
+            if (
+                isinstance(values, dict)
+                and values.get(SETVAL_DISPLAY_BRIGHTNESS_OFF) == "Off"
+                and values.get(SETVAL_DISPLAY_BRIGHTNESS_ON) == "High"
+            ):
+                controls.add(control)
+        elif attribute.get("DataType") == "Boolean" and (
+            "Payload" not in option or _on_off_payload(option["Payload"], name)
+        ):
+            controls.add(control)
+    return frozenset(controls) if described else None
+
+
+def parse_aircon_capability_profile(
+    data_model: dict[str, Any],
+) -> AirconCapabilityProfile | None:
+    """Read the AC controls the app offers, independent of the current state."""
+    writable = {
+        name: attr
+        for attr in _entries(data_model.get("dataModel"), "attributes")
+        if isinstance(name := attr.get("M2MAttributeName"), str)
+        and attr.get("DeviceIO") == "RW"
+    }
+    if not writable:
+        return None
+
+    for entry in _entries(data_model.get("personality"), "capability"):
+        match entry:
+            case {
+                "Capability": {"AirConditionerCavity": dict() as cavity},
+                "Features": {"Common": dict() as common},
+            }:
+                break
+    else:
+        return None
+
+    def values(feature: str, name: str) -> dict[str, str]:
+        if _aircon_state_attribute(common.get(feature)) != name:
+            return {}
+        enum = writable.get(name, {}).get("EnumValues")
+        if not isinstance(enum, dict):
+            return {}
+        return {k: v for k, v in enum.items() if isinstance(v, str)}
+
+    # The mode enum can include options the model's SetCycle tree omits.
+    cycles = _find_cavity_cycle_values(cavity.get("SetCycle"), SETTING_MODE)
+    modes = {
+        raw: AIRCON_MODE_NAMES[name]
+        for raw, name in values("Mode", SETTING_MODE).items()
+        if name in cycles and name in AIRCON_MODE_NAMES
+    }
+    fan_speeds = {
+        raw: AIRCON_FAN_SPEED_NAMES[name]
+        for raw, name in values("FanSpeed", SETTING_FAN_SPEED).items()
+        if name in AIRCON_FAN_SPEED_NAMES
+    }
+    return AirconCapabilityProfile(
+        modes=modes, fan_speeds=fan_speeds, controls=_aircon_controls(common, writable)
+    )
 
 
 def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityProfile:
@@ -204,7 +345,7 @@ def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityP
                 continue
             cavity_capability = capability.get(prefix)
             if isinstance(cavity_capability, dict):
-                names |= _find_oven_cavity_cycle_values(
+                names |= _find_cavity_cycle_values(
                     cavity_capability.get("SetCycle"), mode_attribute
                 )
         if not names or mode_attribute not in enum_values:
