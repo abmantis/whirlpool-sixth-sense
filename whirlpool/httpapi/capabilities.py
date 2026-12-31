@@ -24,6 +24,10 @@ DATA_MODEL_DOWNLOAD_RETRIES = 3
 # holding up startup for long.
 DATA_MODEL_DOWNLOAD_TIMEOUT = 10
 
+SETTING_MODE = "Cavity_OpSetMode"
+SETTING_TURBO_MODE = "Cavity_OpSetTurboMode"
+SETTING_ECO_MODE = "Sys_OpSetEcoModeEnabled"
+
 OVEN_CAVITY_PREFIX_MAP = {
     Cavity.Upper: "OvenUpperCavity",
     Cavity.Lower: "OvenLowerCavity",
@@ -51,7 +55,9 @@ HOOD_LIGHT_LEVEL_NAMES = {
 
 @dataclass(frozen=True)
 class AirconCapabilityProfile:
-    pass
+    turbo_disables_eco: bool = False
+    eco_disables_turbo: bool = False
+    eco_disabled_modes: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -173,6 +179,76 @@ def cavity_names(data_model: dict[str, Any]) -> Iterator[str]:
         capability = entry.get("Capability")
         if isinstance(capability, dict):
             yield from capability
+
+
+def _paired_enable(option: Any, selected: str, other: str) -> bool:
+    """Recognize only the known pair. Never send arbitrary model attributes."""
+    match option:
+        case {
+            "Visible": True,
+            "StateAttributes": {"State": state},
+            "Payload": {"Enabled": enabled, "Disabled": disabled},
+        }:
+            return (
+                state == selected
+                and enabled == {selected: "1", other: "0"}
+                and disabled == {selected: "0"}
+            )
+    return False
+
+
+def parse_aircon_capability_profile(
+    data_model: dict[str, Any],
+) -> AirconCapabilityProfile | None:
+    """Read the Turbo and Eco command pairs independently for each model."""
+    writable = {
+        name
+        for attr in _entries(data_model.get("dataModel"), "attributes")
+        if isinstance(name := attr.get("M2MAttributeName"), str)
+        and attr.get("DeviceIO") == "RW"
+        and attr.get("DataType") == "Boolean"
+    }
+    if not {SETTING_TURBO_MODE, SETTING_ECO_MODE} <= writable:
+        return None
+
+    for entry in _entries(data_model.get("personality"), "capability"):
+        match entry:
+            case {
+                "Capability": {"AirConditionerCavity": dict()},
+                "Features": {"Common": dict() as common},
+                "AttributesMapping": {
+                    "AirConditionerCavity": {
+                        "TurboMode": turbo,
+                        "EcoMode": eco,
+                    }
+                },
+            } if turbo == SETTING_TURBO_MODE and eco == SETTING_ECO_MODE:
+                break
+    else:
+        return None
+
+    # A rejected Eco selection must not turn off Turbo as a side effect.
+    blocked: set[str] = set()
+    rules = entry.get("ApplianceRulesets")
+    if isinstance(rules, dict):
+        for rule in _entries(rules.get("AirConditionerCavity"), "Runtime"):
+            match rule:
+                case {
+                    "features": {"EcoMode": False},
+                    "condition": {
+                        "key": key,
+                        "type": "value",
+                        "valueOperator": "in",
+                        "value": list() as modes,
+                    },
+                } if key == SETTING_MODE:
+                    blocked.update(str(v) for v in modes if type(v) is int)
+
+    return AirconCapabilityProfile(
+        turbo_disables_eco=_paired_enable(common.get("TurboMode"), turbo, eco),
+        eco_disables_turbo=_paired_enable(common.get("EcoMode"), eco, turbo),
+        eco_disabled_modes=frozenset(blocked),
+    )
 
 
 def parse_oven_capability_profile(data_model: dict[str, Any]) -> OvenCapabilityProfile:

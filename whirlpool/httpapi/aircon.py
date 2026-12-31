@@ -3,9 +3,14 @@ from typing import override
 
 from ..aircon import Aircon as BaseAircon
 from ..aircon import FanSpeed, Mode
-from ..types import CommandResult
+from ..types import CommandResult, CommandStatus
 from .appliance import Appliance
-from .capabilities import AirconCapabilityProfile
+from .capabilities import (
+    SETTING_ECO_MODE,
+    SETTING_MODE,
+    SETTING_TURBO_MODE,
+    AirconCapabilityProfile,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -19,10 +24,7 @@ SETTING_TEMP = "Sys_OpSetTargetTemp"
 SETTING_HUMIDITY = "Sys_OpSetTargetHumidity"
 SETTING_SLEEP_MODE = "Sys_OpSetSleepMode"
 SETTING_HORZ_LOUVER_SWING = "Cavity_OpSetHorzLouverSwing"
-SETTING_MODE = "Cavity_OpSetMode"
 SETTING_FAN_SPEED = "Cavity_OpSetFanSpeed"
-SETTING_TURBO_MODE = "Cavity_OpSetTurboMode"
-SETTING_ECO_MODE = "Sys_OpSetEcoModeEnabled"
 SETTING_QUIET_MODE = "Sys_OpSetQuietModeEnabled"
 SETTING_DISPLAY_BRIGHTNESS = "Sys_DisplaySetBrightness"
 
@@ -154,9 +156,11 @@ class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
 
     @override
     async def set_turbo_mode(self, turbo: bool) -> CommandResult:
-        return await self.send_attributes(
-            {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
-        )
+        attributes = {SETTING_TURBO_MODE: self.bool_to_attr_value(turbo)}
+        profile = self.capability_profile
+        if turbo and profile and profile.turbo_disables_eco:
+            attributes[SETTING_ECO_MODE] = self.bool_to_attr_value(False)
+        return await self.send_attributes(attributes)
 
     @override
     def get_eco_mode(self) -> bool | None:
@@ -164,9 +168,15 @@ class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
 
     @override
     async def set_eco_mode(self, eco: bool) -> CommandResult:
-        return await self.send_attributes(
-            {SETTING_ECO_MODE: self.bool_to_attr_value(eco)}
-        )
+        attributes = {SETTING_ECO_MODE: self.bool_to_attr_value(eco)}
+        profile = self.capability_profile
+        if eco and profile and profile.eco_disables_turbo:
+            if profile.eco_disabled_modes:
+                mode = self._get_attribute(SETTING_MODE)
+                if mode not in MODES_MAP.values() or mode in profile.eco_disabled_modes:
+                    return CommandResult(CommandStatus.FAILED)
+            attributes[SETTING_TURBO_MODE] = self.bool_to_attr_value(False)
+        return await self.send_attributes(attributes)
 
     @override
     def get_quiet_mode(self) -> bool | None:
