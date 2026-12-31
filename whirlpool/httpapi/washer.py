@@ -1,7 +1,9 @@
 import logging
+from collections.abc import Mapping
 from typing import override
 
-from ..washer import MachineState
+from ..types import CommandResult, CommandStatus
+from ..washer import CycleOption, MachineState
 from ..washer import Washer as BaseWasher
 from .appliance import Appliance
 from .capabilities import WasherCapabilityProfile
@@ -106,6 +108,10 @@ class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
         return self._get_int_attribute(ATTR_DISPENSE_2_LEVEL)
 
     @override
+    def supports_dispense_level(self) -> bool:
+        return True
+
+    @override
     def get_door_open(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_DOOR_OPEN))
 
@@ -114,5 +120,44 @@ class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
         return self._get_int_attribute(ATTR_CYCLE_STATUS_TIME_REMAINING)
 
     @override
+    def get_cycle_time_complete(self) -> int | None:
+        return None
+
+    @override
     def get_remote_control_enabled(self) -> bool | None:
         return self.attr_value_to_bool(self._get_attribute(ATTR_REMOTE_CONTROL_ENABLE))
+
+    @override
+    def supports_cycle_control(self) -> bool:
+        return False
+
+    @override
+    def get_supported_cycles(self) -> list[str] | None:
+        return None
+
+    @override
+    def get_cycle_name(self) -> str | None:
+        return None
+
+    @override
+    def get_delay_range(self) -> tuple[int, int, int] | None:
+        return None
+
+    @override
+    def get_cycle_options(
+        self, cycle: str
+    ) -> dict[CycleOption, tuple[str, ...]] | None:
+        return None
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: str,
+        delay_seconds: int = 0,
+        options: Mapping[CycleOption, str] | None = None,
+    ) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
+
+    @override
+    async def cancel_cycle(self) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
