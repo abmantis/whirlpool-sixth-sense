@@ -22,4 +22,5 @@ jobs:
         with:
           labels: >-
             breaking-change, bugfix, ci, dependencies, documentation,
-            enhancement, maintenance, new-feature
+            enhancement, maintenance, new-appliance-feature,
+            new-appliance-support, new-general-feature

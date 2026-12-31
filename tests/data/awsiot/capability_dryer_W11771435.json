@@ -1,0 +1,1206 @@
+{
+  "capabilityFileSchemaVersion": "0.4.0",
+  "partNumber": "W11771435",
+  "generatorInfo": {
+    "capabilityGeneratorVersion": "0.9.0.0",
+    "hash": "6fbf4e64646898d3d2042946bd7adb0665c518602955315ae99cafc3aeda8a58",
+    "partNumber": "P09617168",
+    "status": "committed",
+    "version": 34
+  },
+  "productVariant": 2,
+  "pushNotifications": [
+    "cycleCompleted",
+    "error",
+    "remoteStartStatusDisabled",
+    "remoteStartStatusEnabled",
+    "airVentBlocked",
+    "powerFailure"
+  ],
+  "cavities": {
+    "dryer": {
+      "cycles": {
+        "quickDryCottons": {
+          "etr": 0,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "high",
+                "changeable": [
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "timedDry": {
+                "default": "30",
+                "changeable": [
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "5",
+                  "10",
+                  "15",
+                  "20",
+                  "25",
+                  "30",
+                  "35",
+                  "40",
+                  "45",
+                  "50",
+                  "55",
+                  "60",
+                  "65",
+                  "70",
+                  "75",
+                  "80",
+                  "85",
+                  "90",
+                  "95",
+                  "100",
+                  "105",
+                  "110",
+                  "115",
+                  "120",
+                  "125",
+                  "130",
+                  "135",
+                  "140",
+                  "145",
+                  "150"
+                ],
+                "etr": {
+                  "5": 300,
+                  "10": 600,
+                  "15": 900,
+                  "20": 1200,
+                  "25": 1500,
+                  "30": 1800,
+                  "35": 2100,
+                  "40": 2400,
+                  "45": 2700,
+                  "50": 3000,
+                  "55": 3300,
+                  "60": 3600,
+                  "65": 3900,
+                  "70": 4200,
+                  "75": 4500,
+                  "80": 4800,
+                  "85": 5100,
+                  "90": 5400,
+                  "95": 5700,
+                  "100": 6000,
+                  "105": 6300,
+                  "110": 6600,
+                  "115": 6900,
+                  "120": 7200,
+                  "125": 7500,
+                  "130": 7800,
+                  "135": 8100,
+                  "140": 8400,
+                  "145": 8700,
+                  "150": 9000
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "ecoEnergy": {
+          "etr": 3600,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "medium",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -960,
+                  "normalDry": 0,
+                  "extraDry": 1140
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "mixed": {
+          "etr": 2700,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "medium",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -720,
+                  "normalDry": 0,
+                  "extraDry": 840
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "dry",
+                  "sensing",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "heavyLarge1": {
+          "etr": 3960,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "medium",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -1080,
+                  "normalDry": 0,
+                  "extraDry": 1260
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "bulky": {
+          "etr": 4140,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "medium",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -900,
+                  "normalDry": 0,
+                  "extraDry": 900
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "towels": {
+          "etr": 3780,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "high",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -1020,
+                  "normalDry": 0,
+                  "extraDry": 1200
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "delicates": {
+          "etr": 2880,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "extraLow",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -780,
+                  "normalDry": 0,
+                  "extraDry": 900
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "ultraLightWeight": {
+          "etr": 0,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "airOnly",
+                "changeable": [],
+                "enumeration": [
+                  "airOnly"
+                ],
+                "etr": {
+                  "airOnly": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "timedDry": {
+                "default": "60",
+                "changeable": [
+                  "dry"
+                ],
+                "enumeration": [
+                  "5",
+                  "10",
+                  "15",
+                  "20",
+                  "25",
+                  "30",
+                  "35",
+                  "40",
+                  "45",
+                  "50",
+                  "55",
+                  "60",
+                  "65",
+                  "70",
+                  "75",
+                  "80",
+                  "85",
+                  "90",
+                  "95",
+                  "100",
+                  "105",
+                  "110",
+                  "115",
+                  "120",
+                  "125",
+                  "130",
+                  "135",
+                  "140",
+                  "145",
+                  "150"
+                ],
+                "etr": {
+                  "5": 300,
+                  "10": 600,
+                  "15": 900,
+                  "20": 1200,
+                  "25": 1500,
+                  "30": 1800,
+                  "35": 2100,
+                  "40": 2400,
+                  "45": 2700,
+                  "50": 3000,
+                  "55": 3300,
+                  "60": 3600,
+                  "65": 3900,
+                  "70": 4200,
+                  "75": 4500,
+                  "80": 4800,
+                  "85": 5100,
+                  "90": 5400,
+                  "95": 5700,
+                  "100": 6000,
+                  "105": 6300,
+                  "110": 6600,
+                  "115": 6900,
+                  "120": 7200,
+                  "125": 7500,
+                  "130": 7800,
+                  "135": 8100,
+                  "140": 8400,
+                  "145": 8700,
+                  "150": 9000
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "steamRefresh": {
+          "etr": 1980,
+          "whrOptions": {
+            "requiredOptions": {},
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "myProgram": {
+          "etr": 0,
+          "whrOptions": {
+            "requiredOptions": {},
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "timed40": {
+          "etr": 0,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "medium",
+                "changeable": [
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "low": 0,
+                  "medium": 0,
+                  "high": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "timedDry": {
+                "default": "40",
+                "changeable": [
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "5",
+                  "10",
+                  "15",
+                  "20",
+                  "25",
+                  "30",
+                  "35",
+                  "40",
+                  "45",
+                  "50",
+                  "55",
+                  "60",
+                  "65",
+                  "70",
+                  "75",
+                  "80",
+                  "85",
+                  "90",
+                  "95",
+                  "100",
+                  "105",
+                  "110",
+                  "115",
+                  "120",
+                  "125",
+                  "130",
+                  "135",
+                  "140",
+                  "145",
+                  "150"
+                ],
+                "etr": {
+                  "5": 300,
+                  "10": 600,
+                  "15": 900,
+                  "20": 1200,
+                  "25": 1500,
+                  "30": 1800,
+                  "35": 2100,
+                  "40": 2400,
+                  "45": 2700,
+                  "50": 3000,
+                  "55": 3300,
+                  "60": 3600,
+                  "65": 3900,
+                  "70": 4200,
+                  "75": 4500,
+                  "80": 4800,
+                  "85": 5100,
+                  "90": 5400,
+                  "95": 5700,
+                  "100": 6000,
+                  "105": 6300,
+                  "110": 6600,
+                  "115": 6900,
+                  "120": 7200,
+                  "125": 7500,
+                  "130": 7800,
+                  "135": 8100,
+                  "140": 8400,
+                  "145": 8700,
+                  "150": 9000
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        },
+        "whitesNormal": {
+          "etr": 3120,
+          "whrOptions": {
+            "requiredOptions": {
+              "dryTemperature": {
+                "default": "high",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "extraLow",
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "etr": {
+                  "extraLow": 0,
+                  "high": 0,
+                  "low": 0,
+                  "medium": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "wrinkleShield": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {},
+                "isVisibleEndState": true
+              },
+              "dampDry": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry",
+                  "coolDown",
+                  "extraPower"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 0
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "dryLevel": {
+                "default": "normalDry",
+                "changeable": [
+                  "sensing"
+                ],
+                "enumeration": [
+                  "lessDry",
+                  "normalDry",
+                  "extraDry"
+                ],
+                "etr": {
+                  "lessDry": -840,
+                  "normalDry": 0,
+                  "extraDry": 960
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              },
+              "extraPower": {
+                "default": "off",
+                "changeable": [
+                  "sensing",
+                  "dry"
+                ],
+                "enumeration": [
+                  "off",
+                  "on"
+                ],
+                "etr": {
+                  "off": 0,
+                  "on": 600
+                },
+                "retention": "retainedPowerLoss",
+                "optionModifiers": {}
+              }
+            },
+            "nonEditableOptions": {},
+            "optionalOptions": {}
+          }
+        }
+      }
+    }
+  },
+  "appliance": {
+    "features": {
+      "remoteStart": true,
+      "cycleSignal": {
+        "default": "med",
+        "enumeration": [
+          "off",
+          "min",
+          "med",
+          "max"
+        ]
+      },
+      "faults": [
+        {
+          "errorCode": "F7E1",
+          "type": "hardStop"
+        },
+        {
+          "errorCode": "F2E2",
+          "type": "hardStop"
+        },
+        {
+          "errorCode": "F3E1",
+          "type": "hardStop"
+        },
+        {
+          "errorCode": "F3E3",
+          "type": "hardStop"
+        },
+        {
+          "errorCode": "F6E1",
+          "type": "hardStop"
+        }
+      ],
+      "etrFilter": {
+        "threshold": 300,
+        "debounce": 1,
+        "endOfCycleTime": 300
+      }
+    }
+  },
+  "brand": "maytag",
+  "series": 6
+}

@@ -1,5 +1,4 @@
 import asyncio
-import functools
 import logging
 import time
 import uuid
@@ -7,40 +6,9 @@ from typing import Any, override
 
 from ..appliance import Appliance as BaseAppliance
 from ..awsiot.mqttclient import MqttClient
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult, CommandStatus
 
 LOGGER = logging.getLogger(__name__)
-
-
-def gated_set(support_check, label):
-    """Gate a setter behind a capability check."""
-
-    def decorator(func):
-        @functools.wraps(func)
-        async def wrapper(self, *args, **kwargs):
-            if not support_check(self):
-                LOGGER.warning("Model %s has no %s", self.said, label)
-                return False
-            return await func(self, *args, **kwargs)
-
-        return wrapper
-
-    return decorator
-
-
-def gated_get(support_check):
-    """Return None from a getter when the capability check fails."""
-
-    def decorator(func):
-        @functools.wraps(func)
-        def wrapper(self, *args, **kwargs):
-            if not support_check(self):
-                return None
-            return func(self, *args, **kwargs)
-
-        return wrapper
-
-    return decorator
 
 
 def _deep_merge(base: dict[str, Any], update: dict[str, Any]) -> dict[str, Any]:
@@ -172,8 +140,8 @@ class Appliance(BaseAppliance):
 
     async def _send_command(
         self, command: str, payload_extra: dict | None = None
-    ) -> bool:
-        """Send a command to the appliance; False if it could not be sent."""
+    ) -> CommandResult:
+        """Send a command to the appliance; FAILED if it could not be sent."""
         request_id = str(uuid.uuid4())
         timestamp = int(time.time() * 1000)  # Epoch milliseconds
 
@@ -190,10 +158,10 @@ class Appliance(BaseAppliance):
 
         if not self._mqttclient.client_id:
             LOGGER.error("MQTT client ID not set")
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
         await self._mqttclient.publish(
             f"cmd/{self.appliance_info.model_number}/{self.appliance_info.said}/request/{self._mqttclient.client_id}",
             message,
         )
-        return True
+        return CommandResult(CommandStatus.OK)

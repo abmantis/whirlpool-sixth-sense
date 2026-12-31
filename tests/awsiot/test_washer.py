@@ -10,7 +10,7 @@ import pytest
 
 from whirlpool.awsiot.capabilities import parse_laundry_capability_profile
 from whirlpool.awsiot.washer import Washer
-from whirlpool.types import ApplianceInfo
+from whirlpool.types import ApplianceInfo, CommandStatus
 from whirlpool.washer import CycleOption, MachineState
 
 _DATA_DIR = Path(__file__).parent.parent / "data" / "awsiot"
@@ -92,6 +92,7 @@ def test_running_cycle_reports_phase_and_state() -> None:
         pytest.param("programming", MachineState.Setting, id="programming"),
         pytest.param("running", MachineState.RunningMainCycle, id="running"),
         pytest.param("paused", MachineState.Pause, id="paused"),
+        pytest.param("delaying", MachineState.DelayCountdownMode, id="delaying"),
         pytest.param("end", MachineState.Complete, id="end"),
     ],
 )
@@ -326,12 +327,11 @@ def test_dispense_level_is_not_supported(
 
 
 @pytest.mark.parametrize(("state", "capability", "model"), _DISPENSER_CASES)
-def test_dispense_level_raises(
+def test_dispense_level_is_none(
     state: dict[str, Any], capability: dict[str, Any], model: str
 ) -> None:
     washer, _ = _make_washer(state, capability, model)
-    with pytest.raises(NotImplementedError):
-        washer.get_dispense_1_level()
+    assert washer.get_dispense_1_level() is None
 
 
 # An MTW7205RF1 top-load through one regularNormal cycle: each file is the
@@ -422,6 +422,7 @@ def test_cycles_and_delay_range() -> None:
     washer.update_state({"remoteStartEnable": True})
     assert washer.supports_cycle_control()
     cycles = washer.get_supported_cycles()
+    assert cycles is not None
     assert len(cycles) == 17
     assert "activeWear" in cycles and "heavyDuty" in cycles
     assert washer.get_delay_range() == (0, 43200, 3600)
@@ -434,49 +435,105 @@ async def test_cycle_control_needs_remote_start_feature() -> None:
     washer, publish_fn = _make_washer(_WFW5720RR0_STATE, capability, "WFW5720RR0")
     washer.update_state({"remoteStartEnable": True})
     assert washer.supports_cycle_control() is False
-    assert washer.get_supported_cycles() == []
-    assert washer.get_cycle_options("quick") == {}
+    assert washer.get_supported_cycles() is None
+    assert washer.get_cycle_options("quick") is None
     assert washer.get_cycle_name() is None
-    assert washer.get_remote_start_enabled() is None
+    assert washer.get_remote_control_enabled() is None
     assert washer.get_delay_range() is None
-    assert await washer.start_cycle("quick") is False
-    assert await washer.cancel_cycle() is False
+    assert (await washer.start_cycle("quick")).status is CommandStatus.FAILED
+    assert (await washer.cancel_cycle()).status is CommandStatus.FAILED
     publish_fn.assert_not_awaited()
 
 
-async def test_start_cycle_sends_required_options_and_delay() -> None:
-    washer, publish_fn = _make_washer(*_WFW5720RR0)
-    washer.update_state({"remoteStartEnable": True})
-    assert await washer.start_cycle("quick", 3600) is True
-    payload = _get_published_payload(publish_fn)
-    assert payload["command"] == "run"
-    assert payload["addressee"] == "washer"
-    assert payload["cycleName"] == "quick"
-    assert payload["cycleType"] == "standard"
-    assert payload["delay"] == 3600
-    assert payload["sessionId"] == ""
-    for option in (
-        "soilLevel",
-        "washTemperature",
-        "spinSpeed",
-        "extraRinse",
-        "preSoak",
-        "postCare",
-        "steam",
-    ):
-        assert option in payload
+@pytest.mark.parametrize(
+    ("washer_case", "cycle", "delay", "expected"),
+    [
+        pytest.param(
+            _WFW5720RR0,
+            "quick",
+            3600,
+            {
+                "soilLevel": "normal",
+                "washTemperature": "warm",
+                "spinSpeed": "fast",
+                "extraRinse": "off",
+                "preSoak": "0",
+                "postCare": "off",
+                "steam": "off",
+                "delay": 3600,
+            },
+            id="front-load-delayed",
+        ),
+        pytest.param(
+            _WFW5720RR0,
+            "activeWear",
+            0,
+            {
+                "soilLevel": "heavy",
+                "washTemperature": "warm",
+                "spinSpeed": "medium",
+                "extraRinse": "+1",
+                "preSoak": "0",
+                "postCare": "off",
+                "steam": "off",
+            },
+            id="front-load-now",
+        ),
+        pytest.param(_WFW5720RR0, "refresh", 0, {}, id="no-options"),
+        pytest.param(
+            (_MTW7205RR0_STATE, _W11771387, "MTW7205RR0"),
+            "regularNormal",
+            0,
+            {
+                "soilLevel": "normal",
+                "spinSpeed": "fast",
+                "dispenser": "off",
+                "extraPower": "off",
+                "pets": "off",
+                "waterLevel": "auto",
+                "extraRinse": "off",
+                "washTemperature": "warm",
+            },
+            id="top-load",
+        ),
+    ],
+)
+async def test_start_cycle_payload(
+    washer_case: tuple[dict[str, Any], dict[str, Any], str],
+    cycle: str,
+    delay: int,
+    expected: dict[str, Any],
+) -> None:
+    washer, publish_fn = _make_washer(*washer_case)
+    washer.update_state({"remoteStartEnable": True, "washer": {"sessionId": "abc"}})
+    result = await washer.start_cycle(cycle, delay)
+    assert result.status is CommandStatus.OK
+    assert _get_published_payload(publish_fn) == {
+        "addressee": "washer",
+        "command": "run",
+        "sessionId": "abc",
+        "cycleName": cycle,
+        "cycleType": "standard",
+        **expected,
+    }
 
 
-async def test_start_cycle_without_delay_omits_it() -> None:
-    washer, publish_fn = _make_washer(*_WFW5720RR0)
+async def test_start_cycle_needs_a_value_for_every_required_option() -> None:
+    capability = json.loads(json.dumps(_W11738987))
+    cycle = capability["cavities"]["washer"]["cycles"]["quick"]
+    del cycle["whrOptions"]["requiredOptions"]["steam"]["default"]
+    washer, publish_fn = _make_washer(_WFW5720RR0_STATE, capability, "WFW5720RR0")
     washer.update_state({"remoteStartEnable": True})
-    await washer.start_cycle("activeWear")
-    assert "delay" not in _get_published_payload(publish_fn)
+    with pytest.raises(ValueError, match="steam"):
+        await washer.start_cycle("quick")
+    publish_fn.assert_not_awaited()
+    await washer.start_cycle("quick", options={CycleOption.Steam: "on"})
+    assert _get_published_payload(publish_fn)["steam"] == "on"
 
 
 async def test_start_cycle_needs_remote_start() -> None:
     washer, publish_fn = _make_washer(*_WFW5720RR0)
-    assert await washer.start_cycle("quick") is False
+    assert (await washer.start_cycle("quick")).status is CommandStatus.FAILED
     publish_fn.assert_not_awaited()
 
 
@@ -497,16 +554,11 @@ async def test_cancel_cycle_sends_session() -> None:
     assert payload == {"addressee": "washer", "command": "cancel", "sessionId": "abc"}
 
 
-def test_delaying_maps_to_delay_countdown() -> None:
-    washer, _ = _make_washer(*_WFW5720RR0)
-    washer.update_state({"washer": {"applianceState": "delaying"}})
-    assert washer.get_machine_state() == MachineState.DelayCountdownMode
-
-
 async def test_start_cycle_applies_option_overrides() -> None:
     washer, publish_fn = _make_washer(*_WFW5720RR0)
     washer.update_state({"remoteStartEnable": True})
     options = washer.get_cycle_options("activeWear")
+    assert options is not None
     assert "hot" in options[CycleOption.WashTemperature]
     await washer.start_cycle(
         "activeWear", options={CycleOption.WashTemperature: "cold"}
@@ -532,8 +584,8 @@ async def test_commands_report_failure_without_client_id() -> None:
     washer, publish_fn = _make_washer(*_WFW5720RR0)
     washer.update_state({"remoteStartEnable": True})
     cast(MagicMock, washer._mqttclient).client_id = None
-    assert await washer.start_cycle("quick") is False
-    assert await washer.cancel_cycle() is False
+    assert (await washer.start_cycle("quick")).status is CommandStatus.FAILED
+    assert (await washer.cancel_cycle()).status is CommandStatus.FAILED
     publish_fn.assert_not_awaited()
 
 

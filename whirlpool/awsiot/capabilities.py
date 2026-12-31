@@ -20,6 +20,7 @@ from typing import Any
 
 import aiohttp
 
+from ..microwave import HoodFanSpeed, HoodLightLevel
 from .mqttclient import MqttClient
 
 LOGGER = logging.getLogger(__name__)
@@ -72,6 +73,8 @@ class MicrowaveCapabilityProfile:
     supports_quiet_mode: bool
     supports_control_lock: bool
     supports_sabbath_mode: bool
+    hood_fan_speeds: frozenset[HoodFanSpeed] = frozenset()
+    hood_light_levels: frozenset[HoodLightLevel] = frozenset()
     recipes: dict[str, MicrowaveRecipeOptions] = field(default_factory=dict)
 
 
@@ -85,6 +88,12 @@ def _read_part_number(raw: dict[str, Any]) -> str:
 def _has_section(raw: dict[str, Any], name: str) -> bool:
     section = raw.get(name)
     return isinstance(section, dict) and bool(section)
+
+
+def _enumeration(raw: dict[str, Any], name: str) -> list[Any]:
+    section = raw.get(name)
+    values = section.get("enumeration") if isinstance(section, dict) else None
+    return values if isinstance(values, list) else []
 
 
 def _cavity_metas(raw: dict[str, Any]) -> list[dict[str, Any]]:
@@ -172,29 +181,65 @@ def parse_microwave_capability_profile(
         supports_quiet_mode=raw.get("quietMode") is True,
         supports_control_lock=raw.get("supportsHmiControlLockout") is True,
         supports_sabbath_mode=supports_sabbath_mode,
+        hood_fan_speeds=frozenset(
+            speed
+            for speed in HoodFanSpeed
+            if speed.value in _enumeration(raw, "hoodFan")
+        ),
+        hood_light_levels=frozenset(
+            level
+            for level in HoodLightLevel
+            if level.value in _enumeration(raw, "hoodLight")
+        ),
         recipes=_parse_recipes(raw),
     )
 
 
 @dataclass(frozen=True)
 class LaundryOption:
-    """A required cycle option: its default and the values it accepts."""
+    """An option a laundry cycle declares.
 
-    default: str
+    `changeable` lists the phases during which the option may be changed; empty
+    means it is never adjustable. `required` options must all be sent when
+    starting the cycle.
+    """
+
+    default: str | None
     values: tuple[str, ...]
+    changeable: tuple[str, ...]
+    required: bool
 
 
 @dataclass(frozen=True)
 class LaundryCapabilityProfile:
-    """The parsed laundry capability file."""
+    """The parsed laundry capability file.
+
+    `cycles` maps a wire cycle name (e.g. "normal", "timed40") to the options
+    that cycle declares. `delay_time` is the range, in seconds, a start can be
+    delayed by.
+    """
 
     part_number: str
-    # appliance.features.remoteStart: the washer accepts remote run commands.
     supports_remote_start: bool = False
-    # Cycle name -> {required option: LaundryOption}, in file order.
     cycles: dict[str, dict[str, LaundryOption]] = field(default_factory=dict)
-    # Allowed `delay` values (seconds) for a run command, if the file has one.
     delay_time: OptionRange | None = None
+
+    def option_phases(self, cycle: str, option: str) -> tuple[str, ...] | None:
+        """Phases in which `option` is changeable, or None if not offered."""
+        spec = self.cycles.get(cycle, {}).get(option)
+        return None if spec is None else spec.changeable
+
+    def option_changeable(
+        self, cycle: str | None, option: str, phase: str | None
+    ) -> bool:
+        """Whether `option` can be changed in `cycle` during `phase`.
+
+        No phase reported reads as False: no file is known to list the phase
+        an idle appliance reports.
+        """
+        if cycle is None or phase is None:
+            return False
+        return phase in (self.option_phases(cycle, option) or ())
 
 
 def _has_cavity(raw: dict[str, Any], name: str) -> bool:
@@ -212,59 +257,47 @@ def has_washer_cavity(raw: dict[str, Any]) -> bool:
     return _has_cavity(raw, "washer")
 
 
-def parse_laundry_capability_profile(
-    raw: dict[str, Any], cavity_name: str
-) -> LaundryCapabilityProfile:
-    """Extract the laundry-relevant switches from a raw capability file."""
-    cavities = raw.get("cavities")
-    cavity = cavities.get(cavity_name) if isinstance(cavities, dict) else None
-    if not isinstance(cavity, dict):
-        raise CapabilityDownloadError(
-            f"Capability file declares no '{cavity_name}' cavity"
-        )
-
-    return LaundryCapabilityProfile(
-        part_number=_read_part_number(raw),
-        supports_remote_start=_laundry_features(raw).get("remoteStart") is True,
-        cycles=_parse_laundry_cycles(cavity),
-        delay_time=_parse_laundry_delay(raw),
-    )
+_OPTION_BUCKETS = ("requiredOptions", "optionalOptions", "nonEditableOptions")
 
 
-def _parse_laundry_option(spec: Any) -> LaundryOption | None:
-    if not isinstance(spec, dict) or not isinstance(spec.get("default"), str):
-        return None
-    values = spec.get("enumeration")
+def _str_tuple(values: Any) -> tuple[str, ...]:
     if not isinstance(values, list):
-        values = [spec["default"]]
+        return ()
+    return tuple(value for value in values if isinstance(value, str))
+
+
+def _parse_laundry_option(option: dict[str, Any], *, required: bool) -> LaundryOption:
+    default = option.get("default")
     return LaundryOption(
-        default=spec["default"], values=tuple(v for v in values if isinstance(v, str))
+        default=default if isinstance(default, str) else None,
+        values=_str_tuple(option.get("enumeration")),
+        changeable=_str_tuple(option.get("changeable")),
+        required=required,
     )
 
 
-def _parse_laundry_cycles(
-    cavity: dict[str, Any],
-) -> dict[str, dict[str, LaundryOption]]:
+def _parse_cycle_options(cavity: dict[str, Any]) -> dict[str, dict[str, LaundryOption]]:
     cycles = cavity.get("cycles")
     if not isinstance(cycles, dict):
         return {}
+
     parsed: dict[str, dict[str, LaundryOption]] = {}
-    for name, cycle in cycles.items():
+    for cycle_name, cycle in cycles.items():
         if not isinstance(cycle, dict):
             continue
+        options: dict[str, LaundryOption] = {}
         whr_options = cycle.get("whrOptions")
-        required = (
-            whr_options.get("requiredOptions")
-            if isinstance(whr_options, dict)
-            else None
-        )
-        if not isinstance(required, dict):
-            required = {}
-        parsed[name] = {
-            option: parsed_option
-            for option, spec in required.items()
-            if (parsed_option := _parse_laundry_option(spec)) is not None
-        }
+        if isinstance(whr_options, dict):
+            for bucket in _OPTION_BUCKETS:
+                section = whr_options.get(bucket)
+                if not isinstance(section, dict):
+                    continue
+                for option_name, option in section.items():
+                    if isinstance(option, dict):
+                        options[option_name] = _parse_laundry_option(
+                            option, required=bucket == "requiredOptions"
+                        )
+        parsed[cycle_name] = options
     return parsed
 
 
@@ -288,6 +321,25 @@ def _parse_laundry_delay(raw: dict[str, Any]) -> OptionRange | None:
         )
     except KeyError, TypeError, ValueError:
         return None
+
+
+def parse_laundry_capability_profile(
+    raw: dict[str, Any], cavity_name: str
+) -> LaundryCapabilityProfile:
+    """Extract the laundry-relevant switches from a raw capability file."""
+    cavities = raw.get("cavities")
+    cavity = cavities.get(cavity_name) if isinstance(cavities, dict) else None
+    if not isinstance(cavity, dict):
+        raise CapabilityDownloadError(
+            f"Capability file declares no '{cavity_name}' cavity"
+        )
+
+    return LaundryCapabilityProfile(
+        part_number=_read_part_number(raw),
+        supports_remote_start=_laundry_features(raw).get("remoteStart") is True,
+        cycles=_parse_cycle_options(cavity),
+        delay_time=_parse_laundry_delay(raw),
+    )
 
 
 class CapabilityDownloader:

@@ -6,12 +6,11 @@ from typing import Any
 
 import aiohttp
 
-from whirlpool.awsiot.appliance import Appliance
-from whirlpool.eventsocket import EventSocket
-from whirlpool.types import ApplianceInfo
-
 from ..auth import Auth as WhirlpoolAuth
+from ..eventsocket import EventSocket
+from ..types import ApplianceInfo
 from .aircon import Aircon
+from .appliance import Appliance
 from .auth import Auth, AuthException
 from .capabilities import (
     CapabilityDownloader,
@@ -173,15 +172,22 @@ class AppliancesManager:
             # Washers and dryers both report category "laundry"; the capability
             # file's cavity tells them apart. Anything else falls through to an
             # unsupported appliance.
-            if has_washer_cavity(raw_capabilities) and not has_dryer_cavity(
-                raw_capabilities
-            ):
+            is_washer = has_washer_cavity(raw_capabilities)
+            is_dryer = has_dryer_cavity(raw_capabilities)
+            if is_washer and not is_dryer:
                 appliance = Washer(
                     self._mqtt,
                     appliance_data,
                     parse_laundry_capability_profile(raw_capabilities, "washer"),
                 )
                 self._washers[appliance_data.said] = appliance
+            elif is_dryer and not is_washer:
+                appliance = Dryer(
+                    self._mqtt,
+                    appliance_data,
+                    parse_laundry_capability_profile(raw_capabilities, "dryer"),
+                )
+                self._dryers[appliance_data.said] = appliance
         if appliance is None:
             LOGGER.warning(
                 "Unsupported appliance category %s for %s",
@@ -227,8 +233,10 @@ class AppliancesManager:
                 if payload.get("response") == "rejected":
                     error = (payload.get("payload") or {}).get("errorCode")
                     LOGGER.warning(
-                        f"Appliance {said} rejected request "
-                        f"{payload.get('requestId')}: errorCode {error}"
+                        "Appliance %s rejected request %s: errorCode %s",
+                        said,
+                        payload.get("requestId"),
+                        error,
                     )
                 return
             state = payload.get("payload")

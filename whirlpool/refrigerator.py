@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from .appliance import Appliance
+from .types import CommandResult
 
 
 class Refrigerator(Appliance, ABC):
@@ -9,7 +10,7 @@ class Refrigerator(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_offset_temp(self, temp) -> bool:
+    async def set_offset_temp(self, temp) -> CommandResult:
         pass
 
     @abstractmethod
@@ -17,7 +18,7 @@ class Refrigerator(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_temp(self, temp: int) -> bool:
+    async def set_temp(self, temp: int) -> CommandResult:
         pass
 
     @abstractmethod
@@ -25,7 +26,7 @@ class Refrigerator(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_turbo_mode(self, turbo: bool) -> bool:
+    async def set_turbo_mode(self, turbo: bool) -> CommandResult:
         pass
 
     @abstractmethod
@@ -33,5 +34,5 @@ class Refrigerator(Appliance, ABC):
         pass
 
     @abstractmethod
-    async def set_display_lock(self, display: bool) -> bool:
+    async def set_display_lock(self, display: bool) -> CommandResult:
         pass

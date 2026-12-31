@@ -9,7 +9,15 @@ from yarl import URL
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.auth import Auth
 from whirlpool.backendselector import BackendSelector
-from whirlpool.oven import Cavity, CavityState, CookMode, KitchenTimerState, Oven
+from whirlpool.oven import (
+    Cavity,
+    CavityState,
+    CleanOvenMode,
+    CookMode,
+    CookOperation,
+    KitchenTimerState,
+    Oven,
+)
 
 from . import DATA_DIR
 
@@ -30,6 +38,12 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven1.get_target_temp(Cavity.Upper) == 176.6
     assert oven1.get_cavity_state(Cavity.Upper) == CavityState.Preheating
     assert oven1.get_cook_mode(Cavity.Upper) == CookMode.Bake
+    assert oven1.get_door_locked(Cavity.Upper) is False
+    assert oven1.get_clean_oven_status(Cavity.Upper) is False
+    assert oven1.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Idle
+    assert oven1.get_cook_time_remaining(Cavity.Upper) == 1200
+    assert oven1.get_preheat_time_remaining(Cavity.Upper) == 300
+    assert oven1.get_preheat(Cavity.Upper) is False
     timer1 = oven1.get_kitchen_timer()
     assert timer1.get_total_time() == 300
     assert timer1.get_remaining_time() == 180
@@ -70,6 +84,23 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven3.get_target_temp(Cavity.Upper) is None
     assert oven3.get_cavity_state(Cavity.Upper) == CavityState.Standby
     assert oven3.get_cook_mode(Cavity.Upper) == CookMode.Standby
+    assert oven3.get_door_locked(Cavity.Upper) is True
+    assert oven3.get_clean_oven_status(Cavity.Upper) is True
+    assert oven3.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Are
+    assert oven3.get_cook_time_remaining(Cavity.Upper) == 0
+    assert oven3.get_preheat_time_remaining(Cavity.Upper) == 0
+
+
+@pytest.mark.parametrize(
+    ["raw_mode", "expected_mode"],
+    [(str(mode.value), mode) for mode in CookMode],
+)
+async def test_cook_mode_values(
+    appliances_manager: AppliancesManager, raw_mode: str, expected_mode: CookMode
+):
+    oven = appliances_manager._http_appliances_manager.ovens[0]
+    oven.update_attributes({"OvenUpperCavity_CycleSetCommonMode": raw_mode}, 0)
+    assert oven.get_cook_mode(Cavity.Upper) == expected_mode
 
 
 @pytest.mark.parametrize(
@@ -85,6 +116,31 @@ async def test_attributes(appliances_manager: AppliancesManager):
                 "OvenUpperCavity_CycleSetCommonMode": "2",
                 "OvenUpperCavity_CycleSetTargetTemp": "2600",
                 "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.Bake, "target_temp": 180, "preheat": True},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "2",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_CycleSetPreheatOn": "1",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {
+                "mode": CookMode.Bake,
+                "target_temp": 200,
+                "operation_type": CookOperation.Modify,
+                "preheat": False,
+            },
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "2",
+                "OvenUpperCavity_CycleSetTargetTemp": "2000",
+                "OvenUpperCavity_CycleSetPreheatOn": "0",
+                "OvenUpperCavity_OpSetOperations": "4",
             },
         ),
         (
@@ -142,6 +198,64 @@ async def test_attributes(appliances_manager: AppliancesManager):
             },
         ),
         (
+            Oven.set_cook,
+            {"mode": CookMode.FastPreheat, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "1",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.TrueConvect, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "14",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {
+                "mode": CookMode.ConvenienceFood,
+                "cavity": Cavity.Upper,
+                "target_temp": 180,
+            },
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "20",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.BreadProof, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "23",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.EcoForcedAir, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "25",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.Defrost, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "26",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
             Oven.stop_cook,
             {"cavity": Cavity.Upper},
             {"OvenUpperCavity_OpSetOperations": "1"},
@@ -192,6 +306,25 @@ async def test_setters(
     # assert args and length
     aiointercept_mock.assert_called_with(**post_request_call_kwargs)
     assert len(aiointercept_mock.requests[("POST", URL(url))]) == 1
+
+
+async def test_set_cook_sends_preheat_before_operation(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    # The oven ignores the preheat setting when it comes after the operation
+    oven = appliances_manager.ovens[0]
+    url = backend_selector.appliance_command_url
+    aiointercept_mock.post(url, payload={})
+    assert await oven.set_cook(target_temp=180, mode=CookMode.Bake, preheat=True)
+
+    call = aiointercept_mock.requests[("POST", URL(url))][0]
+    body = (await call.json())["body"]
+    assert list(body)[-2:] == [
+        "OvenUpperCavity_CycleSetPreheatOn",
+        "OvenUpperCavity_OpSetOperations",
+    ]
 
 
 async def test_cavity_state_missing_attribute_no_error(

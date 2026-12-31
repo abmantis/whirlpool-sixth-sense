@@ -3,6 +3,7 @@ from collections.abc import Mapping
 from enum import Enum
 
 from .appliance import Appliance
+from .types import CommandResult
 
 
 class MachineState(Enum):
@@ -74,13 +75,14 @@ class Washer(Appliance, ABC):
     def get_dispense_1_level(self) -> int | None:
         pass
 
+    @abstractmethod
     def supports_dispense_level(self) -> bool:
         """Return whether ``get_dispense_1_level()`` is implemented.
 
-        When this is ``False``, ``get_dispense_1_level()`` raises
-        ``NotImplementedError``, so callers can skip the dispense level.
+        When this is ``False``, ``get_dispense_1_level()`` always returns ``None``,
+        so callers can skip the dispense level.
         """
-        return True
+        pass
 
     @abstractmethod
     def get_door_open(self) -> bool | None:
@@ -90,50 +92,67 @@ class Washer(Appliance, ABC):
     def get_time_remaining(self) -> int | None:
         pass
 
+    @abstractmethod
     def get_cycle_time_complete(self) -> int | None:
         """Return the Unix time (s) at which the running cycle is predicted to end.
 
         ``None`` when no cycle is running or the backend does not report it.
         """
-        return None
+        pass
 
+    @abstractmethod
+    def get_remote_control_enabled(self) -> bool | None:
+        pass
+
+    @abstractmethod
+    def get_dispense_2_level(self) -> int | None:
+        pass
+
+    @abstractmethod
     def supports_cycle_control(self) -> bool:
-        """Return whether start_cycle() and cancel_cycle() are implemented."""
-        return False
+        """Return whether cycles can be started and cancelled remotely.
 
-    def get_supported_cycles(self) -> list[str]:
+        When this is ``False``, the cycle getters below return ``None`` and
+        ``start_cycle()`` and ``cancel_cycle()`` fail without sending anything.
+        """
+        pass
+
+    @abstractmethod
+    def get_supported_cycles(self) -> list[str] | None:
         """Cycle names start_cycle() accepts, in the appliance's order."""
-        return []
+        pass
 
+    @abstractmethod
     def get_cycle_name(self) -> str | None:
         """The cycle currently selected on the appliance."""
-        return None
+        pass
 
-    def get_remote_start_enabled(self) -> bool | None:
-        """Whether Remote Start is enabled on the appliance panel."""
-        return None
-
+    @abstractmethod
     def get_delay_range(self) -> tuple[int, int, int] | None:
         """(min, max, step) in seconds for start_cycle()'s delay, if any."""
-        return None
+        pass
 
-    def get_cycle_options(self, cycle: str) -> dict[CycleOption, tuple[str, ...]]:
+    @abstractmethod
+    def get_cycle_options(
+        self, cycle: str
+    ) -> dict[CycleOption, tuple[str, ...]] | None:
         """Options start_cycle() can override for `cycle`, with allowed values."""
-        return {}
+        pass
 
+    @abstractmethod
     async def start_cycle(
         self,
         cycle: str,
         delay_seconds: int = 0,
         options: Mapping[CycleOption, str] | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         """Start `cycle` after an optional delay.
 
-        Options not given in `options` use the appliance's defaults. Returns
-        False when the command could not be sent.
+        Options not given in `options` use the appliance's defaults.
         """
-        raise NotImplementedError()
+        pass
 
-    async def cancel_cycle(self) -> bool:
+    @abstractmethod
+    async def cancel_cycle(self) -> CommandResult:
         """Cancel the running or delayed cycle."""
-        raise NotImplementedError()
+        pass
