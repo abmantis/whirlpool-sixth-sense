@@ -196,21 +196,38 @@ def parse_microwave_capability_profile(
 
 
 @dataclass(frozen=True)
+class LaundryOption:
+    """An option a laundry cycle declares.
+
+    `changeable` lists the phases during which the option may be changed; empty
+    means it is never adjustable. `required` options must all be sent when
+    starting the cycle.
+    """
+
+    default: str | None
+    values: tuple[str, ...]
+    changeable: tuple[str, ...]
+    required: bool
+
+
+@dataclass(frozen=True)
 class LaundryCapabilityProfile:
     """The parsed laundry capability file.
 
     `cycles` maps a wire cycle name (e.g. "normal", "timed40") to the options
-    that cycle declares, each pointing at the tuple of phases during which the
-    option may be changed. An option present with an empty tuple is offered by
-    the cycle but is never adjustable.
+    that cycle declares. `delay_time` is the range, in seconds, a start can be
+    delayed by.
     """
 
     part_number: str
-    cycles: dict[str, dict[str, tuple[str, ...]]] = field(default_factory=dict)
+    supports_remote_start: bool = False
+    cycles: dict[str, dict[str, LaundryOption]] = field(default_factory=dict)
+    delay_time: OptionRange | None = None
 
     def option_phases(self, cycle: str, option: str) -> tuple[str, ...] | None:
         """Phases in which `option` is changeable, or None if not offered."""
-        return self.cycles.get(cycle, {}).get(option)
+        spec = self.cycles.get(cycle, {}).get(option)
+        return None if spec is None else spec.changeable
 
     def option_changeable(
         self, cycle: str | None, option: str, phase: str | None
@@ -243,18 +260,32 @@ def has_washer_cavity(raw: dict[str, Any]) -> bool:
 _OPTION_BUCKETS = ("requiredOptions", "optionalOptions", "nonEditableOptions")
 
 
-def _parse_cycle_options(
-    cavity: dict[str, Any],
-) -> dict[str, dict[str, tuple[str, ...]]]:
+def _str_tuple(values: Any) -> tuple[str, ...]:
+    if not isinstance(values, list):
+        return ()
+    return tuple(value for value in values if isinstance(value, str))
+
+
+def _parse_laundry_option(option: dict[str, Any], *, required: bool) -> LaundryOption:
+    default = option.get("default")
+    return LaundryOption(
+        default=default if isinstance(default, str) else None,
+        values=_str_tuple(option.get("enumeration")),
+        changeable=_str_tuple(option.get("changeable")),
+        required=required,
+    )
+
+
+def _parse_cycle_options(cavity: dict[str, Any]) -> dict[str, dict[str, LaundryOption]]:
     cycles = cavity.get("cycles")
     if not isinstance(cycles, dict):
         return {}
 
-    parsed: dict[str, dict[str, tuple[str, ...]]] = {}
+    parsed: dict[str, dict[str, LaundryOption]] = {}
     for cycle_name, cycle in cycles.items():
         if not isinstance(cycle, dict):
             continue
-        options: dict[str, tuple[str, ...]] = {}
+        options: dict[str, LaundryOption] = {}
         whr_options = cycle.get("whrOptions")
         if isinstance(whr_options, dict):
             for bucket in _OPTION_BUCKETS:
@@ -262,16 +293,34 @@ def _parse_cycle_options(
                 if not isinstance(section, dict):
                     continue
                 for option_name, option in section.items():
-                    if not isinstance(option, dict):
-                        continue
-                    changeable = option.get("changeable")
-                    options[option_name] = (
-                        tuple(p for p in changeable if isinstance(p, str))
-                        if isinstance(changeable, list)
-                        else ()
-                    )
+                    if isinstance(option, dict):
+                        options[option_name] = _parse_laundry_option(
+                            option, required=bucket == "requiredOptions"
+                        )
         parsed[cycle_name] = options
     return parsed
+
+
+def _laundry_features(raw: dict[str, Any]) -> dict[str, Any]:
+    features = (raw.get("appliance") or {}).get("features")
+    return features if isinstance(features, dict) else {}
+
+
+def _parse_laundry_delay(raw: dict[str, Any]) -> OptionRange | None:
+    delay = _laundry_features(raw).get("delayTime")
+    if isinstance(delay, list) and delay:
+        delay = delay[0]
+    if not isinstance(delay, dict):
+        return None
+    try:
+        return OptionRange(
+            min=int(delay["min"]),
+            max=int(delay["max"]),
+            step=int(delay.get("step", 1)),
+            default=int(delay.get("default", delay["min"])),
+        )
+    except KeyError, TypeError, ValueError:
+        return None
 
 
 def parse_laundry_capability_profile(
@@ -287,7 +336,9 @@ def parse_laundry_capability_profile(
 
     return LaundryCapabilityProfile(
         part_number=_read_part_number(raw),
+        supports_remote_start=_laundry_features(raw).get("remoteStart") is True,
         cycles=_parse_cycle_options(cavity),
+        delay_time=_parse_laundry_delay(raw),
     )
 
 

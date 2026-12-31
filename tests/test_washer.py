@@ -1,5 +1,6 @@
 from whirlpool.appliancesmanager import AppliancesManager
 from whirlpool.httpapi.washer import Washer
+from whirlpool.types import CommandStatus
 from whirlpool.washer import MachineState
 
 
@@ -49,3 +50,14 @@ async def test_secondary_dispenser_level(appliances_manager: AppliancesManager):
 
 async def test_supports_dispense_level(appliances_manager: AppliancesManager):
     assert appliances_manager.washers[0].supports_dispense_level() is True
+
+
+async def test_cycle_control_is_not_supported(appliances_manager: AppliancesManager):
+    washer = appliances_manager.washers[0]
+    assert washer.supports_cycle_control() is False
+    assert washer.get_supported_cycles() is None
+    assert washer.get_cycle_name() is None
+    assert washer.get_delay_range() is None
+    assert washer.get_cycle_options("normal") is None
+    assert (await washer.start_cycle("normal")).status is CommandStatus.FAILED
+    assert (await washer.cancel_cycle()).status is CommandStatus.FAILED
