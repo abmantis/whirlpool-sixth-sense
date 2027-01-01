@@ -4,9 +4,10 @@ import json
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import aiohttp
+import paho.mqtt.client as mqtt
 import pytest
 import pytest_asyncio
 from aiointercept import aiointercept
@@ -445,3 +446,33 @@ async def test_oven_preserves_command_result(
     assert await oven.set_light(True) is result
     assert await oven.set_cook(176.7) is result
     assert await oven.stop_cook() is result
+
+
+async def test_disconnect_before_worker_publish(
+    connect_oven: ConnectOven, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    oven, broker = await connect_oven()
+    before = len(broker.published)
+    client = oven._mqttclient
+    publish = client._worker_publish
+
+    def disconnect_then_publish(topic: str, payload: dict[str, Any]) -> bool:
+        client._connected.clear()
+        return publish(topic, payload)
+
+    worker = Mock(side_effect=disconnect_then_publish)
+    monkeypatch.setattr(client, "_worker_publish", worker)
+    assert (await oven.set_cook(176.7)).status is CommandStatus.FAILED
+    worker.assert_called_once()
+    assert len(broker.published) == before
+
+
+async def test_oven_reports_rejected_publish_without_retry(
+    connect_oven: ConnectOven, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    oven, broker = await connect_oven()
+    publish = Mock()
+    publish.return_value.rc = mqtt.MQTT_ERR_QUEUE_SIZE
+    monkeypatch.setattr(broker.clients[0], "publish", publish)
+    assert (await oven.set_light(True)).status is CommandStatus.FAILED
+    publish.assert_called_once()

@@ -90,8 +90,9 @@ class FakePahoClient:
     def unsubscribe(self, topic: str) -> None:
         self.subscribed.discard(topic)
 
-    def publish(self, topic: str, payload: str, qos: int = 0) -> None:
+    def publish(self, topic: str, payload: str, qos: int = 0) -> mqtt.MQTTMessageInfo:
         self._broker.handle_publish(topic, json.loads(payload))
+        return mqtt.MQTTMessageInfo(1)
 
     def fire_disconnect(self, *, is_failure: bool) -> None:
         """Simulate the broker dropping the connection."""
