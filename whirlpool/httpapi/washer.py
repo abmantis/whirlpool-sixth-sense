@@ -1,7 +1,9 @@
 import logging
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import override
 
+from ..appliance import gated_set
 from ..types import CommandResult, CommandStatus
 from ..washer import CycleOption, MachineState
 from ..washer import Washer as BaseWasher
@@ -23,6 +25,85 @@ ATTR_DISPENSE_1_LEVEL = "WashCavity_OpStatusBulkDispense1Level"
 ATTR_DISPENSE_2_LEVEL = "WashCavity_OpStatusBulkDispense2Level"
 ATTR_DOOR_OPEN = "Cavity_OpStatusDoorOpen"
 ATTR_REMOTE_CONTROL_ENABLE = "XCat_RemoteSetRemoteControlEnable"
+
+# WFW9620HBK3 DDM, WashCavity.CapabilityData. Cycle IDs and option
+# enumerations vary by model. Only captured wash cycles are eligible.
+_WASH_CYCLES = {
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "10",
+    "11",
+    "16",
+    "18",
+    "22",
+    "24",
+    "44",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "52",
+    "53",
+    "54",
+    "65",
+    "67",
+    "68",
+    "69",
+    "70",
+    "82",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "90",
+    "91",
+    "92",
+    "93",
+}
+_SANITIZE = {"3", "48", "69", "86", "92"}
+_REGULAR = {"1", "2", "3", "4", "18"}
+
+
+@dataclass(frozen=True)
+class _Option:
+    attribute: str
+    change_status: str
+    values: dict[str, str]
+
+
+_OPTIONS = {
+    CycleOption.WashTemperature: _Option(
+        "WashCavity_CycleSetTemperature",
+        "WashCavity_ChangeStatusTemperature",
+        {"cold": "0", "cool": "1", "warm": "2", "hot": "3", "extra_hot": "4"},
+    ),
+    CycleOption.SpinSpeed: _Option(
+        "WashCavity_CycleSetSpinSpeed",
+        "WashCavity_ChangeStatusSpinSpeed",
+        {"off": "0", "low": "2", "medium": "3", "high": "4", "extra_high": "5"},
+    ),
+    CycleOption.SoilLevel: _Option(
+        "WashCavity_CycleSetSoilLevel",
+        "WashCavity_ChangeStatusSoilLevel",
+        {"light": "0", "normal": "1", "heavy": "2"},
+    ),
+    CycleOption.ExtraRinse: _Option(
+        "WashCavity_CycleSetExtraRinseSelect",
+        "WashCavity_ChangeStatusExtraRinse",
+        {"off": "0", "on": "1"},
+    ),
+    CycleOption.PreSoak: _Option(
+        "WashCavity_CycleSetPresoakTimed",
+        "WashCavity_ChangeStatusPresoakTimed",
+        {"off": "0", "30_min": "1800", "1_hour": "3600", "8_hour": "28800"},
+    ),
+}
+
 
 ATTRVAL_MACHINE_STATE_STANDBY = "0"
 ATTRVAL_MACHINE_STATE_SETTING = "1"
@@ -161,3 +242,55 @@ class Washer(BaseWasher, Appliance[WasherCapabilityProfile]):
     @override
     async def cancel_cycle(self) -> CommandResult:
         return CommandResult(CommandStatus.FAILED)
+
+    def _supports_option_writes(self) -> bool:
+        return self.appliance_info.model_number == "WFW9620HBK3"
+
+    @gated_set(_supports_option_writes, "washer option controls")
+    async def _set_option(self, key: CycleOption, option: str | int) -> CommandResult:
+        spec = _OPTIONS[key]
+        if key is CycleOption.PreSoak and type(option) is int:
+            wire = str(option)
+            if wire not in spec.values.values():
+                raise ValueError(f"Invalid presoak duration: {option}")
+        elif isinstance(option, str) and option in spec.values:
+            wire = spec.values[option]
+        else:
+            raise ValueError(f"Invalid {key.name} option: {option!r}")
+
+        cycle = self._get_attribute("WashCavity_CycleSetCycleSelect")
+        if (
+            cycle not in _WASH_CYCLES
+            or self._get_attribute(spec.attribute) not in spec.values.values()
+            or self._get_attribute(spec.change_status) != "1"
+        ):
+            return CommandResult(CommandStatus.FAILED)
+
+        if cycle in _SANITIZE and (
+            key is CycleOption.PreSoak
+            or (key is CycleOption.WashTemperature and option != "extra_hot")
+        ):
+            raise ValueError(f"{key.name} {option!r} unavailable on Sanitize")
+        if cycle in _REGULAR and key is CycleOption.SpinSpeed and option == "low":
+            raise ValueError("Low spin speed unavailable on Regular")
+        return await self.send_attributes({spec.attribute: wire})
+
+    @override
+    async def set_temperature(self, option: str) -> CommandResult:
+        return await self._set_option(CycleOption.WashTemperature, option)
+
+    @override
+    async def set_spin_speed(self, option: str) -> CommandResult:
+        return await self._set_option(CycleOption.SpinSpeed, option)
+
+    @override
+    async def set_soil_level(self, option: str) -> CommandResult:
+        return await self._set_option(CycleOption.SoilLevel, option)
+
+    @override
+    async def set_extra_rinse(self, option: str) -> CommandResult:
+        return await self._set_option(CycleOption.ExtraRinse, option)
+
+    @override
+    async def set_presoak(self, option: str | int) -> CommandResult:
+        return await self._set_option(CycleOption.PreSoak, option)

@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from enum import Enum
 
 from .appliance import Appliance
-from .types import CommandResult
+from .types import CommandResult, CommandStatus
 
 
 class MachineState(Enum):
@@ -156,3 +156,23 @@ class Washer(Appliance, ABC):
     async def cancel_cycle(self) -> CommandResult:
         """Cancel the running or delayed cycle."""
         pass
+
+    async def set_temperature(self, option: str) -> CommandResult:
+        """Set temperature (cold, cool, warm, hot, extra_hot)."""
+        return CommandResult(CommandStatus.FAILED)
+
+    async def set_spin_speed(self, option: str) -> CommandResult:
+        """Set spin speed (off, low, medium, high, extra_high)."""
+        return CommandResult(CommandStatus.FAILED)
+
+    async def set_soil_level(self, option: str) -> CommandResult:
+        """Set soil level (light, normal, heavy)."""
+        return CommandResult(CommandStatus.FAILED)
+
+    async def set_extra_rinse(self, option: str) -> CommandResult:
+        """Set extra rinse (off, on)."""
+        return CommandResult(CommandStatus.FAILED)
+
+    async def set_presoak(self, option: str | int) -> CommandResult:
+        """Set presoak (off, 30_min, 1_hour, 8_hour or equivalent seconds)."""
+        return CommandResult(CommandStatus.FAILED)

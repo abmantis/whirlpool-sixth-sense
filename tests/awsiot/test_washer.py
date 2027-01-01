@@ -597,3 +597,13 @@ async def test_cancel_uses_session_from_state_after_start() -> None:
     washer.update_state({"washer": {"sessionId": "new-session"}})
     await washer.cancel_cycle()
     assert _get_published_payload(publish_fn)["sessionId"] == "new-session"
+
+
+async def test_individual_options_unsupported() -> None:
+    washer, publish_fn = _make_washer(*_WFW5720RR0)
+    assert (await washer.set_temperature("cool")).status is CommandStatus.FAILED
+    assert (await washer.set_spin_speed("low")).status is CommandStatus.FAILED
+    assert (await washer.set_soil_level("normal")).status is CommandStatus.FAILED
+    assert (await washer.set_extra_rinse("on")).status is CommandStatus.FAILED
+    assert (await washer.set_presoak("30_min")).status is CommandStatus.FAILED
+    publish_fn.assert_not_awaited()
