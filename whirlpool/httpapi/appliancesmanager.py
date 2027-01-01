@@ -18,6 +18,7 @@ from .capabilities import (
     CapabilityProfile,
     cavity_names,
     download_data_models,
+    parse_aircon_capability_profile,
     parse_microwave_capability_profile,
     parse_oven_capability_profile,
 )
@@ -148,7 +149,7 @@ class AppliancesManager:
             )
 
         groups: dict[type[Appliance], tuple[dict[str, Any], ProfileParser]] = {
-            Aircon: (self._aircons, lambda _: None),
+            Aircon: (self._aircons, parse_aircon_capability_profile),
             Dryer: (self._dryers, lambda _: None),
             Washer: (self._washers, lambda _: None),
             Microwave: (self._microwaves, parse_microwave_capability_profile),
