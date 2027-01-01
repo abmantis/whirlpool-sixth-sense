@@ -9,7 +9,7 @@
     "turnTable": "on",
     "recipeId": "",
     "recipeExecutionState": "idle",
-    "cookTimer": {"state": "stopped", "time": 0}
+    "cookTimer": {"state": "idle", "time": 0}
   },
   "hoodFan": {"userFanSpeed": "off"},
   "hoodLight": "med",

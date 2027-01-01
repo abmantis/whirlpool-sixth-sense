@@ -35,7 +35,7 @@ prek --all-files  # Lint, format, type-check
 ### Class Design
 - Use `@property` for computed values, `@dataclass` for data containers
 - Appliance attributes: avoid raw strings; use an `Enum` whenever the set of values is fixed
-- In `whirlpool/awsiot/`, gate capability-dependent setters/commands with `gated_set` (`awsiot/appliance.py`); don't hand-roll support checks
+- Gate capability-dependent setters/commands with `gated_set` (`whirlpool/appliance.py`); don't hand-roll support checks
 
 ## Testing Guidelines
 

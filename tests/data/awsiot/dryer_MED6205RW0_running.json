@@ -1,0 +1,38 @@
+{
+  "dryer": {
+    "applianceState": "running",
+    "cycleName": "ultraLightWeight",
+    "cycleType": "standard",
+    "specialName": "",
+    "currentPhase": "dry",
+    "dryTemperature": "airOnly",
+    "timedDry": "60",
+    "wrinkleShield": "off",
+    "cycleTime": {
+      "state": "running",
+      "time": 3600,
+      "timeComplete": 1797976273,
+      "timePaused": 1797730364
+    },
+    "sessionId": "980cde2a-0595-4449-9764-06ed4afb27d6",
+    "lowAirFlow": false,
+    "lintTrap": false,
+    "drumLight": false,
+    "doorStatus": "closed"
+  },
+  "remoteStartEnable": false,
+  "hmiControlLockout": false,
+  "faultHistory": [
+    "F4E1",
+    "none",
+    "none",
+    "none",
+    "none"
+  ],
+  "activeFault": "none",
+  "sound": {
+    "cycleSignal": "med"
+  },
+  "capabilityPartNumber": "W11771435",
+  "systemVersion": "0.0.0"
+}

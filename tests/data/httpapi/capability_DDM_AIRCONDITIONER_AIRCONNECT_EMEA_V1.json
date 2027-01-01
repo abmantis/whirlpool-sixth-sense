@@ -1,0 +1,1757 @@
+{
+  "_id": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1",
+  "_rev": "2-71b0983bfdba549168f16b52e8bad904",
+  "ddm": {
+    "_id": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1",
+    "ddmName": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1",
+    "modelNo": "853002001000,853004901000,853005001000,853005301000,SAI18K38DC2,SPIW309A3WF,SPIW312A3WF,SPIW409A2WF,SPIW412A2WF,SPIW318A2WF,SPIW312A2WF,OEM001AIR,OEMAIRCON,APPLEPIE,SPIW309A2WF,SPIW312A3HP,SAI12K30DC2,SAI18K30DC2,859991583420,859991583430,859991583440,869991062460,SPIW309A3HP,SPIW312A3WF1,SPIW309A3WF1,SPIW324A2WF,SPIW309A2WF7",
+    "createdAt": null,
+    "createdBy": "CHAUDAJ",
+    "brandName": "Whirlpool",
+    "category": "AirConditioner",
+    "version": "1",
+    "ccuriVersion": "1",
+    "ccURI": "API144_AC_V3"
+  },
+  "dataModel": {
+    "attributes": [
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoVersion",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "Version",
+        "RangeValues": {
+          "Max": "65535",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoVersion",
+        "Default": "0",
+        "Key": "0x01010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoSaid",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "Said",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoSaid",
+        "Default": "0",
+        "Key": "0x01010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PersistentInfoMacAddress",
+        "Instance": "XCat_PersistentInfo",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "MacAddress",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PersistentInfoMacAddress",
+        "Default": "0",
+        "Key": "0x01010003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Instance": "XCat_WifiStatus",
+        "IsTimeSeries": false,
+        "DataType": "IntegerSigned8Bit",
+        "AttributeName": "RssiAntennaDiversity",
+        "RangeValues": {
+          "Max": "127",
+          "StepSize": "1",
+          "Min": "-128"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_WifiStatusRssiAntennaDiversity",
+        "Default": "-99",
+        "Key": "0x01020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusRealTimePower",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": true,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RealTimePower",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusRealTimePower",
+        "Default": "0",
+        "Key": "0x01030003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusRealTimeVoltage",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RealTimeVoltage",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusRealTimeVoltage",
+        "Default": "0",
+        "Key": "0x01030004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerStatusRealTimeCurrent",
+        "Instance": "XCat_PowerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RealTimeCurrent",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_PowerStatusRealTimeCurrent",
+        "Default": "0",
+        "Key": "0x01030005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusRunningHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "RunningHours",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusRunningHours",
+        "Default": "0",
+        "Key": "0x01050001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusTotalHours",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TotalHours",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusTotalHours",
+        "Default": "0",
+        "Key": "0x01050002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_OdometerStatusCycleCount",
+        "Instance": "XCat_OdometerStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "CycleCount",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCat_OdometerStatusCycleCount",
+        "Default": "0",
+        "Key": "0x01050003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "ModelNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetModelNumber",
+        "Default": "0",
+        "Key": "0x01060001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Instance": "XCat_ApplianceInfoSet",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "SerialNumber",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_ApplianceInfoSetSerialNumber",
+        "Default": "0",
+        "Key": "0x01060002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PublishApplianceState",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_WifiSetPublishApplianceState",
+        "Default": "0",
+        "Key": "0x01090001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RebootWifiCommModule",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetRebootWifiCommModule",
+        "Default": "0",
+        "Key": "0x01090002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DeprovisionWifiCommModule",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetDeprovisionWifiCommModule",
+        "Default": "0",
+        "Key": "0x01090003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_WifiSetDisableWifiCommModule",
+        "Instance": "XCat_WifiSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "DisableWifiCommModule",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "XCat_WifiSetDisableWifiCommModule",
+        "Default": "0",
+        "Key": "0x01090004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerSetRealTimePowerPublishTiming",
+        "Instance": "XCat_PowerSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "RealTimePowerPublishTiming",
+        "RangeValues": {
+          "Max": "65535",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_PowerSetRealTimePowerPublishTiming",
+        "Default": "0",
+        "Key": "0x010A0002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCat_PowerSetRealTimePowerPublishStart",
+        "Instance": "XCat_PowerSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "RealTimePowerPublishStart",
+        "DeviceIO": "WO",
+        "MappedAttributeName": "XCat_PowerSetRealTimePowerPublishStart",
+        "Default": "0",
+        "Key": "0x010A0003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Instance": "Sys_AlertStatus",
+        "IsTimeSeries": false,
+        "DataType": "String",
+        "AttributeName": "CustomerFaultCode",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_AlertStatusCustomerFaultCode",
+        "Default": "0",
+        "Key": "0x02010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpStatusDisplayTemp",
+        "Instance": "Sys_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "DisplayTemp",
+        "RangeValues": {
+          "Max": "65535",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_OpStatusDisplayTemp",
+        "Default": "0",
+        "Key": "0x02020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpStatusDisplayHumidity",
+        "Instance": "Sys_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "DisplayHumidity",
+        "RangeValues": {
+          "Max": "255",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Sys_OpStatusDisplayHumidity",
+        "Default": "0",
+        "Key": "0x02020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_DisplaySetBrightness",
+        "Instance": "Sys_DisplaySet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Brightness",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_DisplaySetBrightness",
+        "Default": "4",
+        "EnumValues": {
+          "0": "Off",
+          "4": "High"
+        },
+        "Key": "0x02030001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetPowerOn",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "PowerOn",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetPowerOn",
+        "Key": "0x02040001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetTargetTemp",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "TargetTemp",
+        "RangeValues": {
+          "Max": "65535",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetTargetTemp",
+        "Default": "0",
+        "Key": "0x02040002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetTargetHumidity",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "IntegerUnsigned8Bit",
+        "AttributeName": "TargetHumidity",
+        "RangeValues": {
+          "Max": "255",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetTargetHumidity",
+        "Default": "0",
+        "Key": "0x02040003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetTargetTime",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned32Bit",
+        "AttributeName": "TargetTime",
+        "RangeValues": {
+          "Max": "2147483647",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetTargetTime",
+        "Default": "0",
+        "Key": "0x02040004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetEcoModeEnabled",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "EcoModeEnabled",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetEcoModeEnabled",
+        "Default": "0",
+        "Key": "0x02040005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetQuietModeEnabled",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "QuietModeEnabled",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetQuietModeEnabled",
+        "Default": "0",
+        "Key": "0x02040006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Sys_OpSetSleepMode",
+        "Instance": "Sys_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "SleepMode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Sys_OpSetSleepMode",
+        "Default": "0",
+        "EnumValues": {
+          "0": "SleepModeOff",
+          "1": "SleepMode1",
+          "2": "SleepMode2",
+          "3": "SleepMode3",
+          "4": "SleepMode4"
+        },
+        "Key": "0x02040007"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpStatusAirFilterStatus",
+        "Instance": "Cavity_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "AirFilterStatus",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Cavity_OpStatusAirFilterStatus",
+        "Default": "0",
+        "EnumValues": {
+          "0": "GoodFilter",
+          "5": "CleanFilter",
+          "2": "ReplaceFilter"
+        },
+        "Key": "0x03010001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpStatusMode",
+        "Instance": "Cavity_OpStatus",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Mode",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "Cavity_OpStatusMode",
+        "Default": "1",
+        "EnumValues": {
+          "1": "AcModeCooling",
+          "2": "AcModeAir",
+          "3": "AcModeHeating",
+          "5": "AcModeSixthSenseAir",
+          "6": "AcModeSixthSenseHeating",
+          "7": "AcModeSixthSenseCooling"
+        },
+        "Key": "0x03010002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetMode",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "Mode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetMode",
+        "Default": "1",
+        "EnumValues": {
+          "1": "AcModeCooling",
+          "2": "AcModeAir",
+          "3": "AcModeHeating",
+          "4": "AcModeSixthSenseAuto"
+        },
+        "Key": "0x03020001"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetFanSpeed",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "FanSpeed",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetFanSpeed",
+        "Default": "2",
+        "EnumValues": {
+          "0": "Off",
+          "1": "Automatic",
+          "2": "Low",
+          "4": "Medium",
+          "6": "High"
+        },
+        "Key": "0x03020002"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetTurboMode",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "TurboMode",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetTurboMode",
+        "Default": "0",
+        "Key": "0x03020003"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetHorzLouverSwing",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "HorzLouverSwing",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetHorzLouverSwing",
+        "Default": "0",
+        "EnumValues": {
+          "0": "HorzLouverSwingOff",
+          "1": "HorzLouverSwingFull"
+        },
+        "Key": "0x03020004"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetVertLouverSwing",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "enum",
+        "AttributeName": "VertLouverSwing",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetVertLouverSwing",
+        "Default": "0",
+        "EnumValues": {
+          "0": "VertLouverSwingOff",
+          "1": "VertLouverSwingFull"
+        },
+        "Key": "0x03020005"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetAirFilterTime",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "BEIntegerUnsigned16Bit",
+        "AttributeName": "AirFilterTime",
+        "RangeValues": {
+          "Max": "65535",
+          "StepSize": "1",
+          "Min": "0"
+        },
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetAirFilterTime",
+        "Default": "720",
+        "Key": "0x03020006"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "Cavity_OpSetResetAirFilterTime",
+        "Instance": "Cavity_OpSet",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "ResetAirFilterTime",
+        "DeviceIO": "RW",
+        "MappedAttributeName": "Cavity_OpSetResetAirFilterTime",
+        "Default": "0",
+        "Key": "0x03020007"
+      },
+      {
+        "IsTemplate": false,
+        "M2MAttributeName": "XCatOnline",
+        "Instance": "XCat",
+        "IsTimeSeries": false,
+        "DataType": "Boolean",
+        "AttributeName": "Online",
+        "DeviceIO": "RO",
+        "MappedAttributeName": "XCatOnline",
+        "Default": "0",
+        "Key": "0x00000000"
+      }
+    ],
+    "id": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1"
+  },
+  "personality": {
+    "capability": [
+      {
+        "Capability": {
+          "AirConditionerCavity": {
+            "SetCycle": {
+              "Cavity_OpSetModeAcModeCooling": {
+                "Attributes": {
+                  "Cavity_OpSetMode": [
+                    "AcModeCooling"
+                  ]
+                },
+                "Name": "AcModeCooling"
+              },
+              "Cavity_OpSetModeAcModeHeating": {
+                "Attributes": {
+                  "Cavity_OpSetMode": [
+                    "AcModeHeating"
+                  ]
+                },
+                "Name": "AcModeHeating"
+              },
+              "Cavity_OpSetModeAcModeAir": {
+                "Attributes": {
+                  "Cavity_OpSetMode": [
+                    "AcModeAir"
+                  ]
+                },
+                "Name": "AcModeAir"
+              },
+              "Default": "Cavity_OpSetModeAcModeCooling",
+              "Cavity_OpSetModeAcModeSixthSenseAuto": {
+                "Attributes": {
+                  "Cavity_OpSetMode": [
+                    "AcModeSixthSenseAuto"
+                  ]
+                },
+                "Name": "AcModeSixthSenseAuto"
+              }
+            },
+            "CapabilityData": {
+              "Cavity_OpSetModeAcModeCooling": {
+                "Required": {
+                  "Sys_OpSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 1,
+                      "Min": 160,
+                      "Max": 300,
+                      "Default": 240
+                    }
+                  },
+                  "Sys_OpSetTargetHumidity": {
+                    "Range": {
+                      "Min": 0,
+                      "Step": 1,
+                      "Max": 100,
+                      "Default": 20
+                    }
+                  }
+                }
+              },
+              "Cavity_OpSetModeAcModeHeating": {
+                "Required": {
+                  "Sys_OpSetTargetTemp": {
+                    "TempRange": {
+                      "StepC": 1,
+                      "Min": 160,
+                      "Max": 300,
+                      "Default": 210
+                    }
+                  },
+                  "Sys_OpSetTargetHumidity": {
+                    "Range": {
+                      "Min": 0,
+                      "Step": 1,
+                      "Max": 100,
+                      "Default": 20
+                    }
+                  }
+                }
+              },
+              "Cavity_OpSetModeAcModeAir": {
+                "Required": {}
+              },
+              "Cavity_OpSetModeAcModeSixthSenseAuto": {
+                "Required": {}
+              }
+            }
+          }
+        },
+        "AttributesMapping": {
+          "AirConditionerCavity": {
+            "Mode": "Cavity_OpSetMode",
+            "AirFilterStatus": "Cavity_OpStatusAirFilterStatus",
+            "TurboMode": "Cavity_OpSetTurboMode",
+            "Brightness": "Sys_DisplaySetBrightness",
+            "QuietMode": "Sys_OpSetQuietModeEnabled",
+            "HorzLouverSwing": "Cavity_OpSetHorzLouverSwing",
+            "CycleName": [
+              "Cavity_OpSetMode"
+            ],
+            "DisplayTemp": "Sys_OpStatusDisplayTemp",
+            "DisplayHumidity": "Sys_OpStatusDisplayHumidity",
+            "AirFilterTime": "Cavity_OpSetAirFilterTime",
+            "SleepMode": "Sys_OpSetSleepMode",
+            "TargetTemp": "Sys_OpSetTargetTemp",
+            "Humidity": "Sys_OpSetTargetHumidity",
+            "EcoMode": "Sys_OpSetEcoModeEnabled",
+            "PowerOn": "Sys_OpSetPowerOn",
+            "FanSpeed": "Cavity_OpSetFanSpeed",
+            "VertLouverSwing": "Cavity_OpSetVertLouverSwing"
+          },
+          "Common": {
+            "Online": "XCatOnline",
+            "FaultCode": "Sys_AlertStatusCustomerFaultCode"
+          }
+        },
+        "CavityOrder": [
+          "AirConditionerCavity"
+        ],
+        "Features": {
+          "AirConditionerCavity": {
+            "SetCycle": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "FavoriteCycles": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "Scheduler": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            }
+          },
+          "Common": {
+            "TurboMode": {
+              "Visible": true,
+              "Type": "booleanCompat",
+              "Payload": {
+                "Disabled": {
+                  "Cavity_OpSetTurboMode": "0"
+                },
+                "Enabled": {
+                  "Cavity_OpSetTurboMode": "1",
+                  "Sys_OpSetEcoModeEnabled": "0"
+                }
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Cavity_OpSetTurboMode"
+              }
+            },
+            "ApplianceDocuments": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "Brightness": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_DisplaySetBrightness"
+              }
+            },
+            "SleepMode": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetSleepMode"
+              }
+            },
+            "HepaIonFilter": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "BuySupplies": {
+              "Visible": false,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "FaultCodes": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "Mode": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Cavity_OpSetMode"
+              }
+            },
+            "QuietMode": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetQuietModeEnabled"
+              }
+            },
+            "EcoMode": {
+              "Visible": true,
+              "Type": "booleanCompat",
+              "Payload": {
+                "Disabled": {
+                  "Sys_OpSetEcoModeEnabled": "0"
+                },
+                "Enabled": {
+                  "Sys_OpSetEcoModeEnabled": "1",
+                  "Cavity_OpSetTurboMode": "0"
+                }
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetEcoModeEnabled"
+              }
+            },
+            "TargetTemp": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetTargetTemp"
+              }
+            },
+            "Humidity": {
+              "Visible": false,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetTargetHumidity"
+              }
+            },
+            "Swing": {
+              "Visible": true,
+              "Type": "booleanCompat",
+              "Payload": {
+                "Disabled": {
+                  "Cavity_OpSetHorzLouverSwing": "0"
+                },
+                "Enabled": {
+                  "Cavity_OpSetHorzLouverSwing": "1"
+                }
+              },
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "PowerOn": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Sys_OpSetPowerOn"
+              }
+            },
+            "Notifications": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ]
+            },
+            "FanSpeed": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Cavity_OpSetFanSpeed"
+              }
+            },
+            "ResetWashableFilter": {
+              "Visible": true,
+              "AvailableIn": [
+                "AT",
+                "BE",
+                "BG",
+                "HR",
+                "CY",
+                "CZ",
+                "DK",
+                "FI",
+                "FR",
+                "DE",
+                "EE",
+                "HU",
+                "IS",
+                "IE",
+                "IT",
+                "LV",
+                "LT",
+                "LU",
+                "MD",
+                "MT",
+                "MA",
+                "NL",
+                "NO",
+                "PL",
+                "PT",
+                "RO",
+                "SK",
+                "SI",
+                "ES",
+                "SE",
+                "CH",
+                "TR",
+                "GB",
+                "GR"
+              ],
+              "StateAttributes": {
+                "State": "Cavity_OpSetResetAirFilterTime"
+              }
+            }
+          }
+        },
+        "QueryParams": {
+          "Common": {
+            "FaultCodeHistory": {
+              "isLegacy": false,
+              "attributes": "Sys_AlertStatusCustomerFaultCode",
+              "groupBy": "Sys_AlertStatusCustomerFaultCode"
+            }
+          }
+        },
+        "Compatibility": {
+          "SkipPrefixForFavorites": [
+            "Cavity_OpSetFanSpeed",
+            "Sys_OpSetQuietModeEnabled",
+            "Cavity_OpSetMode",
+            "Sys_OpSetEcoModeEnabled",
+            "Sys_OpSetSleepMode",
+            "Sys_OpSetTargetTemp"
+          ],
+          "AdditionalMobileActions": {
+            "Cavity_OperationSetStartCommand": {
+              "SetOnDisplayOperations": "SetOnDisplay"
+            }
+          },
+          "DefaultTempDisplayUnits": "C"
+        },
+        "ApplianceRulesets": {
+          "AirConditionerCavity": {
+            "Runtime": [
+              {
+                "ruleName": "Disable Cancel Action when appliance is on",
+                "description": "Disable Cancel Action when appliance is on",
+                "features": {},
+                "enums": {
+                  "Cavity_OpSetMode": {
+                    "disable": [
+                      4
+                    ]
+                  },
+                  "Cavity_OpSetFanSpeed": {
+                    "disable": [
+                      0
+                    ]
+                  }
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 1,
+                  "key": "Sys_OpSetPowerOn"
+                },
+                "actions": {
+                  "ActionSetCycleCancelCommand": false
+                }
+              },
+              {
+                "ruleName": "If Quiet Mode is enabled, disable FanSpeed",
+                "description": "If Quiet Mode is enabled, disable FanSpeed",
+                "attributes": {
+                  "Cavity_OpSetFanSpeed": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": [
+                    1
+                  ],
+                  "key": "Sys_OpSetQuietModeEnable"
+                }
+              },
+              {
+                "ruleName": "If Any sleep mode is active, disable FanSpeed",
+                "description": "If Any sleep mode is active, disable FanSpeed",
+                "features": {
+                  "FanSpeed": false
+                },
+                "condition": {
+                  "valueOperator": "in",
+                  "type": "value",
+                  "value": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "key": "Sys_OpSetSleepMode"
+                }
+              },
+              {
+                "ruleName": "If Mode is Fan-only or 6th Sense, hide TargetTemp, TargetHumidity and Eco",
+                "description": "If Mode is Fan-only or 6th Sense, hide TargetTemp, TargetHumidity and Eco",
+                "features": {
+                  "TargetTemp": false,
+                  "EcoMode": false
+                },
+                "condition": {
+                  "valueOperator": "in",
+                  "type": "value",
+                  "value": [
+                    2,
+                    4
+                  ],
+                  "key": "Cavity_OpSetMode"
+                }
+              }
+            ],
+            "UserSelection": [
+              {
+                "ruleName": "Disable super silent when turbo is on",
+                "description": "Disable super silent when turbo is on",
+                "features": {
+                  "TargetTemp": false,
+                  "Humidity": false,
+                  "QuietMode": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 1,
+                  "key": "Cavity_OpSetTurboMode"
+                }
+              },
+              {
+                "ruleName": "If Cycle Cooling disable humidity",
+                "description": "If Cycle Cooling disable humidity",
+                "features": {
+                  "Humidity": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 1,
+                  "key": "Cavity_OpSetMode"
+                }
+              },
+              {
+                "ruleName": "If Cycle Heating disable humidity",
+                "description": "If Cycle Heating disable humidity",
+                "features": {
+                  "Humidity": false
+                },
+                "condition": {
+                  "valueOperator": "=",
+                  "type": "value",
+                  "value": 3,
+                  "key": "Cavity_OpSetMode"
+                }
+              },
+              {
+                "ruleName": "If Mode is Fan-only or 6th Sense, Fan-only and TargetHumidity setting",
+                "description": "If Mode is Fan-only or 6th Sense, hide TargetTemp and TargetHumidity setting",
+                "features": {
+                  "TargetTemp": false
+                },
+                "condition": {
+                  "valueOperator": "in",
+                  "type": "value",
+                  "value": [
+                    2,
+                    4
+                  ],
+                  "key": "Cavity_OpSetMode"
+                }
+              }
+            ]
+          },
+          "Common": {
+            "Runtime": []
+          }
+        }
+      }
+    ],
+    "ruleSet": null,
+    "id": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1",
+    "rev": null
+  },
+  "alerts": {
+    "_id": "DDM_AIRCONDITIONER_AIRCONNECT_EMEA_V1",
+    "alerts": [
+      {}
+    ]
+  }
+}

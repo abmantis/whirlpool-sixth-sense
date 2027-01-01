@@ -1,6 +1,7 @@
 """Integration tests for the AWS IoT Microwave class."""
 
 import json
+import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
 from typing import Any
@@ -29,9 +30,11 @@ from whirlpool.microwave import (
     HoodLightColor,
     HoodLightLevel,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
+from whirlpool.types import CommandStatus
 
 _CAP_DIR = Path(__file__).parent / "data" / "awsiot"
 
@@ -129,7 +132,7 @@ async def test_initial_state_populates_getters(
     assert mwo.get_active_recipe_id() is None
     assert mwo.get_recipe_execution_state() == "idle"
     assert mwo.get_mwo_power_level() == 0
-    assert mwo.get_cook_timer_state() == "stopped"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Idle
     assert mwo.get_cook_timer_total_seconds() == 0
     assert mwo.get_cook_timer_time_complete() is None
     assert mwo.get_hood_fan_speed() == HoodFanSpeed.Off
@@ -158,6 +161,7 @@ async def test_missing_fields_return_none(
     assert mwo.get_door_locked() is None
     assert mwo.get_display_temperature_unit() is None
     assert mwo.get_turntable_enabled() is None
+    assert mwo.get_cook_timer_state() is None
     assert mwo.get_cook_timer_time_complete() is None
     assert mwo.get_hood_fan_speed() is None
     assert mwo.get_hood_light_level() is None
@@ -201,7 +205,7 @@ async def test_set_cavity_light_publishes_expected_command(
 
     before = len(broker.published)
     ok = await mwo.set_cavity_light(True)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     topic, payload = broker.published[-1]
@@ -211,17 +215,55 @@ async def test_set_cavity_light_publishes_expected_command(
     assert payload["payload"]["cavityLight"] is True
 
 
-async def test_unknown_cavity_state_maps_to_none(
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [("preheating", MicrowaveCavityState.Preheating), ("bogus", None)],
+)
+async def test_cavity_state_values(
     aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+    raw_state: str,
+    expected: MicrowaveCavityState | None,
 ) -> None:
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
 
     await broker.inject(
         f"dt/{MWO_MODEL}/{MWO_SAID}/state/update",
-        {**STATE, "primaryCavity": {**STATE["primaryCavity"], "cavityState": "bogus"}},
+        {
+            **STATE,
+            "primaryCavity": {**STATE["primaryCavity"], "cavityState": raw_state},
+        },
     )
-    assert mwo.get_cavity_state() is None
+    assert mwo.get_cavity_state() == expected
+
+
+@pytest.mark.parametrize(
+    ("raw_state", "expected"),
+    [
+        ("idle", MicrowaveCookTimerState.Idle),
+        ("running", MicrowaveCookTimerState.Running),
+        ("paused", MicrowaveCookTimerState.Paused),
+        ("completed", MicrowaveCookTimerState.Completed),
+        ("bogus", None),
+    ],
+)
+async def test_cook_timer_state_values(
+    aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+    caplog: pytest.LogCaptureFixture,
+    raw_state: str,
+    expected: MicrowaveCookTimerState | None,
+) -> None:
+    manager, broker = aws_manager
+    mwo = manager.microwaves[0]
+
+    await broker.inject(
+        f"dt/{MWO_MODEL}/{MWO_SAID}/state/update",
+        {"primaryCavity": {"cookTimer": {"state": raw_state}}},
+    )
+    with caplog.at_level(logging.DEBUG, logger="whirlpool.awsiot.microwave"):
+        assert mwo.get_cook_timer_state() == expected
+    logged = f"Unknown microwave cook timer state: {raw_state}" in caplog.messages
+    assert logged is (expected is None)
 
 
 async def test_cook_timer_time_complete_returns_timestamp(
@@ -516,12 +558,23 @@ async def test_set_hood_fan_speed_publishes_when_supported(
     mwo = manager.microwaves[0]
     before = len(broker.published)
     ok = await mwo.set_hood_fan_speed(HoodFanSpeed.High)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     assert len(broker.published) == before + 1
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodFan"
     assert payload["payload"]["command"] == "set"
     assert payload["payload"]["value"] == "high"
+
+
+async def test_set_unsupported_hood_fan_speed_raises_and_sends_nothing(
+    aws_manager: tuple[AwsAppliancesManager, FakePahoBroker],
+) -> None:
+    manager, broker = aws_manager
+    mwo = manager.microwaves[0]
+    before = len(broker.published)
+    with pytest.raises(ValueError, match="hood fan speed 'medHigh' is not supported"):
+        await mwo.set_hood_fan_speed(HoodFanSpeed.MediumHigh)
+    assert len(broker.published) == before
 
 
 async def test_set_hood_light_level_publishes_when_supported(
@@ -530,10 +583,32 @@ async def test_set_hood_light_level_publishes_when_supported(
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
     ok = await mwo.set_hood_light_level(HoodLightLevel.Low)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodLight"
     assert payload["payload"]["value"] == "low"
+
+
+async def test_set_unsupported_hood_light_level_raises_and_sends_nothing(
+    connect_aws_manager: ConnectAwsManager,
+    fake_paho_broker: FakePahoBroker,
+) -> None:
+    # Same levels as the YWMMF7330RZ00 (#202)
+    profile = {
+        **MWO_CAPABILITY_PROFILE,
+        "hoodLight": {"enumeration": ["off", "high", "low"], "default": "off"},
+    }
+    manager = await connect_aws_manager([THING], {MWO_CAP_PART: profile})
+    mwo = manager.microwaves[0]
+    assert mwo.get_hood_light_levels() == {
+        HoodLightLevel.Off,
+        HoodLightLevel.Low,
+        HoodLightLevel.High,
+    }
+    before = len(fake_paho_broker.published)
+    with pytest.raises(ValueError, match="hood light level 'med' is not supported"):
+        await mwo.set_hood_light_level(HoodLightLevel.Medium)
+    assert len(fake_paho_broker.published) == before
 
 
 async def test_set_hood_light_color_publishes_when_supported(
@@ -542,7 +617,7 @@ async def test_set_hood_light_color_publishes_when_supported(
     manager, broker = aws_manager
     mwo = manager.microwaves[0]
     ok = await mwo.set_hood_light_color(HoodLightColor.CoolWhite)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     _, payload = broker.published[-1]
     assert payload["payload"]["addressee"] == "hoodLightColor"
     assert payload["payload"]["value"] == "coolWhite"
@@ -563,12 +638,18 @@ async def test_setters_return_false_when_capability_missing(
     mwo = manager.microwaves[0]
     before = len(fake_paho_broker.published)
 
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.High) is False
-    assert await mwo.set_hood_light_level(HoodLightLevel.Low) is False
-    assert await mwo.set_hood_light_color(HoodLightColor.CoolWhite) is False
-    assert await mwo.set_control_locked(True) is False
-    assert await mwo.set_quiet_mode(True) is False
-    assert await mwo.set_sabbath_mode(True) is False
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.High)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_light_level(HoodLightLevel.Low)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_light_color(HoodLightColor.CoolWhite)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_control_locked(True)).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
+    assert (await mwo.set_sabbath_mode(True)).status is CommandStatus.FAILED
 
     # Nothing got published.
     assert len(fake_paho_broker.published) == before
@@ -593,16 +674,16 @@ async def test_mode_setters_publish_when_supported(
     manager = await connect_aws_manager([THING], {MWO_CAP_PART: full_profile})
     mwo = manager.microwaves[0]
 
-    assert await mwo.set_control_locked(True) is True
+    assert (await mwo.set_control_locked(True)).status is CommandStatus.OK
     _, p1 = fake_paho_broker.published[-1]
     assert p1["payload"]["addressee"] == "hmiControlLockout"
     assert p1["payload"]["value"] is True
 
-    assert await mwo.set_quiet_mode(True) is True
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.OK
     _, p2 = fake_paho_broker.published[-1]
     assert p2["payload"]["addressee"] == "quietMode"
 
-    assert await mwo.set_sabbath_mode(False) is True
+    assert (await mwo.set_sabbath_mode(False)).status is CommandStatus.OK
     _, p3 = fake_paho_broker.published[-1]
     assert p3["payload"]["addressee"] == "sabbathMode"
     assert p3["payload"]["value"] is False
@@ -624,6 +705,19 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is True
         assert mw.supports_hood_light_level() is True
         assert mw.supports_hood_light_color() is True
+        assert mw.get_hood_fan_speeds() == {
+            HoodFanSpeed.Off,
+            HoodFanSpeed.Low,
+            HoodFanSpeed.Medium,
+            HoodFanSpeed.High,
+            HoodFanSpeed.Boost,
+        }
+        assert mw.get_hood_light_levels() == {
+            HoodLightLevel.Off,
+            HoodLightLevel.Low,
+            HoodLightLevel.Medium,
+            HoodLightLevel.High,
+        }
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False
@@ -635,6 +729,8 @@ class TestMicrowaveSupports:
         assert mw.supports_hood_fan() is False
         assert mw.supports_hood_light_level() is False
         assert mw.supports_hood_light_color() is False
+        assert mw.get_hood_fan_speeds() == set()
+        assert mw.get_hood_light_levels() == set()
         assert mw.supports_quiet_mode() is True
         assert mw.supports_control_lock() is False
         assert mw.supports_sabbath_mode() is False
@@ -646,7 +742,9 @@ class TestMicrowaveSupports:
     ) -> None:
         mw = await _microwave(connect_aws_manager, "capability_mwo_no_hood.json")
         before = len(fake_paho_broker.published)
-        assert await mw.set_hood_light_level(HoodLightLevel.High) is False
+        assert (
+            await mw.set_hood_light_level(HoodLightLevel.High)
+        ).status is CommandStatus.FAILED
         assert len(fake_paho_broker.published) == before
 
     async def test_supported_setter_publishes(
@@ -655,7 +753,9 @@ class TestMicrowaveSupports:
         fake_paho_broker: FakePahoBroker,
     ) -> None:
         mw = await _microwave(connect_aws_manager, "capability_mwo.json")
-        assert await mw.set_hood_light_level(HoodLightLevel.High) is True
+        assert (
+            await mw.set_hood_light_level(HoodLightLevel.High)
+        ).status is CommandStatus.OK
         assert any(
             "hoodLight" in str(payload)
             for _topic, payload in fake_paho_broker.published
@@ -699,7 +799,7 @@ async def test_start_cook_publishes_expected_payload(
 
     before = len(broker.published)
     ok = await mwo.set_cook(Recipe.Microwave, 30, power_level=50)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     topic, payload = broker.published[-1]
@@ -727,7 +827,7 @@ async def test_start_cook_returns_false_when_remote_start_disabled(
 
     before = len(broker.published)
     ok = await mwo.set_cook(Recipe.Reheat, 60)
-    assert ok is False
+    assert ok.status is CommandStatus.FAILED
     assert len(broker.published) == before  # nothing published
 
 
@@ -789,7 +889,7 @@ async def test_start_cook_fixed_power_recipes_omit_power_level(
     assert options.fixed_power_level == fixed_power
 
     ok = await mwo.set_cook(recipe, 60)
-    assert ok is True
+    assert ok.status is CommandStatus.OK
     body = broker.published[-1][1]["payload"]
     assert body["recipeID"] == recipe.value
     assert "mwoPowerLevel" not in body
@@ -832,7 +932,7 @@ async def test_cancel_cook_publishes_expected_payload(
 
     before = len(broker.published)
     ok = await mwo.stop_cook()
-    assert ok is True
+    assert ok.status is CommandStatus.OK
 
     assert len(broker.published) == before + 1
     _, payload = broker.published[-1]

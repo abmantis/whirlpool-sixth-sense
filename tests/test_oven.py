@@ -12,6 +12,7 @@ from whirlpool.backendselector import BackendSelector
 from whirlpool.oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimerState,
@@ -37,6 +38,11 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven1.get_target_temp(Cavity.Upper) == 176.6
     assert oven1.get_cavity_state(Cavity.Upper) == CavityState.Preheating
     assert oven1.get_cook_mode(Cavity.Upper) == CookMode.Bake
+    assert oven1.get_door_locked(Cavity.Upper) is False
+    assert oven1.get_clean_oven_status(Cavity.Upper) is False
+    assert oven1.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Idle
+    assert oven1.get_cook_time_remaining(Cavity.Upper) == 1200
+    assert oven1.get_preheat_time_remaining(Cavity.Upper) == 300
     assert oven1.get_preheat(Cavity.Upper) is False
     timer1 = oven1.get_kitchen_timer()
     assert timer1.get_total_time() == 300
@@ -78,6 +84,23 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert oven3.get_target_temp(Cavity.Upper) is None
     assert oven3.get_cavity_state(Cavity.Upper) == CavityState.Standby
     assert oven3.get_cook_mode(Cavity.Upper) == CookMode.Standby
+    assert oven3.get_door_locked(Cavity.Upper) is True
+    assert oven3.get_clean_oven_status(Cavity.Upper) is True
+    assert oven3.get_clean_oven_mode(Cavity.Upper) == CleanOvenMode.Are
+    assert oven3.get_cook_time_remaining(Cavity.Upper) == 0
+    assert oven3.get_preheat_time_remaining(Cavity.Upper) == 0
+
+
+@pytest.mark.parametrize(
+    ["raw_mode", "expected_mode"],
+    [(str(mode.value), mode) for mode in CookMode],
+)
+async def test_cook_mode_values(
+    appliances_manager: AppliancesManager, raw_mode: str, expected_mode: CookMode
+):
+    oven = appliances_manager._http_appliances_manager.ovens[0]
+    oven.update_attributes({"OvenUpperCavity_CycleSetCommonMode": raw_mode}, 0)
+    assert oven.get_cook_mode(Cavity.Upper) == expected_mode
 
 
 @pytest.mark.parametrize(
@@ -171,6 +194,64 @@ async def test_attributes(appliances_manager: AppliancesManager):
             {
                 "OvenUpperCavity_CycleSetCommonMode": "16",
                 "OvenUpperCavity_CycleSetTargetTemp": "2600",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.FastPreheat, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "1",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.TrueConvect, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "14",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {
+                "mode": CookMode.ConvenienceFood,
+                "cavity": Cavity.Upper,
+                "target_temp": 180,
+            },
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "20",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.BreadProof, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "23",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.EcoForcedAir, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "25",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            Oven.set_cook,
+            {"mode": CookMode.Defrost, "cavity": Cavity.Upper, "target_temp": 180},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "26",
+                "OvenUpperCavity_CycleSetTargetTemp": "1800",
                 "OvenUpperCavity_OpSetOperations": "2",
             },
         ),

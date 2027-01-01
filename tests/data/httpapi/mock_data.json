@@ -1518,7 +1518,7 @@
         "updateTime": 1642158986086
       },
       "OvenUpperCavity_TimeStatusPreheatTimeRemaining": {
-        "value": "0",
+        "value": "300",
         "updateTime": 1642158986086
       },
       "sys-parser-type": {
@@ -2354,7 +2354,7 @@
         "updateTime": 1642158986086
       },
       "OvenUpperCavity_TimeStatusCookTimeRemaining": {
-        "value": "0",
+        "value": "1200",
         "updateTime": 1642471907353
       },
       "OvenUpperCavity_CustomCycleSetStep": {
@@ -3674,7 +3674,7 @@
         "updateTime": 1643379086684
       },
       "OvenUpperCavity_OpStatusDoorLocked": {
-        "value": "0",
+        "value": "1",
         "updateTime": 1643379086680
       },
       "CC_URI": {
@@ -3798,7 +3798,7 @@
         "updateTime": 1583550504221
       },
       "OvenUpperCavity_CycleSetCleanOvenMode": {
-        "value": "0",
+        "value": "8",
         "updateTime": 1643379086680
       },
       "OvenUpperCavity_DisplaySetImageFolderUrl": {
@@ -3846,7 +3846,7 @@
         "updateTime": 1643937624344
       },
       "OvenUpperCavity_OpStatusCleanOven": {
-        "value": "0",
+        "value": "1",
         "updateTime": 1643379086680
       },
       "OvenUpperCavity_CycleSetEasySteamFood": {

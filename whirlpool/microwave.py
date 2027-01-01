@@ -4,14 +4,28 @@ from abc import ABC, abstractmethod
 from enum import Enum
 
 from .appliance import Appliance
+from .oven import KitchenTimer
+from .types import CommandResult
 
 
 class MicrowaveCavityState(Enum):
     Idle = "idle"
+    # Waiting for the start time of a cycle started with a delay
+    DelayedStart = "delayedStart"
+    Preheating = "preheating"
+    # Preheat temperature reached, waiting for the user to add the food
+    PreheatReached = "preheatReached"
     Cooking = "cooking"
     Paused = "paused"
     Completed = "completed"
     TurningOff = "turningOff"
+
+
+class MicrowaveCookTimerState(Enum):
+    Idle = "idle"
+    Running = "running"
+    Paused = "paused"
+    Completed = "completed"
 
 
 class MicrowaveDoorStatus(Enum):
@@ -30,6 +44,7 @@ class HoodFanSpeed(Enum):
     Off = "off"
     Low = "low"
     Medium = "med"
+    MediumHigh = "medHigh"
     High = "high"
     Boost = "boost"
 
@@ -63,7 +78,7 @@ class Microwave(Appliance, ABC):
     def get_cavity_light(self) -> bool | None: ...
 
     @abstractmethod
-    async def set_cavity_light(self, on: bool) -> bool: ...
+    async def set_cavity_light(self, on: bool) -> CommandResult: ...
 
     @abstractmethod
     def get_display_temperature(self) -> float | None: ...
@@ -86,7 +101,7 @@ class Microwave(Appliance, ABC):
         recipe: Recipe,
         duration_seconds: int,
         power_level: int | None = None,
-    ) -> bool:
+    ) -> CommandResult:
         """Start `recipe` for `duration_seconds`.
 
         `power_level` (percent) is required for recipes with an editable power
@@ -95,13 +110,13 @@ class Microwave(Appliance, ABC):
         """
 
     @abstractmethod
-    async def stop_cook(self) -> bool: ...
+    async def stop_cook(self) -> CommandResult: ...
 
     @abstractmethod
     def get_mwo_power_level(self) -> int | None: ...
 
     @abstractmethod
-    def get_cook_timer_state(self) -> str | None: ...
+    def get_cook_timer_state(self) -> MicrowaveCookTimerState | None: ...
 
     @abstractmethod
     def get_cook_timer_total_seconds(self) -> int | None: ...
@@ -110,22 +125,53 @@ class Microwave(Appliance, ABC):
     def get_cook_timer_time_complete(self) -> int | None: ...
 
     @abstractmethod
+    def get_cook_power_watts(self) -> int | None:
+        """The microwave power of the running cycle, in watts."""
+
+    @abstractmethod
+    def get_cook_time_remaining(self) -> int | None:
+        """Seconds left in the running cycle."""
+
+    @abstractmethod
+    def get_cook_time_elapsed(self) -> int | None:
+        """Seconds the running cycle has been going."""
+
+    @abstractmethod
+    def get_cycle_count(self) -> int | None:
+        """How many cycles the microwave has run."""
+
+    @abstractmethod
+    def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer: ...
+
+    @abstractmethod
+    def get_delay_time_remaining(self) -> int | None:
+        """Seconds left before a delayed cycle starts."""
+
+    @abstractmethod
+    def get_hood_light_levels(self) -> set[HoodLightLevel]:
+        """Return the hood light levels the model offers, empty if it has none."""
+
+    @abstractmethod
     def get_hood_light_level(self) -> HoodLightLevel | None: ...
 
     @abstractmethod
-    async def set_hood_light_level(self, level: HoodLightLevel) -> bool: ...
+    async def set_hood_light_level(self, level: HoodLightLevel) -> CommandResult: ...
 
     @abstractmethod
     def get_hood_light_color(self) -> HoodLightColor | None: ...
 
     @abstractmethod
-    async def set_hood_light_color(self, color: HoodLightColor) -> bool: ...
+    async def set_hood_light_color(self, color: HoodLightColor) -> CommandResult: ...
+
+    @abstractmethod
+    def get_hood_fan_speeds(self) -> set[HoodFanSpeed]:
+        """Return the hood fan speeds the model offers, empty if it has none."""
 
     @abstractmethod
     def get_hood_fan_speed(self) -> HoodFanSpeed | None: ...
 
     @abstractmethod
-    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> bool: ...
+    async def set_hood_fan_speed(self, speed: HoodFanSpeed) -> CommandResult: ...
 
     @abstractmethod
     def get_remote_start_enabled(self) -> bool | None: ...
@@ -134,19 +180,19 @@ class Microwave(Appliance, ABC):
     def get_control_locked(self) -> bool | None: ...
 
     @abstractmethod
-    async def set_control_locked(self, on: bool) -> bool: ...
+    async def set_control_locked(self, on: bool) -> CommandResult: ...
 
     @abstractmethod
     def get_quiet_mode(self) -> bool | None: ...
 
     @abstractmethod
-    async def set_quiet_mode(self, on: bool) -> bool: ...
+    async def set_quiet_mode(self, on: bool) -> CommandResult: ...
 
     @abstractmethod
     def get_sabbath_mode(self) -> bool | None: ...
 
     @abstractmethod
-    async def set_sabbath_mode(self, on: bool) -> bool: ...
+    async def set_sabbath_mode(self, on: bool) -> CommandResult: ...
 
     @abstractmethod
     def supports_hood_fan(self) -> bool: ...

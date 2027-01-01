@@ -4,6 +4,7 @@ import json
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock
 
 import aiohttp
 import pytest
@@ -16,6 +17,7 @@ from whirlpool.awsiot.appliancesmanager import AppliancesManager as AwsAppliance
 from whirlpool.awsiot.oven import Oven
 from whirlpool.backendselector import BackendSelector
 from whirlpool.oven import Cavity, CavityState, CookMode, CookOperation
+from whirlpool.types import CommandResult, CommandStatus
 
 _FIXTURE_DIR = Path(__file__).parent / "data" / "awsiot"
 
@@ -108,7 +110,7 @@ async def test_light_command_uses_cavity_addressee(
 ) -> None:
     oven, broker = await connect_oven()
 
-    assert await oven.set_light(True, Cavity.Upper) is True
+    assert (await oven.set_light(True, Cavity.Upper)).status is CommandStatus.OK
     assert _body(broker) == {
         "addressee": "primaryCavity",
         "command": "set",
@@ -134,7 +136,7 @@ async def test_validated_recipe_payloads(
 ) -> None:
     oven, broker = await connect_oven()
 
-    assert await oven.set_cook(target, mode, Cavity.Upper) is True
+    assert (await oven.set_cook(target, mode, Cavity.Upper)).status is CommandStatus.OK
     assert _body(broker) == {
         "addressee": "primaryCavity",
         "command": "run",
@@ -159,7 +161,9 @@ async def test_discrete_temperature_recipes_snap_to_capability_values(
 ) -> None:
     oven, broker = await connect_oven()
 
-    assert await oven.set_cook(requested, mode, Cavity.Upper) is True
+    assert (
+        await oven.set_cook(requested, mode, Cavity.Upper)
+    ).status is CommandStatus.OK
     body = _body(broker)
     assert body["targetTemperature"] == expected
     assert "broilLevelTemperature" not in body
@@ -172,6 +176,11 @@ async def test_set_cook_rejects_unsupported_optional_arguments(
     oven, broker = await connect_oven()
     before = len(broker.published)
 
+    for preheat in (True, False):
+        with pytest.raises(ValueError, match="preheat"):
+            await oven.set_cook(176.7, preheat=preheat)
+    with pytest.raises(ValueError, match="Unsupported cook mode"):
+        await oven.set_cook(176.7, CookMode.SlowCook)
     with pytest.raises(ValueError, match="rapid_preheat"):
         await oven.set_cook(176.7, CookMode.Bake, rapid_preheat=True)
     with pytest.raises(ValueError, match="meat_probe_target_temp"):
@@ -242,9 +251,12 @@ async def test_non_oven_cavity_is_not_exposed_or_commanded(
 
     assert oven.get_oven_cavity_exists(Cavity.Upper)
     assert not oven.get_oven_cavity_exists(Cavity.Lower)
-    assert await oven.set_light(True, Cavity.Lower) is False
-    assert await oven.set_cook(176.7, CookMode.Bake, Cavity.Lower) is False
-    assert await oven.stop_cook(Cavity.Lower) is False
+    assert oven.get_supported_cook_modes(Cavity.Lower) is None
+    assert (await oven.set_light(True, Cavity.Lower)).status is CommandStatus.FAILED
+    assert (
+        await oven.set_cook(176.7, CookMode.Bake, Cavity.Lower)
+    ).status is CommandStatus.FAILED
+    assert (await oven.stop_cook(Cavity.Lower)).status is CommandStatus.FAILED
     assert len(broker.published) == before
 
 
@@ -252,11 +264,14 @@ async def test_unvalidated_capability_blocks_all_commands(
     connect_oven: ConnectOven,
 ) -> None:
     oven, broker = await connect_oven(_unvalidated_capabilities())
+    assert oven.get_supported_cook_modes() is None
     before = len(broker.published)
 
-    assert await oven.set_light(True, Cavity.Upper) is False
-    assert await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper) is False
-    assert await oven.stop_cook(Cavity.Upper) is False
+    assert (await oven.set_light(True, Cavity.Upper)).status is CommandStatus.FAILED
+    assert (
+        await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper)
+    ).status is CommandStatus.FAILED
+    assert (await oven.stop_cook(Cavity.Upper)).status is CommandStatus.FAILED
     assert len(broker.published) == before
 
 
@@ -266,7 +281,9 @@ async def test_remote_start_disabled_prevents_cook_command(
     oven, broker = await connect_oven(state={**STATE, "remoteStartEnable": False})
     before = len(broker.published)
 
-    assert await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper) is False
+    assert (
+        await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper)
+    ).status is CommandStatus.FAILED
     assert len(broker.published) == before
 
 
@@ -281,7 +298,7 @@ async def test_stop_uses_session_id_when_reported(connect_oven: ConnectOven) -> 
         }
     )
 
-    assert await oven.stop_cook(Cavity.Lower) is True
+    assert (await oven.stop_cook(Cavity.Lower)).status is CommandStatus.OK
     assert _body(broker) == {
         "addressee": "secondaryCavity",
         "command": "cancel",
@@ -333,5 +350,98 @@ async def test_unvalidated_capability_does_not_claim_cook_control(
     oven, broker = await connect_oven(_unvalidated_capabilities())
     before = len(broker.published)
 
-    assert await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper) is False
+    assert (
+        await oven.set_cook(176.7, CookMode.Bake, Cavity.Upper)
+    ).status is CommandStatus.FAILED
     assert len(broker.published) == before
+
+
+async def test_supported_modes_are_validated_per_cavity(
+    connect_oven: ConnectOven,
+) -> None:
+    oven, _ = await connect_oven()
+    expected = {
+        CookMode.Bake,
+        CookMode.ConvectBake,
+        CookMode.ConvectRoast,
+        CookMode.Broil,
+        CookMode.ConvectBroil,
+        CookMode.AirFry,
+        CookMode.KeepWarm,
+    }
+    for cavity in Cavity:
+        modes = oven.get_supported_cook_modes(cavity)
+        assert modes is not None
+        assert modes == expected
+        modes.clear()
+        assert oven.get_supported_cook_modes(cavity) == expected
+    assert oven.get_door_locked() is None
+    assert oven.get_clean_oven_mode() is None
+    assert oven.get_clean_oven_status() is None
+    assert oven.get_cook_time_remaining() is None
+    assert oven.get_preheat_time_remaining() is None
+    assert oven.get_preheat() is None
+
+
+async def test_missing_recipes_block_start(connect_oven: ConnectOven) -> None:
+    oven, broker = await connect_oven(
+        {
+            "partNumber": OVEN_CAP_PART,
+            "cavities": {
+                "primaryCavity": {"cavityType": "oven", "recipes": {"broil": {}}},
+                "secondaryCavity": {"cavityType": "oven"},
+            },
+        }
+    )
+    before = len(broker.published)
+    assert oven.get_supported_cook_modes() == {CookMode.Broil}
+    assert oven.get_supported_cook_modes(Cavity.Lower) is None
+    for cavity in Cavity:
+        assert (
+            await oven.set_cook(176.7, cavity=cavity)
+        ).status is CommandStatus.FAILED
+    assert len(broker.published) == before
+
+
+async def test_unsupported_commands_never_publish(connect_oven: ConnectOven) -> None:
+    oven, broker = await connect_oven()
+    before = len(broker.published)
+    timer = oven.get_kitchen_timer()
+    assert (await timer.set_timer(30)).status is CommandStatus.FAILED
+    assert (await timer.cancel_timer()).status is CommandStatus.FAILED
+    assert (await oven.set_sabbath_mode(True)).status is CommandStatus.FAILED
+    assert (
+        await oven.set_display_brightness_percent(50)
+    ).status is CommandStatus.FAILED
+    assert (await oven.set_control_locked(True)).status is CommandStatus.FAILED
+    assert len(broker.published) == before
+
+
+@pytest.mark.parametrize("offline", [True, False])
+async def test_unavailable_oven_does_not_publish(
+    connect_oven: ConnectOven,
+    monkeypatch: pytest.MonkeyPatch,
+    offline: bool,
+) -> None:
+    oven, broker = await connect_oven()
+    if offline:
+        oven.update_online(False)
+    else:
+        monkeypatch.setattr(oven._mqttclient, "_client_id", None)
+    before = len(broker.published)
+    assert (await oven.set_light(True)).status is CommandStatus.FAILED
+    assert (await oven.set_cook(176.7)).status is CommandStatus.FAILED
+    assert (await oven.stop_cook()).status is CommandStatus.FAILED
+    assert len(broker.published) == before
+
+
+async def test_oven_preserves_command_result(
+    connect_oven: ConnectOven,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    oven, _ = await connect_oven()
+    result = CommandResult(CommandStatus.REFUSED)
+    monkeypatch.setattr(oven, "_send_command", AsyncMock(return_value=result))
+    assert await oven.set_light(True) is result
+    assert await oven.set_cook(176.7) is result
+    assert await oven.stop_cook() is result

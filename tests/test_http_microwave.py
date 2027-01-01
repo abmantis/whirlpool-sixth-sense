@@ -13,9 +13,11 @@ from whirlpool.httpapi.microwave import Microwave
 from whirlpool.microwave import (
     HoodFanSpeed,
     MicrowaveCavityState,
+    MicrowaveCookTimerState,
     MicrowaveDoorStatus,
     Recipe,
 )
+from whirlpool.types import CommandStatus
 
 from . import DATA_DIR
 
@@ -46,7 +48,7 @@ async def test_attributes(appliances_manager: AppliancesManager):
     assert mwo.get_turntable_enabled() is True
     assert mwo.get_mwo_power_level() is None
     assert mwo.get_cook_power_watts() == 900
-    assert mwo.get_cook_timer_state() == "running"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Running
     assert mwo.get_cook_timer_total_seconds() == 30
     assert mwo.get_cook_time_remaining() == 17
     assert mwo.get_cook_time_elapsed() == 14
@@ -118,9 +120,13 @@ async def test_unsupported_setters_send_nothing(
     aiointercept_mock: aiointercept,
 ):
     mwo = _microwave(appliances_manager)
-    assert await mwo.set_cook(Recipe.Microwave, 60, power_level=50) is False
-    assert await mwo.set_hood_fan_speed(HoodFanSpeed.Low) is False
-    assert await mwo.set_quiet_mode(True) is False
+    assert (
+        await mwo.set_cook(Recipe.Microwave, 60, power_level=50)
+    ).status is CommandStatus.FAILED
+    assert (
+        await mwo.set_hood_fan_speed(HoodFanSpeed.Low)
+    ).status is CommandStatus.FAILED
+    assert (await mwo.set_quiet_mode(True)).status is CommandStatus.FAILED
     url = backend_selector.appliance_command_url
     assert ("POST", URL(url)) not in aiointercept_mock.requests
 
@@ -129,10 +135,11 @@ async def test_unsupported_setters_send_nothing(
     ["state_raw", "expected"],
     [
         ("0", MicrowaveCavityState.Idle),
-        ("1", MicrowaveCavityState.Cooking),
+        ("1", MicrowaveCavityState.Preheating),
         ("2", MicrowaveCavityState.Idle),
         ("4", MicrowaveCavityState.Cooking),
-        ("8", MicrowaveCavityState.Paused),
+        ("8", MicrowaveCavityState.PreheatReached),
+        ("12", MicrowaveCavityState.DelayedStart),
         ("13", MicrowaveCavityState.Completed),
         ("9", None),
     ],
@@ -168,21 +175,31 @@ async def test_cavity_state_values(
         ("1", MicrowaveCavityState.Paused),
         ("2", MicrowaveCavityState.Paused),
         ("3", MicrowaveCavityState.Idle),
+        ("99", None),
+        (None, None),
     ],
 )
 async def test_door_open_state_uses_cook_timer(
     appliances_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
-    cook_timer_raw: str,
-    expected: MicrowaveCavityState,
+    cook_timer_raw: str | None,
+    expected: MicrowaveCavityState | None,
 ):
-    """State 7 means the door is open; only a cycle in progress is paused."""
+    """State 7 means the door is open; only a cycle in progress is paused.
+
+    With a missing or unknown cook timer state it can't tell paused from idle.
+    """
     mwo = _microwave(appliances_manager)
     with open(DATA_DIR / "mock_data.json") as f:
         payload = json.load(f)[mwo.said]
     payload["attributes"]["Mwo_OperationStatusState"]["value"] = "7"
-    payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = cook_timer_raw
+    if cook_timer_raw is None:
+        del payload["attributes"]["Mwo_OperationStatusCookTimeState"]
+    else:
+        payload["attributes"]["Mwo_OperationStatusCookTimeState"]["value"] = (
+            cook_timer_raw
+        )
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -198,7 +215,7 @@ async def test_door_open_state_uses_cook_timer(
             "IDLE",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             0,
             0,
             False,
@@ -208,7 +225,7 @@ async def test_door_open_state_uses_cook_timer(
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             0,
             0,
             True,
@@ -218,7 +235,7 @@ async def test_door_open_state_uses_cook_timer(
             "RUNNING",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             17,
             900,
             True,
@@ -228,7 +245,7 @@ async def test_door_open_state_uses_cook_timer(
             "PAUSED",
             MicrowaveCavityState.Paused,
             MicrowaveDoorStatus.Open,
-            "paused",
+            MicrowaveCookTimerState.Paused,
             12,
             900,
             True,
@@ -238,7 +255,7 @@ async def test_door_open_state_uses_cook_timer(
             "PAUSED_DOOR_CLOSED",
             MicrowaveCavityState.Paused,
             MicrowaveDoorStatus.Closed,
-            "paused",
+            MicrowaveCookTimerState.Paused,
             12,
             900,
             True,
@@ -248,7 +265,7 @@ async def test_door_open_state_uses_cook_timer(
             "COMPLETED",
             MicrowaveCavityState.Completed,
             MicrowaveDoorStatus.Closed,
-            "completed",
+            MicrowaveCookTimerState.Completed,
             2,
             900,
             True,
@@ -263,7 +280,7 @@ async def test_real_appliance_snapshots(
     snapshot: str,
     cavity: MicrowaveCavityState,
     door: MicrowaveDoorStatus,
-    timer: str,
+    timer: MicrowaveCookTimerState,
     remaining: int,
     watts: int,
     light: bool,
@@ -274,10 +291,8 @@ async def test_real_appliance_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_tourmaline_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991542270_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -287,6 +302,11 @@ async def test_real_appliance_snapshots(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == cavity
     assert mwo.get_door_status() == door
+    # The W11I reports the Hood_* attributes (as "0") but has no hood
+    assert mwo.supports_hood_fan() is False
+    assert mwo.supports_hood_light_level() is False
+    assert mwo.get_hood_fan_speed() is None
+    assert mwo.get_hood_light_level() is None
     assert mwo.get_cook_timer_state() == timer
     assert mwo.get_cook_time_remaining() == remaining
     assert mwo.get_cook_power_watts() == watts
@@ -298,47 +318,53 @@ async def test_real_appliance_snapshots(
 @pytest.mark.parametrize(
     ["snapshot", "cavity", "door", "timer", "display_temp"],
     [
-        ("IDLE", MicrowaveCavityState.Idle, MicrowaveDoorStatus.Closed, "idle", None),
+        (
+            "IDLE",
+            MicrowaveCavityState.Idle,
+            MicrowaveDoorStatus.Closed,
+            MicrowaveCookTimerState.Idle,
+            None,
+        ),
         (
             "DOOR_OPEN",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Open,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             None,
         ),
         (
             "WAITING",
-            MicrowaveCavityState.Paused,
+            MicrowaveCavityState.PreheatReached,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             91.0,
         ),
         (
             "COOKING",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             105.0,
         ),
         (
             "COMPLETED",
             MicrowaveCavityState.Completed,
             MicrowaveDoorStatus.Closed,
-            "completed",
+            MicrowaveCookTimerState.Completed,
             105.0,
         ),
         (
             "EXTENDED",
             MicrowaveCavityState.Cooking,
             MicrowaveDoorStatus.Closed,
-            "running",
+            MicrowaveCookTimerState.Running,
             105.0,
         ),
         (
             "INTERRUPTED",
             MicrowaveCavityState.Idle,
             MicrowaveDoorStatus.Closed,
-            "idle",
+            MicrowaveCookTimerState.Idle,
             None,
         ),
     ],
@@ -350,7 +376,7 @@ async def test_w11i_mw161_snapshots(
     snapshot: str,
     cavity: MicrowaveCavityState,
     door: MicrowaveDoorStatus,
-    timer: str,
+    timer: MicrowaveCookTimerState,
     display_temp: float | None,
 ):
     """W11I MW161 snapshots from #191 (data model ..._MWO_..._INDIGO_V2).
@@ -358,10 +384,8 @@ async def test_w11i_mw161_snapshots(
     Based on a real appliance, but some snapshots might be generated.
     """
     mwo = _microwave(appliances_manager)
-    with open(
-        DATA_DIR / "microwave_ddm_cooking_bi_mwo_self_clean_steam_indigo_v2.json"
-    ) as f:
-        payload = json.load(f)[snapshot]
+    with open(DATA_DIR / f"data_microwave_859991539470_{snapshot.lower()}.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -422,8 +446,8 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     mwo = _add_midi_microwave(
         appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
     )
-    with open(DATA_DIR / "microwave_ddm_cooking_bi_midi_steam_tourmaline_v2.json") as f:
-        payload = json.load(f)["IDLE"]
+    with open(DATA_DIR / "data_microwave_859991569230.json") as f:
+        payload = json.load(f)
 
     aiointercept_mock.get(
         backend_selector.get_appliance_data_url(mwo.said), payload=payload
@@ -433,9 +457,56 @@ async def test_midi_steam_tourmaline_v2_snapshot(
     assert mwo.get_online() is True
     assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
     assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
-    assert mwo.get_cook_timer_state() == "idle"
+    assert mwo.get_cook_timer_state() == MicrowaveCookTimerState.Idle
     assert mwo.get_cook_time_remaining() == 0
     assert mwo.get_cavity_light() is False
     assert mwo.get_turntable_enabled() is True
     assert mwo.get_display_temperature_unit() == "C"
     assert mwo.get_cycle_count() == 1
+
+
+async def test_delay_time_remaining(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    mwo = _microwave(appliances_manager)
+    with open(DATA_DIR / "mock_data.json") as f:
+        payload = json.load(f)[mwo.said]
+    payload["attributes"]["Mwo_OperationStatusState"]["value"] = "12"
+    payload["attributes"]["Mwo_TimeStatusDelayTimeRemaining"] = {
+        "value": "54",
+        "updateTime": 1,
+    }
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_cavity_state() == MicrowaveCavityState.DelayedStart
+    assert mwo.get_delay_time_remaining() == 54
+
+
+async def test_captured_midi_steam_tourmaline_v2_fixture(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+):
+    """Fixture captured with tools/capture_fixtures.py from an idle W9."""
+    mwo = _add_midi_microwave(
+        appliances_manager, "DDM_COOKING_BI_MIDI_STEAM_TOURMALINE_V2"
+    )
+    with open(DATA_DIR / "data_microwave_859991569230-ab7d8258.json") as f:
+        payload = json.load(f)
+
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(mwo.said), payload=payload
+    )
+    assert await mwo.fetch_data()
+
+    assert mwo.get_cavity_state() == MicrowaveCavityState.Idle
+    assert mwo.get_door_status() == MicrowaveDoorStatus.Closed
+    assert mwo.get_delay_time_remaining() == 0
+    assert mwo.get_cook_time_remaining() == 0
+    assert mwo.get_cycle_count() == 69

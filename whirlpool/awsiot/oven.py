@@ -5,6 +5,7 @@ from typing import Any, ClassVar, override
 from ..oven import (
     Cavity,
     CavityState,
+    CleanOvenMode,
     CookMode,
     CookOperation,
     KitchenTimer,
@@ -12,7 +13,7 @@ from ..oven import (
     KitchenTimerState,
 )
 from ..oven import Oven as BaseOven
-from ..types import ApplianceInfo
+from ..types import ApplianceInfo, CommandResult, CommandStatus
 from .appliance import Appliance
 from .mqttclient import MqttClient
 
@@ -33,11 +34,11 @@ class _UnavailableTimer(KitchenTimer):
         self,
         timer_time: int,
         operation: KitchenTimerOperations = KitchenTimerOperations.Start,
-    ) -> bool:
-        return False
+    ) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
 
-    async def cancel_timer(self) -> bool:
-        return False
+    async def cancel_timer(self) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
 
 
 class Oven(BaseOven, Appliance):
@@ -81,6 +82,7 @@ class Oven(BaseOven, Appliance):
             self._capability_part_number in self._VALIDATED_COMMAND_CAPABILITIES
         )
 
+        self._cook_modes: dict[str, set[CookMode]] = {}
         cavities = capabilities.get("cavities")
         self._cavity_names: list[str] = []
         if isinstance(cavities, dict):
@@ -89,6 +91,16 @@ class Oven(BaseOven, Appliance):
                 for name, metadata in cavities.items()
                 if isinstance(metadata, dict) and metadata.get("cavityType") == "oven"
             ]
+
+            if self._supports_cook_control:
+                for name in self._cavity_names:
+                    recipes = cavities[name].get("recipes")
+                    if isinstance(recipes, dict):
+                        self._cook_modes[name] = {
+                            mode
+                            for mode, recipe in self._RECIPE_BY_MODE.items()
+                            if recipe in recipes
+                        }
 
     def _cavity_name(self, cavity: Cavity) -> str | None:
         index = 0 if cavity is Cavity.Upper else 1
@@ -122,12 +134,26 @@ class Oven(BaseOven, Appliance):
         return None
 
     @override
+    def get_door_locked(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return None
+
+    @override
+    def get_clean_oven_status(self, cavity: Cavity = Cavity.Upper) -> bool | None:
+        return None
+
+    @override
+    def get_clean_oven_mode(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> CleanOvenMode | None:
+        return None
+
+    @override
     def get_display_brightness_percent(self) -> int | None:
         return None
 
     @override
-    async def set_display_brightness_percent(self, pct: int) -> bool:
-        return False
+    async def set_display_brightness_percent(self, pct: int) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_cook_time(self, cavity: Cavity = Cavity.Upper) -> int | None:
@@ -137,12 +163,20 @@ class Oven(BaseOven, Appliance):
         return self._get_path_int(name, "cookTimer", "time")
 
     @override
+    def get_cook_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return None
+
+    @override
+    def get_preheat_time_remaining(self, cavity: Cavity = Cavity.Upper) -> int | None:
+        return None
+
+    @override
     def get_control_locked(self) -> bool | None:
         return None
 
     @override
-    async def set_control_locked(self, on: bool) -> bool:
-        return False
+    async def set_control_locked(self, on: bool) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_light(self, cavity: Cavity = Cavity.Upper) -> bool | None:
@@ -152,16 +186,17 @@ class Oven(BaseOven, Appliance):
         return self._get_path_bool(name, "cavityLight")
 
     @override
-    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> bool:
+    async def set_light(self, on: bool, cavity: Cavity = Cavity.Upper) -> CommandResult:
         if not self._supports_cook_control:
             self._warn_unsupported_command_profile()
-            return False
+            return CommandResult(CommandStatus.FAILED)
         name = self._cavity_name(cavity)
         if name is None:
             self._warn_missing_cavity(cavity)
-            return False
-        await self._send_command("set", {"addressee": name, "cavityLight": on})
-        return True
+            return CommandResult(CommandStatus.FAILED)
+        if self.get_online() is False:
+            return CommandResult(CommandStatus.FAILED)
+        return await self._send_command("set", {"addressee": name, "cavityLight": on})
 
     @override
     def get_temp(self, cavity: Cavity = Cavity.Upper) -> float | None:
@@ -181,7 +216,7 @@ class Oven(BaseOven, Appliance):
 
     @override
     def get_preheat(self, cavity: Cavity = Cavity.Upper) -> bool | None:
-        raise NotImplementedError()
+        return None
 
     @override
     def get_cavity_state(self, cavity: Cavity = Cavity.Upper) -> CavityState | None:
@@ -226,6 +261,15 @@ class Oven(BaseOven, Appliance):
         }.get(value)
 
     @override
+    def get_supported_cook_modes(
+        self, cavity: Cavity = Cavity.Upper
+    ) -> set[CookMode] | None:
+        name = self._cavity_name(cavity)
+        if name is None or name not in self._cook_modes:
+            return None
+        return self._cook_modes[name].copy()
+
+    @override
     async def set_cook(
         self,
         target_temp: float,
@@ -236,7 +280,9 @@ class Oven(BaseOven, Appliance):
         delay_cook: int | None = None,
         operation_type: CookOperation = CookOperation.Start,
         preheat: bool | None = None,
-    ) -> bool:
+    ) -> CommandResult:
+        if preheat is not None:
+            raise ValueError("preheat is not supported by the AWS oven backend")
         if rapid_preheat is not None:
             raise ValueError("rapid_preheat is not supported by the AWS oven backend")
         if meat_probe_target_temp is not None:
@@ -253,16 +299,19 @@ class Oven(BaseOven, Appliance):
 
         if not self._supports_cook_control:
             self._warn_unsupported_command_profile()
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
         name = self._cavity_name(cavity)
         if name is None:
             self._warn_missing_cavity(cavity)
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
         recipe = self._RECIPE_BY_MODE.get(mode)
         if recipe is None:
             raise ValueError(f"Unsupported cook mode: {mode}")
+
+        if mode not in self._cook_modes.get(name, set()):
+            return CommandResult(CommandStatus.FAILED)
 
         if not math.isfinite(target_temp):
             raise ValueError("Target temperature must be finite")
@@ -281,9 +330,11 @@ class Oven(BaseOven, Appliance):
                 "Remote start is disabled for model %s; enable it at the appliance",
                 self.said,
             )
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
-        await self._send_command(
+        if self.get_online() is False:
+            return CommandResult(CommandStatus.FAILED)
+        return await self._send_command(
             "run",
             {
                 "addressee": name,
@@ -291,31 +342,31 @@ class Oven(BaseOven, Appliance):
                 "targetTemperature": target_temp,
             },
         )
-        return True
 
     @override
-    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> bool:
+    async def stop_cook(self, cavity: Cavity = Cavity.Upper) -> CommandResult:
         if not self._supports_cook_control:
             self._warn_unsupported_command_profile()
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
         name = self._cavity_name(cavity)
         if name is None:
             self._warn_missing_cavity(cavity)
-            return False
+            return CommandResult(CommandStatus.FAILED)
 
         payload: dict[str, Any] = {"addressee": name}
         session_id = self._get_path_str(name, "sessionId")
         if session_id:
             payload["sessionId"] = session_id
 
-        await self._send_command("cancel", payload)
-        return True
+        if self.get_online() is False:
+            return CommandResult(CommandStatus.FAILED)
+        return await self._send_command("cancel", payload)
 
     @override
     def get_sabbath_mode(self) -> bool | None:
         return None
 
     @override
-    async def set_sabbath_mode(self, on: bool) -> bool:
-        return False
+    async def set_sabbath_mode(self, on: bool) -> CommandResult:
+        return CommandResult(CommandStatus.FAILED)

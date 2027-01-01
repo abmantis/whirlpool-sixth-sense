@@ -47,11 +47,37 @@ async def test_attributes(appliances_manager: AppliancesManager):
 
 
 @pytest.mark.parametrize(
+    "attributes",
+    [
+        {},
+        {"Sys_DisplaySetBrightness": {"value": None}},
+        {"Sys_DisplaySetBrightness": {"value": "2"}},
+    ],
+)
+async def test_unknown_display_state(
+    appliances_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    attributes: dict[str, dict[str, str | None]],
+) -> None:
+    """Missing or unrecognized brightness does not confirm the display is off."""
+    aircon = appliances_manager.aircons[0]
+    aiointercept_mock.get(
+        backend_selector.get_appliance_data_url(aircon.said),
+        payload={"attributes": attributes},
+    )
+    assert await aircon.fetch_data()
+    assert aircon.get_display_on() is None
+
+
+@pytest.mark.parametrize(
     ["method", "argument", "expected_json"],
     [
         (Aircon.set_power_on, True, {"Sys_OpSetPowerOn": "1"}),
         (Aircon.set_power_on, False, {"Sys_OpSetPowerOn": "0"}),
         (Aircon.set_temp, 30, {"Sys_OpSetTargetTemp": "300"}),
+        # 71 F converted to C by Home Assistant
+        (Aircon.set_temp, (71 - 32) * 5 / 9, {"Sys_OpSetTargetTemp": "217"}),
         (Aircon.set_humidity, 45, {"Sys_OpSetTargetHumidity": "45"}),
         (Aircon.set_mode, Mode.Cool, {"Cavity_OpSetMode": "1"}),
         (Aircon.set_fanspeed, FanSpeed.Auto, {"Cavity_OpSetFanSpeed": "1"}),

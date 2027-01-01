@@ -1,0 +1,228 @@
+{
+  "_id": "c89abba0",
+  "applianceId": "c89abba0",
+  "lastFullSyncTime": 1604500393149,
+  "lastModified": 1762228941158,
+  "attributes": {
+    "XCat_ApplianceInfoSetSerialNumber": {
+      "value": "REDACTED",
+      "updateTime": 1604500393149
+    },
+    "Cavity_OpSetHorzLouverSwing": {
+      "value": "1",
+      "updateTime": 1626517992782
+    },
+    "Sys_AlertStatusCustomerFaultCode": {
+      "value": "F0,E0,0",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpSetTargetTime": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Sys_DisplaySetBrightness": {
+      "value": "0",
+      "updateTime": 1626535966896
+    },
+    "Cavity_OpSetResetAirFilterTime": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpSetTargetTemp": {
+      "value": "300",
+      "updateTime": 1626535966896
+    },
+    "Cavity_OpSetMode": {
+      "value": "3",
+      "updateTime": 1626535966896
+    },
+    "XCat_WifiSetDeprovisionWifiCommModule": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "XCat_PowerStatusRealTimePower": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Cavity_OpSetVertLouverSwing": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "XCat_PowerStatusRealTimeCurrent": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "ModelNumber": {
+      "value": "SPIW312A2WF",
+      "updateTime": 1626517782012
+    },
+    "ISP_PART_NUMBER": {
+      "value": "W00000000",
+      "updateTime": 1626517781771
+    },
+    "Sys_OpSetPowerOn": {
+      "value": "0",
+      "updateTime": 1626535966896
+    },
+    "XCat_OdometerStatusRunningHours": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "ApplianceVersionNumber": {
+      "value": "0",
+      "updateTime": 1626517781771
+    },
+    "ccuri": {
+      "value": "API144_AC_V3",
+      "updateTime": 1626517782012
+    },
+    "version": {
+      "value": "1",
+      "updateTime": 1626517783005
+    },
+    "Cavity_OpStatusAirFilterStatus": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "XCat_PersistentInfoVersion": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Cavity_OpSetFanSpeed": {
+      "value": "0",
+      "updateTime": 1626535975892
+    },
+    "SerialNumber": {
+      "value": "REDACTED",
+      "updateTime": 1626517782012
+    },
+    "Cavity_OpSetAirFilter": {
+      "value": "720",
+      "updateTime": 1626517785042
+    },
+    "XCat_PowerStatusRealTimeVoltage": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "XCat_WifiSetDisableWifiCommModule": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "XCat_WifiStatusRssiAntennaDiversity": {
+      "value": "-99",
+      "updateTime": 1604500393149
+    },
+    "XCat_PowerStatusPowerOutage": {
+      "value": "0",
+      "updateTime": 1616177486619
+    },
+    "XCat_OdometerStatusTotalHours": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Sys_OpSetEcoModeEnabled": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "XCat_PersistentInfoSaid": {
+      "value": "c89abba0",
+      "updateTime": 1604500393149
+    },
+    "XCat_WifiSetPublishApplianceState": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "SAID": {
+      "value": "c89abba0",
+      "updateTime": 1626517782012
+    },
+    "Sys_DisplaySetTempUnits": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpStatusDisplayTemp": {
+      "value": "230",
+      "updateTime": 1626535909593
+    },
+    "XCat_PowerSetRealTimePowerPublishTiming": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "DateTimeMode": {
+      "value": "0",
+      "updateTime": 1604715921740
+    },
+    "XCat_ApplianceInfoSetModelNumber": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Sys_OpSetTargetHumidity": {
+      "value": "40",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpSetSleepMode": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpSetQuietModeEnabled": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "Cavity_OpSetTurboMode": {
+      "value": "0",
+      "updateTime": 1626517785042
+    },
+    "Sys_OpStatusDisplayHumidity": {
+      "value": "56",
+      "updateTime": 1626536203199
+    },
+    "XCat_WifiSetRebootWifiCommModule": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "Cavity_OpStatusMode": {
+      "value": "3",
+      "updateTime": 1626535966896
+    },
+    "ISP_WIFI_VERSION": {
+      "value": "2.0.0",
+      "updateTime": 1626517781771
+    },
+    "XCat_PersistentInfoMacAddress": {
+      "value": "REDACTED",
+      "updateTime": 1604500393149
+    },
+    "XCat_DateTimeSetDateTimeSet": {
+      "value": "2025-11-04T04:02:20Z",
+      "updateTime": 1762228940866
+    },
+    "Cavity_OpSetAirFilterTime": {
+      "value": "720",
+      "updateTime": 1604500393149
+    },
+    "TimeZoneId": {
+      "value": "Europe/Lisbon",
+      "updateTime": 1762228940866
+    },
+    "ISP_WIFI_PART_NUMBER": {
+      "value": "W11104009",
+      "updateTime": 1626517781771
+    },
+    "XCat_OdometerStatusCycleCount": {
+      "value": "0",
+      "updateTime": 1604500393149
+    },
+    "MAC_Address": {
+      "value": "REDACTED",
+      "updateTime": 1626517782012
+    },
+    "Online": {
+      "value": "0",
+      "updateTime": 1626536325968
+    },
+    "XCat_PowerSetRealTimePowerPublishStart": {
+      "value": "0",
+      "updateTime": 1604500393149
+    }
+  }
+}
