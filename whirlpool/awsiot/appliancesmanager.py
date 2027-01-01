@@ -11,7 +11,7 @@ from ..eventsocket import EventSocket
 from ..types import ApplianceInfo
 from .aircon import Aircon
 from .appliance import Appliance
-from .auth import Auth, AuthException
+from .auth import Auth, AuthException, IdentityFetchFailed
 from .capabilities import (
     CapabilityDownloader,
     CapabilityDownloadError,
@@ -94,8 +94,8 @@ class AppliancesManager:
     def unsupported_appliances(self) -> list[Appliance]:
         return list(self._unsupported_appliances.values())
 
-    async def connect(self) -> bool:
-        """Connect to MQTT"""
+    async def connect(self, *, has_http_data: bool = False) -> bool:
+        """Discover AWS IoT appliances and connect to MQTT."""
         try:
             things = Things(self._aws_auth, self._session)
             things_list = await things.list_things()
@@ -104,7 +104,15 @@ class AppliancesManager:
                 LOGGER.error("Failed to connect to MQTT broker")
                 return False
         except AuthException as e:
-            LOGGER.error("Authentication failed: %s", e)
+            # Some accounts can use the HTTP API but cannot obtain an AWS identity.
+            if isinstance(e, IdentityFetchFailed) and has_http_data:
+                LOGGER.warning(
+                    "%s. The HTTP API returned appliance data correctly and this is "
+                    "expected on some accounts.",
+                    e,
+                )
+            else:
+                LOGGER.error("Authentication failed: %s", e)
             return False
         except (TimeoutError, aiohttp.ClientError) as e:
             LOGGER.error("Failed to connect to AWS IoT: %s", e)
