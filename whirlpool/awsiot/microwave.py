@@ -4,6 +4,7 @@ import logging
 from typing import Any, override
 
 from ..appliance import gated_set
+from ..cycle import Cycle
 from ..microwave import (
     HoodFanSpeed,
     HoodLightColor,
@@ -172,6 +173,25 @@ class Microwave(MicrowaveABC, Appliance):
     @override
     def get_recipe_execution_state(self) -> str | None:
         return self._get_path_str("primaryCavity", "recipeExecutionState")
+
+    @override
+    def get_cycles(self) -> tuple[Cycle, ...] | None:
+        # The AWS IoT capabilities list recipes instead, see set_cook
+        return None
+
+    @override
+    async def start_cycle(
+        self,
+        cycle: Cycle | str,
+        *,
+        duration_seconds: int | None = None,
+        target_temp: float | None = None,
+        power_watts: int | None = None,
+        preheat: bool | None = None,
+        delay_seconds: int | None = None,
+    ) -> CommandResult:
+        LOGGER.error("Data model cycles are not supported on the AWS IoT API")
+        return CommandResult(CommandStatus.FAILED)
 
     @override
     def get_mwo_power_level(self) -> int | None:
