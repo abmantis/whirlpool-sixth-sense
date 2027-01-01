@@ -8,6 +8,7 @@ import pytest
 
 from whirlpool.awsiot.capabilities import (
     CapabilityDownloadError,
+    LaundryOption,
     has_dryer_cavity,
     has_microwave_cavity,
     has_washer_cavity,
@@ -63,6 +64,57 @@ def test_parsing_the_wrong_cavity_raises() -> None:
 def test_profile_collects_cycles() -> None:
     profile = parse_laundry_capability_profile(W11812024, "washer")
     assert set(profile.cycles) == {"normal", "delicates"}
+
+
+@pytest.mark.parametrize(
+    ("bucket", "required"),
+    [
+        ("requiredOptions", True),
+        ("optionalOptions", False),
+        ("nonEditableOptions", False),
+    ],
+)
+@pytest.mark.parametrize(
+    ("raw_option", "default", "values", "changeable"),
+    [
+        pytest.param(
+            {"default": "off", "enumeration": ["off", "on"], "changeable": ["sense"]},
+            "off",
+            ("off", "on"),
+            ("sense",),
+            id="complete",
+        ),
+        pytest.param({"changeable": ["sense"]}, None, (), ("sense",), id="no-default"),
+        pytest.param({"default": 0}, None, (), (), id="non-string-default"),
+    ],
+)
+def test_profile_parses_options(
+    bucket: str,
+    required: bool,
+    raw_option: dict,
+    default: str | None,
+    values: tuple[str, ...],
+    changeable: tuple[str, ...],
+) -> None:
+    raw = {
+        "partNumber": "X",
+        "cavities": {
+            "washer": {
+                "cycles": {"normal": {"whrOptions": {bucket: {"o": raw_option}}}}
+            }
+        },
+    }
+    profile = parse_laundry_capability_profile(raw, "washer")
+    assert profile.cycles == {
+        "normal": {
+            "o": LaundryOption(
+                default=default,
+                values=values,
+                changeable=changeable,
+                required=required,
+            )
+        }
+    }
 
 
 @pytest.mark.parametrize(

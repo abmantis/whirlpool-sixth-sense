@@ -210,10 +210,12 @@ class Aircon(BaseAircon, Appliance[AirconCapabilityProfile]):
 
     @override
     def get_display_on(self) -> bool | None:
-        return (
-            self._get_attribute(SETTING_DISPLAY_BRIGHTNESS)
-            == SETVAL_DISPLAY_BRIGHTNESS_ON
-        )
+        brightness = self._get_attribute(SETTING_DISPLAY_BRIGHTNESS)
+        if brightness == SETVAL_DISPLAY_BRIGHTNESS_ON:
+            return True
+        if brightness == SETVAL_DISPLAY_BRIGHTNESS_OFF:
+            return False
+        return None
 
     @override
     async def set_display_on(self, on: bool) -> CommandResult:

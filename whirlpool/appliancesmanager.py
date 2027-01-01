@@ -1,4 +1,3 @@
-import logging
 from collections.abc import Sequence
 
 import aiohttp
@@ -14,8 +13,6 @@ from .microwave import Microwave
 from .oven import Oven
 from .refrigerator import Refrigerator
 from .washer import Washer
-
-LOGGER = logging.getLogger(__name__)
 
 
 class AppliancesManager:
@@ -89,12 +86,16 @@ class AppliancesManager:
         # self.__dict__.pop("aircons", None)
         pass
 
-    async def connect(self):
+    async def connect(self) -> bool:
         """Connect to APIs"""
-        if not await self._http_appliances_manager.connect():
+        http = self._http_appliances_manager
+        if not await http.connect():
             return False
-        if not await self._aws_appliances_manager.connect():
-            LOGGER.info("No AWS IoT connection. This is expected on some accounts.")
+        await self._aws_appliances_manager.connect(
+            has_http_data=any(
+                appliance.get_raw_data() for appliance in http.all_appliances.values()
+            )
+        )
         return True
 
     async def disconnect(self):

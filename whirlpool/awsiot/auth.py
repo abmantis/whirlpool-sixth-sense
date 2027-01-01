@@ -22,6 +22,10 @@ class AuthException(Exception):
     """Custom exception for authentication errors."""
 
 
+class IdentityFetchFailed(AuthException):
+    """Whirlpool returned an unsuccessful status for the Cognito identity request."""
+
+
 class Auth:
     """Handles AWS Cognito authentication for IoT access."""
 
@@ -42,8 +46,8 @@ class Auth:
 
         The result is cached.
 
-        Returns:
-            Cognito identity ID or None if failed
+        Raises:
+            AuthException: If the identity could not be obtained.
         """
         if self._cognito_identity_id:
             return self._cognito_identity_id
@@ -65,8 +69,7 @@ class Auth:
         async with asyncio.timeout(30):
             async with self._session.get(WHIRLPOOL_COGNITO_URL, headers=headers) as r:
                 if r.status != 200:
-                    LOGGER.error("Failed to get Cognito identity ID: %s", r.status)
-                    raise AuthException(
+                    raise IdentityFetchFailed(
                         f"Failed to get Cognito identity ID: {r.status}"
                     )
 
