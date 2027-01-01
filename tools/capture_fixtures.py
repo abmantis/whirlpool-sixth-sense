@@ -140,6 +140,7 @@ _SAID_KEYS = frozenset(
 )
 _REDACTED_KEYS = frozenset(
     {
+        "Name",
         "Serial",
         "serial",
         "SERIAL",
@@ -180,11 +181,14 @@ def _fixture_suffix(model: str, said: str) -> str:
     return f"{model}-{token}" if model else token
 
 
-def _redact(obj: Any, said: str) -> Any:
+def _redact(obj: Any, said: str, *, http_capability: bool = False) -> Any:
     """Recursively scrub sensitive keys from a JSON-like structure."""
     token = _said_token(said)
 
     def _redact_key_value(key: str, value: Any) -> Any:
+        # HTTP capability names describe options. AWS thing names can be personal.
+        if http_capability and key == "Name":
+            return _walk(value)
         # Data models use _id for the shared model key instead of the SAID.
         if (
             key == "_id"
@@ -419,7 +423,13 @@ def _capture_one(
     backend_dir.mkdir(parents=True, exist_ok=True)
     for filename, data in files.items():
         path = backend_dir / filename
-        payload = _redact(data, appliance.said) if redact else data
+        payload = data
+        if redact:
+            payload = _redact(
+                data,
+                appliance.said,
+                http_capability=backend_name == _HTTPAPI and data is capability,
+            )
         if filename.startswith("capability_") and path.exists():
             existing = json.loads(path.read_text(encoding="utf-8"))
             if existing != payload:

@@ -156,12 +156,15 @@ class Appliance(BaseAppliance):
         if payload_extra:
             message["payload"].update(payload_extra)
 
-        if not self._mqttclient.client_id:
+        client_id = self._mqttclient.client_id
+        if not client_id:
             LOGGER.error("MQTT client ID not set")
             return CommandResult(CommandStatus.FAILED)
 
-        await self._mqttclient.publish(
-            f"cmd/{self.appliance_info.model_number}/{self.appliance_info.said}/request/{self._mqttclient.client_id}",
+        accepted = await self._mqttclient.publish(
+            f"cmd/{self.appliance_info.model_number}/{self.said}/request/{client_id}",
             message,
         )
+        if not accepted:
+            return CommandResult(CommandStatus.FAILED)
         return CommandResult(CommandStatus.OK)

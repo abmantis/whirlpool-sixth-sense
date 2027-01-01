@@ -182,19 +182,23 @@ class MqttClient:
         if self._client and self._connected.is_set():
             self._client.unsubscribe(topic)
 
-    async def publish(self, topic: str, payload: dict[str, Any]) -> None:
-        """Publish a message to an MQTT topic."""
-        await self._run_on_worker(self._worker_publish, topic, payload)
+    async def publish(self, topic: str, payload: dict[str, Any]) -> bool:
+        """Return whether Paho accepted the publish, without waiting for delivery."""
+        return await self._run_on_worker(self._worker_publish, topic, payload)
 
-    def _worker_publish(self, topic: str, payload: dict[str, Any]) -> None:
+    def _worker_publish(self, topic: str, payload: dict[str, Any]) -> bool:
         """Publish a message to an MQTT topic.
         Must be called in the worker thread context."""
         if not self._client or not self._connected.is_set():
             LOGGER.warning("Cannot publish, MQTT client not connected")
-            return
+            return False
 
         payload_json = json.dumps(payload)
-        self._client.publish(topic, payload_json, qos=1)
+        info = self._client.publish(topic, payload_json, qos=1)
+        if info.rc != mqtt.MQTT_ERR_SUCCESS:
+            LOGGER.warning("MQTT publish failed with code %s", info.rc)
+            return False
+        return True
 
     def _generate_client_id(self) -> str:
         identity_id = self._run_on_loop(self._aws_auth.get_cognito_identity_id)
