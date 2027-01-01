@@ -238,6 +238,14 @@ class AppliancesManager:
             # ({"response": "accepted"}) and rejections ({"errorCode": ...})
             # must not be merged into the appliance state.
             if payload.get("response") != "accepted":
+                if payload.get("response") == "rejected":
+                    error = (payload.get("payload") or {}).get("errorCode")
+                    LOGGER.warning(
+                        "Appliance %s rejected request %s: errorCode %s",
+                        said,
+                        payload.get("requestId"),
+                        error,
+                    )
                 return
             state = payload.get("payload")
             if not isinstance(state, dict) or not state:

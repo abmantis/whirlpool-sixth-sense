@@ -8,10 +8,18 @@ categories:
     semver-increment: major
     when:
       labels: ["breaking-change"]
-  - title: "✨ New features"
+  - title: "🔌 New appliance support"
     semver-increment: minor
     when:
-      labels: ["new-feature"]
+      labels: ["new-appliance-support"]
+  - title: "✨ New appliance features"
+    semver-increment: minor
+    when:
+      labels: ["new-appliance-feature"]
+  - title: "🌟 New general features"
+    semver-increment: minor
+    when:
+      labels: ["new-general-feature"]
   - title: "🐛 Bug fixes"
     when:
       labels: ["bugfix"]
