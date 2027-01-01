@@ -91,12 +91,9 @@ class AppliancesManager:
         http = self._http_appliances_manager
         if not await http.connect():
             return False
-        unsupported = set(http.unsupported_appliances)
         await self._aws_appliances_manager.connect(
             has_http_data=any(
-                appliance.get_raw_data()
-                for appliance in http.all_appliances.values()
-                if appliance not in unsupported
+                appliance.get_raw_data() for appliance in http.all_appliances.values()
             )
         )
         return True

@@ -76,8 +76,8 @@ def _assert_aws_diagnostic(
     ("endpoint", "status", "level"),
     [
         (WHIRLPOOL_COGNITO_URL, 401, logging.WARNING),
-        (WHIRLPOOL_COGNITO_URL, 403, logging.ERROR),
-        (WHIRLPOOL_COGNITO_URL, 500, logging.ERROR),
+        (WHIRLPOOL_COGNITO_URL, 403, logging.WARNING),
+        (WHIRLPOOL_COGNITO_URL, 500, logging.WARNING),
         (COGNITO_URL, 401, logging.ERROR),
     ],
 )
@@ -105,21 +105,30 @@ async def test_aws_auth_failure_with_http_appliances(
 
 
 @pytest.mark.usefixtures("data_model_mock")
-@pytest.mark.parametrize("said", [None, "SAIDUNSUPPORTED1", "SAIDAIRCON1"])
-async def test_cognito_unauthorized_without_usable_http_data(
+@pytest.mark.parametrize(
+    ("said", "has_data", "level"),
+    [
+        (None, False, logging.ERROR),
+        ("SAIDAIRCON1", False, logging.ERROR),
+        ("SAIDUNSUPPORTED1", False, logging.ERROR),
+        ("SAIDUNSUPPORTED1", True, logging.WARNING),
+    ],
+)
+async def test_identity_fetch_failure_depends_on_http_data(
     unconnected_manager: AppliancesManager,
     backend_selector: BackendSelector,
     aiointercept_mock: aiointercept,
     caplog: pytest.LogCaptureFixture,
     said: str | None,
+    has_data: bool,
+    level: int,
 ) -> None:
-    # No appliances, an unsupported appliance, or a supported one without data.
     with open(DATA_DIR / "owned_appliances.json") as f:
         owned = json.load(f)
     for location in owned.values():
         for key in ("legacyAppliance", "tsAppliance"):
             location[key] = [a for a in location[key] if a["SAID"] == said]
-    if said == "SAIDAIRCON1":
+    if said and not has_data:
         aiointercept_mock.get(
             backend_selector.get_appliance_data_url(said), payload={}, repeat=True
         )
@@ -136,7 +145,7 @@ async def test_cognito_unauthorized_without_usable_http_data(
     aiointercept_mock.get(WHIRLPOOL_COGNITO_URL, status=401, repeat=True)
 
     assert await unconnected_manager.connect()
-    _assert_aws_diagnostic(caplog, logging.ERROR, 401)
+    _assert_aws_diagnostic(caplog, level, 401)
 
 
 @pytest.mark.usefixtures("data_model_mock")
@@ -152,7 +161,7 @@ async def test_cognito_unauthorized_during_refresh(
 
     assert await unconnected_manager.connect()
     assert unconnected_manager.aircons[0].get_current_temp() == 23
-    _assert_aws_diagnostic(caplog, logging.ERROR, 401)
+    _assert_aws_diagnostic(caplog, logging.WARNING, 401)
 
 
 async def test_capabilities_override_model_names(

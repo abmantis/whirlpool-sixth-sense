@@ -11,7 +11,7 @@ from ..eventsocket import EventSocket
 from ..types import ApplianceInfo
 from .aircon import Aircon
 from .appliance import Appliance
-from .auth import Auth, AuthException, InitialIdentityUnauthorized
+from .auth import Auth, AuthException, IdentityFetchFailed
 from .capabilities import (
     CapabilityDownloader,
     CapabilityDownloadError,
@@ -105,9 +105,9 @@ class AppliancesManager:
                 return False
         except AuthException as e:
             # Some accounts can use the HTTP API but cannot obtain an AWS identity.
-            if isinstance(e, InitialIdentityUnauthorized) and has_http_data:
+            if isinstance(e, IdentityFetchFailed) and has_http_data:
                 LOGGER.warning(
-                    "%s. HTTP appliances remain available, but AWS IoT appliances "
+                    "%s. The HTTP API returned appliance data, but AWS IoT appliances "
                     "may be missing.",
                     e,
                 )
