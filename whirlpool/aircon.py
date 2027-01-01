@@ -20,7 +20,32 @@ class FanSpeed(Enum):
     High = 4
 
 
+class Control(Enum):
+    """Optional on/off controls on an air conditioner."""
+
+    TurboMode = "turboMode"
+    EcoMode = "ecoMode"
+    QuietMode = "quietMode"
+    Display = "display"
+    HorizontalSwing = "horizontalSwing"
+
+
 class Aircon(Appliance, ABC):
+    def get_supported_modes(self) -> set[Mode] | None:
+        """Return the modes offered by the model, or None if unknown."""
+        return None
+
+    def get_supported_fan_speeds(self) -> set[FanSpeed] | None:
+        """Return the model's fan speeds, or None if unknown."""
+        return None
+
+    def get_supported_controls(self) -> set[Control] | None:
+        """Return the model's optional on/off controls, or None if unknown.
+
+        A supported option can be temporarily unavailable in the current mode.
+        """
+        return None
+
     @abstractmethod
     def get_current_temp(self) -> float | None:
         pass
