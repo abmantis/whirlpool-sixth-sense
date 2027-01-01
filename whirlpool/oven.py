@@ -57,7 +57,9 @@ class CavityState(Enum):
     Standby = 0
     Preheating = 1
     Cooking = 2
-    NotPresent = 4
+    Programming = 3
+    Delaying = 4
+    PostCycleProgramming = 10
 
 
 # todo: figure out/plug in what state = 2 is

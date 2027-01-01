@@ -92,6 +92,27 @@ async def test_attributes(appliances_manager: AppliancesManager):
 
 
 @pytest.mark.parametrize(
+    ["raw_state", "expected_state"],
+    [
+        ("0", CavityState.Standby),
+        ("1", CavityState.Preheating),
+        ("2", CavityState.Cooking),
+        ("3", CavityState.Programming),
+        ("4", CavityState.Delaying),
+        ("10", CavityState.PostCycleProgramming),
+    ],
+)
+async def test_cavity_state_values(
+    appliances_manager: AppliancesManager,
+    raw_state: str,
+    expected_state: CavityState,
+) -> None:
+    oven = appliances_manager._http_appliances_manager.ovens[0]
+    oven.update_attributes({"OvenUpperCavity_OpStatusState": raw_state}, 0)
+    assert oven.get_cavity_state(Cavity.Upper) == expected_state
+
+
+@pytest.mark.parametrize(
     ["raw_mode", "expected_mode"],
     [(str(mode.value), mode) for mode in CookMode],
 )

@@ -46,7 +46,9 @@ ATTR_POSTFIX_SET_OPERATION = "OpSetOperations"
 ATTRVAL_CAVITY_STATE_STANDBY = "0"
 ATTRVAL_CAVITY_STATE_PREHEATING = "1"
 ATTRVAL_CAVITY_STATE_COOKING = "2"
-ATTRVAL_CAVITY_STATE_NOT_PRESENT = "4"
+ATTRVAL_CAVITY_STATE_PROGRAMMING = "3"
+ATTRVAL_CAVITY_STATE_DELAYING = "4"
+ATTRVAL_CAVITY_STATE_POST_CYCLE_PROGRAMMING = "10"
 
 ATTRVAL_CAVITY_OPERATION_CANCEL = "1"
 ATTRVAL_CAVITY_OPERATION_START = "2"
@@ -128,7 +130,9 @@ CAVITY_STATE_MAP = {
     CavityState.Standby: ATTRVAL_CAVITY_STATE_STANDBY,
     CavityState.Preheating: ATTRVAL_CAVITY_STATE_PREHEATING,
     CavityState.Cooking: ATTRVAL_CAVITY_STATE_COOKING,
-    CavityState.NotPresent: ATTRVAL_CAVITY_STATE_NOT_PRESENT,
+    CavityState.Programming: ATTRVAL_CAVITY_STATE_PROGRAMMING,
+    CavityState.Delaying: ATTRVAL_CAVITY_STATE_DELAYING,
+    CavityState.PostCycleProgramming: ATTRVAL_CAVITY_STATE_POST_CYCLE_PROGRAMMING,
 }
 
 ATTR_POSTFIX_KITCHEN_TIMER_TIME_REMAINING = "StatusTimeRemaining"
@@ -373,10 +377,10 @@ class Oven(BaseOven, Appliance[OvenCapabilityProfile]):
         profile = self.capability_profile
         if profile is not None and profile.cavities:
             return cavity in profile.cavities
-        # Fallback to checking the cavity state: it is usually absent in single-cavity
-        # ovens (but not always)
+        # Fallback to checking the cavity state: for a cavity the oven doesn't have, it
+        # is usually absent or Delaying (but not always)
         cavity_state = self.get_cavity_state(cavity=cavity)
-        return cavity_state is not None and cavity_state != CavityState.NotPresent
+        return cavity_state is not None and cavity_state != CavityState.Delaying
 
     @override
     def get_kitchen_timer(self, timer_id: int = 1) -> KitchenTimer:
