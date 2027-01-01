@@ -107,8 +107,8 @@ class AppliancesManager:
             # Some accounts can use the HTTP API but cannot obtain an AWS identity.
             if isinstance(e, IdentityFetchFailed) and has_http_data:
                 LOGGER.warning(
-                    "%s. The HTTP API returned appliance data, but AWS IoT appliances "
-                    "may be missing.",
+                    "%s. The HTTP API returned appliance data correctly and this is "
+                    "expected on some accounts.",
                     e,
                 )
             else:
