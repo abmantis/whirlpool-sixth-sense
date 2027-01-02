@@ -12,7 +12,8 @@ from whirlpool.httpapi.capabilities import (
     download_data_models,
     parse_oven_capability_profile,
 )
-from whirlpool.oven import Cavity, CookMode
+from whirlpool.httpapi.oven import Oven
+from whirlpool.oven import Cavity, CookMode, CookOperation
 
 from . import DATA_DIR
 
@@ -272,3 +273,283 @@ async def test_single_cavity_range(
 
     assert oven.get_oven_cavity_exists(Cavity.Upper) is True
     assert oven.get_oven_cavity_exists(Cavity.Lower) is False
+
+
+async def _oven_with_cycles(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    data_model: str = "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+):
+    with open(DATA_DIR / f"capability_{data_model}.json") as f:
+        payload = {"SAIDOVEN1": json.load(f)}
+    aiointercept_mock.post(backend_selector.device_data_model_url, payload=payload)
+    assert await unconnected_manager.connect()
+    return next(o for o in unconnected_manager.ovens if o.said == "SAIDOVEN1")
+
+
+@pytest.mark.parametrize(
+    ["cycle", "arguments", "expected_body"],
+    [
+        (
+            "modeEMEABIOCook4Biscuits",
+            {"target_temp": 140, "preheat": True, "duration_seconds": 1800},
+            {
+                "OvenUpperCavity_CycleSetMultiRackFood": "2",
+                "OvenUpperCavity_CycleSetTargetTemp": "1400",
+                "OvenUpperCavity_TimeSetCookTimeSet": "1800",
+                "OvenUpperCavity_CycleSetPreheatOn": "1",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            # no temperature: the oven picks it
+            "modeEMEABIOFROZENBAKEPizzafrozen",
+            {},
+            {
+                "OvenUpperCavity_CycleSetFrozenBakeFood": "5",
+                "OvenUpperCavity_OpSetOperations": "2",
+            },
+        ),
+        (
+            # by key, the grill level by name, modifying a running cycle
+            "OvenUpperCavity_CycleSetCommonModeCommonModeBroil",
+            {"broil_level": "BroilLevelHigh", "operation_type": CookOperation.Modify},
+            {
+                "OvenUpperCavity_CycleSetCommonMode": "8",
+                "OvenUpperCavity_CycleSetBroilLevel": "5",
+                "OvenUpperCavity_OpSetOperations": "4",
+            },
+        ),
+    ],
+)
+async def test_start_cycle(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    cycle: str,
+    arguments: dict,
+    expected_body: dict,
+) -> None:
+    oven = await _oven_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    url = backend_selector.appliance_command_url
+    aiointercept_mock.post(url, payload={"status": "00"})
+
+    result = await oven.start_cycle(cycle, **arguments)
+
+    assert result
+    request = aiointercept_mock.requests[("POST", URL(url))][0]
+    assert request.kwargs is not None
+    sent = request.kwargs.get("json")
+    assert isinstance(sent, dict)
+    assert sent["body"] == expected_body
+    assert list(sent["body"])[-1] == "OvenUpperCavity_OpSetOperations"
+
+
+@pytest.mark.parametrize(
+    ["data_model", "reported", "cycle", "arguments", "expected_body"],
+    [
+        pytest.param(
+            "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+            {
+                "OpStatusState": "2",
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "TimeSetCookTimeSet": "1800",
+                "TimeStatusCookTimeRemaining": "1753",
+            },
+            "modeEMEABIOConventional",
+            {"target_temp": 170},
+            {
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1700",
+                "TimeSetCookTimeSet": "1753",
+            },
+            id="temperature while cooking",
+        ),
+        pytest.param(
+            "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+            {
+                "OpStatusState": "1",
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "CycleSetPreheatOn": "1",
+                "TimeSetCookTimeSet": "1800",
+                "TimeStatusCookTimeRemaining": "1800",
+            },
+            "modeEMEABIOConventional",
+            {"target_temp": 170},
+            {
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1700",
+                "CycleSetPreheatOn": "1",
+                "TimeSetCookTimeSet": "1800",
+            },
+            id="temperature while preheating",
+        ),
+        pytest.param(
+            "DDM_COOKING_BIO_STD_MEAT_PROBE_INDIGO_V2",
+            {
+                "OpStatusState": "4",
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "TimeSetCookTimeSet": "1800",
+                "TimeStatusCookTimeRemaining": "0",
+                "TimeSetDelayTime": "3600",
+                "TimeStatusDelayTimeRemaining": "2345",
+            },
+            "modeEMEABIOConventional",
+            {"target_temp": 170},
+            {
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1700",
+                "TimeSetCookTimeSet": "1800",
+                "TimeSetDelayTime": "2345",
+            },
+            id="temperature while waiting for a delayed start",
+        ),
+        pytest.param(
+            "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+            {
+                "OpStatusState": "2",
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "CycleSetPreheatOn": "1",
+                "TimeStatusCookTimeRemaining": "0",
+            },
+            "modeEMEABIOConventional",
+            {"preheat": False},
+            {
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "CycleSetPreheatOn": "0",
+            },
+            id="preheat",
+        ),
+        pytest.param(
+            "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+            {
+                "OpStatusState": "2",
+                "CycleSetCommonMode": "8",
+                "CycleSetBroilLevel": "5",
+                "TimeSetCookTimeSet": "1800",
+                "TimeStatusCookTimeRemaining": "1753",
+            },
+            "modeEMEABIOGrill",
+            {"duration_seconds": 600},
+            {
+                "CycleSetCommonMode": "8",
+                "CycleSetBroilLevel": "5",
+                "TimeSetCookTimeSet": "600",
+            },
+            id="cook time",
+        ),
+        pytest.param(
+            "DDM_COOKING_BIO_SELF_CLEAN_TOURMALINE_V1",
+            {
+                "OpStatusState": "2",
+                "CycleSetCommonMode": "2",
+                "CycleSetTargetTemp": "1600",
+                "TimeSetCookTimeSet": "1800",
+                "TimeStatusCookTimeRemaining": "1753",
+            },
+            "modeEMEABIOGrill",
+            {},
+            {"CycleSetCommonMode": "8", "CycleSetBroilLevel": "1"},
+            id="another cycle takes its own defaults",
+        ),
+    ],
+)
+async def test_modify_cycle_keeps_current_values(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    data_model: str,
+    reported: dict[str, str],
+    cycle: str,
+    arguments: dict,
+    expected_body: dict[str, str],
+) -> None:
+    oven = await _oven_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock, data_model
+    )
+    assert isinstance(oven, Oven)
+    oven.update_attributes({f"OvenUpperCavity_{k}": v for k, v in reported.items()}, 0)
+    url = backend_selector.appliance_command_url
+    aiointercept_mock.post(url, payload={"status": "00"})
+
+    assert await oven.start_cycle(
+        cycle, operation_type=CookOperation.Modify, **arguments
+    )
+
+    request = aiointercept_mock.requests[("POST", URL(url))][0]
+    assert request.kwargs is not None
+    sent = request.kwargs.get("json")
+    assert isinstance(sent, dict)
+    assert sent["body"] == {
+        f"OvenUpperCavity_{k}": v for k, v in expected_body.items()
+    } | {"OvenUpperCavity_OpSetOperations": "4"}
+    assert list(sent["body"])[-1] == "OvenUpperCavity_OpSetOperations"
+
+
+async def test_start_cycle_rejects_unknown_cycles_and_values(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+) -> None:
+    oven = await _oven_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    assert oven.get_cycles(Cavity.Lower) is None
+    with pytest.raises(ValueError, match="Unknown cycle"):
+        await oven.start_cycle("nope")
+    with pytest.raises(ValueError, match="Unknown cycle"):
+        await oven.start_cycle("modeEMEABIOConventional", Cavity.Lower)
+    with pytest.raises(ValueError, match="at most"):
+        await oven.start_cycle("modeEMEABIOSPECIALFUNCTIONSRising", target_temp=50)
+    url = backend_selector.appliance_command_url
+    assert ("POST", URL(url)) not in aiointercept_mock.requests
+
+
+@pytest.mark.parametrize(
+    ["reported", "expected"],
+    [
+        ({"CycleSetCommonMode": "0"}, None),
+        ({"CycleSetCommonMode": "2"}, "modeEMEABIOConventional"),
+        ({"CycleSetMultiRackFood": "2"}, "modeEMEABIOCook4Biscuits"),
+        ({"CycleSetFrozenBakeFood": "5"}, "modeEMEABIOFROZENBAKEPizzafrozen"),
+    ],
+)
+async def test_get_cycle(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+    reported: dict[str, str],
+    expected: str | None,
+) -> None:
+    oven = await _oven_with_cycles(
+        unconnected_manager, backend_selector, aiointercept_mock
+    )
+    assert isinstance(oven, Oven)
+    oven.update_attributes({f"OvenUpperCavity_{k}": v for k, v in reported.items()}, 0)
+
+    cycle = oven.get_cycle()
+
+    assert (cycle.name if cycle else None) == expected
+    assert oven.get_cycle(Cavity.Lower) is None
+
+
+async def test_cycles_unknown_without_data_model(
+    unconnected_manager: AppliancesManager,
+    backend_selector: BackendSelector,
+    aiointercept_mock: aiointercept,
+) -> None:
+    aiointercept_mock.post(
+        backend_selector.device_data_model_url, status=503, repeat=True
+    )
+    assert await unconnected_manager.connect()
+    for oven in unconnected_manager.ovens:
+        assert oven.get_cycles() is None
+        assert oven.get_cycle() is None
